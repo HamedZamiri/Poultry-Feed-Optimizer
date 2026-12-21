@@ -145,3 +145,17 @@ def test_catalog_file_is_valid_json():
         payload = json.load(handle)
     assert payload["schema_version"] == 1
     assert len(payload["profiles"]) == 2
+
+
+def test_layer_economical_performance_phase_ranges_match_december_2025_guide():
+    layer = "layer_hyline_brown_conventional_2025"
+    layer3 = get_phase(layer, "layer_3")
+    layer4 = get_phase(layer, "layer_4")
+    layer5 = get_phase(layer, "layer_5")
+    validate_phase_observation(layer3, {"hen_day_production_pct": 90})
+    validate_phase_observation(layer4, {"hen_day_production_pct": 85})
+    validate_phase_observation(layer5, {"hen_day_production_pct": 82.5})
+    with pytest.raises(ProfileCatalogError, match="outside"):
+        validate_phase_observation(layer3, {"hen_day_production_pct": 87})
+    with pytest.raises(ProfileCatalogError, match="outside"):
+        validate_phase_observation(layer4, {"hen_day_production_pct": 82})
