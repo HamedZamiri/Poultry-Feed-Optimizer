@@ -318,7 +318,7 @@ def evaluate_finished_goods_ledger(ledger: Any, *, as_of_date: str) -> dict[str,
             "package_count_remaining": batch["package_count_remaining"],
             "reserved_quantity_kg": float(sum(item["remaining_quantity_kg"] for item in batch["sales_reservations"].values())),
             "available_to_reserve_kg": float(book_balance - sum(item["remaining_quantity_kg"] for item in batch["sales_reservations"].values())),
-            "sales_reservations": [{key: (float(value) if isinstance(value, Decimal) else value) for key, value in item.items() if key != "occurred_at"} | {"occurred_at": item["occurred_at"].isoformat()} for item in batch["sales_reservations"].values()],
+            "sales_reservations": [{key: (float(value) if isinstance(value, Decimal) else value) for key, value in item.items() if key not in {"occurred_at", "releases"}} | {"occurred_at": item["occurred_at"].isoformat()} for item in batch["sales_reservations"].values()],
             "location_balances_kg": {key: float(value) for key, value in batch["location_balances"].items()},
             "dispatches": [{
                 "event_id": item["event_id"], "dispatch_reference": item["dispatch_reference"],
