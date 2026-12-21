@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "jurisdiction": "IR",
+  "status": "edition_specific_research_evidence_not_verified_current",
+  "legal_effect": "none",
+  "policy": "The reproduced standard texts below are not treated as proof of current validity or mandatory status. Values must not be loaded into active compliance rules until the current official INSO portal record, revision, effective dates and applicability are verified.",
+  "records": [
+    {
+      "standard_number": "1445",
+      "title": "Animal Feeding Stuffs — Maize grain — Specifications and test method",
+      "revision": "3rd revision",
+      "year": 2018,
+      "approval_date": "2018-03-12",
+      "source_url": "https://www.gov.pl/attachment/1445c8dd-fbdd-4e00-a773-36cfa827f0ea",
+      "source_quality": "reproduced national-standard text hosted outside INSO; document identity and edition visible, but current portal status not confirmed",
+      "evidence": [
+        {
+          "clause": "1",
+          "topic": "scope",
+          "observation": "Bulk or packaged feed-grade maize supplied for livestock, poultry and aquatic-animal feeding."
+        },
+        {
+          "clause": "2",
+          "topic": "normative references",
+          "observation": "References include INSO 13535 and 12004 for sampling; 6872 for aflatoxin B/G; 5925 for mycotoxin tolerances; 7437 moisture; 11143 total ash; 11485 acid-insoluble ash; 19052 crude protein; 2862 fat; 3105 crude fibre; plus heavy-metal, arsenic, mercury, pesticide and microbiological methods."
+        },
+        {
+          "clause": "4-1 / Table 1",
+          "topic": "physical characteristics",
+          "observations": [
+            {
+              "metric": "bulk_density",
+              "operator": "min",
+              "value": 60,
+              "unit": "kg/hl"
+            },
+            {
+              "metric": "broken_kernels",
+              "operator": "max",
+              "value": 8,
+              "unit": "g/100g"
+            },
+            {
+              "metric": "damaged_kernels",
+              "operator": "max",
+              "value": 10,
+              "unit": "g/100g"
+            },
+            {
+              "metric": "foreign_matter",
+              "operator": "max",
+              "value": 3,
+              "unit": "g/100g"
+            },
+            {
+              "metric": "other_grains",
+              "operator": "max",
+              "value": 2,
+              "unit": "g/100g"
+            },
+            {
+              "metric": "total_defects",
+              "operator": "max",
+              "value": 15,
+              "unit": "g/100g"
+            }
+          ]
+        },
+        {
+          "clause": "4-2 / Table 2",
+          "topic": "chemical characteristics",
+          "basis": "as_fed; weight_percent",
+          "observations": [
+            {
+              "metric": "moisture",
+              "operator": "max",
+              "value": 14,
+              "unit": "%"
+            },
+            {
+              "metric": "total_ash",
+              "operator": "max",
+              "value": 1.5,
+              "unit": "%"
+            },
+            {
+              "metric": "acid_insoluble_ash",
+              "operator": "max",
+              "value": 0.1,
+              "unit": "%"
+            },
+            {
+              "metric": "crude_protein",
+              "operator": "min",
+              "value": 7.5,
+              "unit": "%"
+            },
+            {
+              "metric": "fat",
+              "operator": "max",
+              "value": 3.8,
+              "unit": "%"
+            },
+            {
+              "metric": "crude_fibre",
+              "operator": "max",
+              "value": 2.7,
+              "unit": "%"
+            }
+          ],
+          "note": "The text explicitly defines as-fed as testing at the moisture level received by the laboratory, without pre-drying."
+        }
+      ],
+      "unresolved": [
+        "Current revision/status and mandatory applicability need official INSO portal confirmation.",
+        "The reproduced PDF is hosted on gov.pl, not an INSO-controlled domain."
+      ]
+    },
+    {
+      "standard_number": "800",
+      "title": "Animal feeding stuffs — Soybean meal — Specifications and test methods",
+      "revision": "3rd revision",
+      "year": 2015,
+      "approval_date": "1394-09-02",
+      "source_url": "https://www.scribd.com/document/781923469/800-1",
+      "source_quality": "reproduced Persian standard text on a third-party document host; edition and approval metadata visible, but current portal status not confirmed",
+      "evidence": [
+        {
+          "clause": "1",
+          "topic": "scope",
+          "observation": "Applies to packaged or bulk soybean meal offered for livestock, poultry and aquatic-animal feeding."
+        },
+        {
+          "clause": "Foreword",
+          "topic": "revision history",
+          "observation": "States that the 3rd revision was approved on 1394/09/02 and replaces INSO 800:1381."
+        },
+        {
+          "clause": "3",
+          "topic": "classification",
+          "observation": "Distinguishes meal with hull and dehulled meal; crude-fibre basis is used to distinguish the categories."
+        },
+        {
+          "clause": "6-2-1 / Table 1",
+          "topic": "first-tier chemical criteria",
+          "observations": [
+            {
+              "metric": "crude_fibre",
+              "operator": "range_or_max_by_class",
+              "reported_values": "with hull 3.5–7%; dehulled max 3.5%",
+              "unit": "% as-fed"
+            },
+            {
+              "metric": "crude_protein",
+              "operator": "min_by_class",
+              "reported_values": "with hull 42%; dehulled 46%",
+              "unit": "% as-fed"
+            },
+            {
+              "metric": "moisture",
+              "operator": "max",
+              "value": 12,
+              "unit": "% as-fed"
+            },
+            {
+              "metric": "total_ash",
+              "operator": "max",
+              "value": 7,
+              "unit": "% as-fed"
+            },
+            {
+              "metric": "acid_insoluble_ash",
+              "operator": "max",
+              "value": 1,
+              "unit": "% as-fed"
+            },
+            {
+              "metric": "urease_activity",
+              "operator": "range",
+              "value_min": 0.05,
+              "value_max": 0.3,
+              "unit": "pH increase units"
+            }
+          ],
+          "note": "Fat row was not transcribed because the retrieved text layout is ambiguous."
+        },
+        {
+          "clause": "6-2-2 / Table 2",
+          "topic": "additional chemical criteria",
+          "observations": [
+            {
+              "metric": "protein_solubility_in_KOH",
+              "operator": "range",
+              "value_min": 70,
+              "value_max": 85,
+              "unit": "% of total protein"
+            },
+            {
+              "metric": "protein_dispersibility_index",
+              "operator": "range",
+              "value_min": 15,
+              "value_max": 45,
+              "unit": "%"
+            },
+            {
+              "metric": "trypsin_inhibitor",
+              "operator": "max",
+              "value": 4,
+              "unit": "mg/g"
+            }
+          ]
+        },
+        {
+          "clause": "6-3 / Table 3",
+          "topic": "heavy metals",
+          "observations": [
+            {
+              "metric": "lead",
+              "operator": "max",
+              "value": 10,
+              "unit": "mg/kg"
+            },
+            {
+              "metric": "cadmium",
+              "operator": "max",
+              "value": 1,
+              "unit": "mg/kg"
+            },
+            {
+              "metric": "arsenic",
+              "operator": "max",
+              "value": 2,
+              "unit": "mg/kg"
+            },
+            {
+              "metric": "mercury",
+              "operator": "max",
+              "value": 0.1,
+              "unit": "mg/kg"
+            }
+          ]
+        },
+        {
+          "clause": "6-4",
+          "topic": "mycotoxin",
+          "observation": "Text states aflatoxin B1 maximum 20 µg/kg (ppb); this is edition-specific reproduced text and is not activated as a current legal rule."
+        },
+        {
+          "clause": "7",
+          "topic": "sampling and sample preparation",
+          "observation": "Sampling references INSO 331; laboratory sample preparation references INSO 4360."
+        },
+        {
+          "clause": "8",
+          "topic": "test methods",
+          "observation": "References methods for aflatoxin (6872), moisture (321), total ash (11143), acid-insoluble ash (414), crude protein (10703-1), fat (415-1), crude fibre (520), urease (3332), KOH solubility and PDI."
+        }
+      ],
+      "unresolved": [
+        "Current revision/status and mandatory applicability need official INSO portal confirmation.",
+        "Third-party host means this copy is not sufficient by itself to establish current enforceable legal text.",
+        "Some table extraction has complex OCR/layout; the official Persian PDF must be checked visually before machine transcription of any additional numeric fields."
+      ]
+    }
+  ],
+  "active_legal_rules_created": 0
+}
