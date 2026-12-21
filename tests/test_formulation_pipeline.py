@@ -170,6 +170,21 @@ def test_pipeline_reports_lot_gate_disabled_by_default():
     assert report["lot_traceability"]["status"] == "not_required"
 
 
+def test_pipeline_requires_boolean_lot_gate_flag():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="must be a boolean"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            require_lot_dossiers="false",
+        )
+
+
 def test_pipeline_requires_dossiers_when_lot_gate_is_enabled():
     profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
     with pytest.raises(FormulationPipelineError, match="non-empty lot_dossiers"):
