@@ -133,6 +133,7 @@ def run_formulation_pipeline(
                 "Layer daily-intake conversion uses only the explicitly supplied feed-intake assumption.",
                 "Manufacturing stages are software simulations, not physical equipment control.",
                 "Ingredient cost excludes manufacturing, transport, storage, and other operating costs.",
+                "Ingredient quality indicators are traceability/review evidence only; they are not optimizer inputs or feed-safety certification.",
             ],
         }
     except FormulationPipelineError:
