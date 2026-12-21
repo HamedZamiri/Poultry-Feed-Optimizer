@@ -9,6 +9,7 @@ from src.ingredient_catalog import build_selected_ingredient_matrix
 from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
 from src.ingredient_intake import IngredientIntakeError, build_lot_intake_review
 from src.ingredient_disposition import IngredientDispositionError, build_lot_disposition
+from src.ingredient_inventory import IngredientInventoryError, evaluate_inventory_ledger
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.manufacturing import simulate_manufacturing
@@ -46,6 +47,9 @@ def run_formulation_pipeline(
     lot_intake_reviews: list[Mapping[str, Any]] | None = None,
     require_lot_intake_reviews: bool = False,
     require_lot_dispositions: bool = False,
+    inventory_ledger: Mapping[str, Any] | None = None,
+    inventory_as_of_date: str | None = None,
+    require_inventory_availability: bool = False,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -59,6 +63,15 @@ def run_formulation_pipeline(
             raise FormulationPipelineError("require_lot_intake_reviews must be a boolean.")
         if not isinstance(require_lot_dispositions, bool):
             raise FormulationPipelineError("require_lot_dispositions must be a boolean.")
+        if not isinstance(require_inventory_availability, bool):
+            raise FormulationPipelineError("require_inventory_availability must be a boolean.")
+        if require_inventory_availability:
+            if not isinstance(inventory_ledger, Mapping):
+                raise FormulationPipelineError("require_inventory_availability is true; inventory_ledger object is required.")
+            if not isinstance(inventory_as_of_date, str) or not inventory_as_of_date.strip():
+                raise FormulationPipelineError("require_inventory_availability is true; inventory_as_of_date is required.")
+        elif inventory_ledger is not None or inventory_as_of_date is not None:
+            raise FormulationPipelineError("inventory_ledger and inventory_as_of_date require require_inventory_availability=true.")
         if require_lot_dispositions and not require_lot_intake_reviews:
             raise FormulationPipelineError(
                 "require_lot_dispositions requires require_lot_intake_reviews; decision records are linked to intake reviews."
@@ -115,6 +128,80 @@ def run_formulation_pipeline(
         matrix, selected_samples = build_selected_ingredient_matrix(
             ingredient_catalog, sample_selection, constraints_with_metadata
         )
+
+        inventory_control = {
+            "enabled": require_inventory_availability,
+            "status": "not_required",
+            "as_of_date": None,
+            "lots": [],
+            "ingredient_stock_caps_kg": {},
+            "notice": "Inventory is derived book stock only; physical quantity and warehouse conditions are not verified.",
+        }
+        if require_inventory_availability:
+            try:
+                inventory_report = evaluate_inventory_ledger(
+                    inventory_ledger, as_of_date=inventory_as_of_date
+                )
+            except IngredientInventoryError as exc:
+                raise FormulationPipelineError(f"Inventory availability gate failed: {exc}") from exc
+            inventory_by_sample = {
+                (item["ingredient_id"], item["lot_id"], item["sample_id"]): item
+                for item in inventory_report["lots"]
+                if item["sample_id"] is not None
+            }
+            catalog_names = {
+                item["ingredient_id"]: item["name"]
+                for item in ingredient_catalog.get("ingredients", [])
+                if isinstance(item, Mapping)
+            }
+            caps = {}
+            inventory_links = []
+            for row_index, (ingredient_id, sample_info) in enumerate(selected_samples.items()):
+                lot_id = sample_info.get("lot_id")
+                if not isinstance(lot_id, str) or not lot_id.strip():
+                    raise FormulationPipelineError(
+                        f"Inventory gate requires a lot_id on selected sample {ingredient_id}/{sample_info['sample_id']}."
+                    )
+                key = (ingredient_id, lot_id, sample_info["sample_id"])
+                stock = inventory_by_sample.get(key)
+                if stock is None:
+                    raise FormulationPipelineError(
+                        f"Inventory gate has no exact lot/sample balance for {ingredient_id}/{lot_id}/{sample_info['sample_id']}."
+                    )
+                if stock["inventory_status"] != "available" or stock["available_to_issue_kg"] <= 0:
+                    raise FormulationPipelineError(
+                        f"Inventory gate blocked {ingredient_id}/{lot_id}: status={stock['inventory_status']}, "
+                        f"available={stock['available_to_issue_kg']} kg."
+                    )
+                available = float(stock["available_to_issue_kg"])
+                if row_index >= len(matrix) or matrix[row_index]["name"] != catalog_names.get(ingredient_id):
+                    raise FormulationPipelineError("Selected ingredient matrix order does not match catalogue identity.")
+                lower = float(matrix[row_index]["min_kg"])
+                if available < lower:
+                    raise FormulationPipelineError(
+                        f"Inventory for {ingredient_id}/{lot_id} is {available} kg, below minimum inclusion {lower} kg."
+                    )
+                configured_max = matrix[row_index]["max_kg"]
+                matrix[row_index]["max_kg"] = available if configured_max is None else min(float(configured_max), available)
+                caps[ingredient_id] = matrix[row_index]["max_kg"]
+                inventory_links.append({
+                    "ingredient_id": ingredient_id,
+                    "lot_id": lot_id,
+                    "sample_id": sample_info["sample_id"],
+                    "inventory_status": stock["inventory_status"],
+                    "available_to_issue_kg": available,
+                    "optimizer_max_kg": matrix[row_index]["max_kg"],
+                    "location": stock["location"],
+                    "expiry_date": stock["expiry_date"],
+                })
+            inventory_control = {
+                "enabled": True,
+                "status": "selected_samples_have_available_human_accepted_stock",
+                "as_of_date": inventory_report["as_of_date"],
+                "lots": inventory_links,
+                "ingredient_stock_caps_kg": caps,
+                "notice": "Selected sample lots have book stock linked to a structurally validated human accepted_for_use decision. Stock caps constrain optimizer maximum inclusion; physical stock, safety, legal conformity, authority and release are not independently verified.",
+            }
         lot_gate_enabled = require_lot_dossiers or require_lot_intake_reviews
         lot_traceability = {
             "enabled": lot_gate_enabled,
@@ -292,6 +379,7 @@ def run_formulation_pipeline(
             "nutrients": deepcopy(optimized.nutrient_values),
             "selected_ingredient_samples": deepcopy(selected_samples),
             "lot_traceability": deepcopy(lot_traceability),
+            "inventory_control": deepcopy(inventory_control),
             "regulatory_compliance": {
                 "jurisdiction": "IR",
                 "evaluation_date": compliance_date,
@@ -312,6 +400,7 @@ def run_formulation_pipeline(
                 "Iranian regulatory compliance is source-gated; no unverified legal thresholds are activated, and not_assessed is not a pass.",
                 "Optional lot traceability verifies sample/lot/report identity only; it does not assess safety or authorize lot release.",
                 "Optional lot intake review requires the configured checklist to be complete before optimization; final acceptance and release remain human decisions.",
+                "Optional inventory control caps ingredient inclusion at book stock for the exact selected lot/sample and blocks quarantine, rejected, held, expired, or insufficient stock; it does not verify physical inventory.",
             ],
         }
     except FormulationPipelineError:
