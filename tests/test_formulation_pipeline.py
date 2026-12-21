@@ -49,7 +49,7 @@ def ingredient(ingredient_id, name, price, value, unit="g/kg"):
     return {
         "ingredient_id": ingredient_id,
         "name": name,
-        "ingredient_class": "feed_material",
+        "ingredient_class": "cereal_grain",
         "price_per_kg": price,
         "price_currency": "USD",
         "price_as_of": "2026-12-01",
