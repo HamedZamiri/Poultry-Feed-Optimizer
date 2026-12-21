@@ -28,6 +28,8 @@ report = run_formulation_pipeline(
         "soybean_meal": "sbm-lab-sample-2026-11",
     },
     batch_weight_kg=1000,
+    lot_dossiers=received_lot_dossiers,
+    require_lot_dossiers=True,
 )
 ```
 
@@ -70,6 +72,19 @@ python -m src.profile_main .\\examples\\my-formulation.json --output .\\reports\
 
 The JSON object uses the same keyword fields as `run_formulation_pipeline`: `profile_id`, `phase_id`, `phase_observation`, `ingredient_catalog`, `sample_selection`, and `batch_weight_kg`. `requirements` may be omitted to load the source-backed requirements for that exact profile/phase. For a Hy-Line production phase, `phase_observation` must also include `age_weeks` so the age-banded calcium and phosphorus values are selected. `feed_intake` is required when the selected requirements include daily intake. Ross reference values require `allow_provisional_reference_basis: true` because the source does not explicitly identify as-fed versus dry-matter basis. The CLI writes a machine-readable report and exits with code 1 on invalid input or a failed pipeline. Keep actual laboratory data, price quotes, and selected requirement sources in the request file; do not treat synthetic test fixtures as feeding recommendations.
 
+
+## Optional lot traceability gate
+
+The formulation pipeline accepts two additional inputs:
+
+- `lot_dossiers`: a non-empty list of lot dossier objects, using the structure documented in [ingredient-lot-traceability.md](ingredient-lot-traceability.md).
+- `require_lot_dossiers`: set to `true` to make dossier linkage mandatory for every explicitly selected ingredient sample.
+
+When enabled, the pipeline validates every supplied dossier against the ingredient catalogue and then verifies that every selected sample has a matching dossier. Missing dossiers, orphan records, duplicate links, or any mismatch in ingredient, class, lot, supplier, sample date, laboratory or report identity stop the pipeline before optimization.
+
+The gate is disabled by default to preserve existing workflows. A successful link means identity/provenance matching only. It does not mean the dossier is complete for a particular site's receipt checklist, the laboratory's accreditation is independently verified, the ingredient is safe, or the lot is legally compliant or released. Safety remains `not_assessed`; an authorized human retains the acceptance/release decision. Dossier results are not merged into nutrient analyses or LP inputs.
+
+The same options can be included in the JSON request used by `src.profile_main`; the CLI forwards them to the pipeline without a separate command-line switch.
 
 ## Source-backed reference requirement catalogue
 
