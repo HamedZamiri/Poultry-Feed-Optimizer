@@ -4,7 +4,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 
 ## Features
 - Least-cost formulation using SciPy's HiGHS linear programming solver.
-- Post-optimization explainability: ingredient inclusion and cost shares, nutrient contribution breakdowns, margins to minimum/maximum constraints, near-boundary flags, and measured/predicted/calculated analysis counts.
+- Post-optimization explainability: ingredient inclusion and cost shares, nutrient contribution breakdowns, margins to minimum/maximum constraints, near-boundary flags, ingredient/nutrient-source concentration indicators, and measured/predicted/calculated analysis counts.
 - Optional what-if formulation scenarios for explicit ingredient price changes and availability caps, with full LP re-optimization and baseline comparison.
 - Top-level JSON request integration for configurable what-if scenarios, with a copy-ready example and schema fragment.
 - Extensible nutrient minimum and maximum constraints.
