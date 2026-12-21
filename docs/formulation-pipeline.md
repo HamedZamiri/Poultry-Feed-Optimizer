@@ -187,3 +187,8 @@ This is not a physical stock check. The human authority assertion is not indepen
 ## Formulation explainability
 
 Every successful run also includes a `formulation_analysis` section with ingredient inclusion and cost shares, nutrient contribution breakdowns, margins to each minimum/maximum, near-boundary indicators, and measured/predicted/calculated input counts. It is descriptive only and does not change the optimized formula. See [formulation-analysis.md](formulation-analysis.md) for interpretation and limitations.
+
+
+## Optional what-if scenarios
+
+Pass `what_if_scenarios` to `run_formulation_pipeline` to attach `scenario_analysis` to the normal result. Each scenario may adjust selected ingredient prices using `price_multipliers` or `price_overrides`, and/or reduce selected `max_inclusion_kg` caps. The baseline is always included. See [formulation-scenarios.md](formulation-scenarios.md) for the input shape, outputs, and limitations. Scenarios are not run unless this argument is supplied.
