@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HamedZamiri/Poultry-Feed-Optimizer/blob/feature/initial-implementation/schemas/ingredient-catalog.schema.json",
+  "title": "Poultry feed ingredient catalogue",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ingredients"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "ingredients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ingredient"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": [
+        "publisher",
+        "document_title",
+        "edition",
+        "page_or_table",
+        "url",
+        "retrieved_date"
+      ],
+      "properties": {
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page_or_table": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "retrieved_date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "value",
+        "analysis_method",
+        "result_type",
+        "unit",
+        "basis",
+        "analytical_form",
+        "digestibility_method",
+        "energy_system",
+        "source"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "analysis_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result_type": {
+          "enum": [
+            "measured",
+            "predicted",
+            "calculated",
+            "literature_reference"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "enum": [
+            "as_fed",
+            "dry_matter"
+          ]
+        },
+        "analytical_form": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digestibility_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "energy_system": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "sample_id",
+        "sampled_at",
+        "moisture_fraction",
+        "laboratory",
+        "analysis_report",
+        "nutrient_analyses"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sampled_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "moisture_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "laboratory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "analysis_report": {
+          "type": "object",
+          "required": [
+            "report_id",
+            "analysis_date",
+            "report_reference"
+          ],
+          "properties": {
+            "report_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "analysis_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "report_reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "report_uri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            }
+          },
+          "additionalProperties": false
+        },
+        "supplier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nutrient_analyses": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/analysis"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ingredient": {
+      "type": "object",
+      "required": [
+        "ingredient_id",
+        "name",
+        "price_per_kg",
+        "price_currency",
+        "price_as_of",
+        "price_source",
+        "inclusion_bounds_kg",
+        "samples"
+      ],
+      "properties": {
+        "ingredient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price_per_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "price_currency": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{3}$"
+        },
+        "price_as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "price_source": {
+          "type": "object",
+          "required": [
+            "provider",
+            "reference",
+            "retrieved_at"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retrieved_at": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "inclusion_bounds_kg": {
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sample"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
