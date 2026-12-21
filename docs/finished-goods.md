@@ -10,11 +10,13 @@ A `production_receipt` must include the exact completed production execution rep
 
 The packed quantity must not exceed the execution's reported finished quantity. Package count multiplied by package size must equal the recorded packed kilograms. A single receipt per batch is supported in schema version 1.
 
-## Dispatch
+## Customer-order allocation and dispatch
 
-A `dispatch` event identifies the batch, product code, customer, customer order, dispatch reference, location, package count and quantity. Dispatch is checked against the exact batch product, location balance, remaining package count, expiry date and any active quality hold. Dispatch quantity must be an exact multiple of the package size.
+A `sales_order_reservation` event allocates a specific quantity and package count from one batch to a customer order. The ledger calculates unreserved stock and prevents two orders from reserving the same packages. A `sales_order_release` event can return unused allocation to the unreserved pool.
 
-`propose_batch_dispatch` creates a proposed event without changing the ledger. The caller must append it to the authoritative ledger through a transaction-safe process, then re-evaluate the ledger. Duplicate event IDs and dispatch references are rejected.
+A `dispatch` event must reference the exact sales reservation and identify the batch, product code, customer, customer order, dispatch reference, location, package count and quantity. Dispatch is checked against the exact batch product, location balance, remaining package count, expiry date and any active quality hold. Dispatch quantity must be an exact multiple of the package size.
+
+`propose_sales_order_reservation` and `propose_batch_dispatch` create proposed events without changing the ledger. The caller must append it to the authoritative ledger through a transaction-safe process, then re-evaluate the ledger. Duplicate event IDs and dispatch references are rejected.
 
 ## Quality hold
 
@@ -26,7 +28,7 @@ A `hold` event requires a reason, approver, authorization reference and evidence
 python -m src.finished_goods_cli path/to/finished-goods-ledger.json --as-of-date 2026-12-31 --output path/to/finished-goods-stock-report.json
 ```
 
-The schema is `schemas/finished-goods-ledger.schema.json`; `examples/finished-goods-ledger.template.json` is illustrative and its embedded report objects must be replaced with actual validated records.
+The schema supports `sales_order_reservation` and `sales_order_release` events in addition to receipts, dispatches and quality holds. The schema is `schemas/finished-goods-ledger.schema.json`; `examples/finished-goods-ledger.template.json` is illustrative and its embedded report objects must be replaced with actual validated records.
 
 ## Limitations
 
