@@ -1,0 +1,194 @@
+from copy import deepcopy
+
+import pytest
+
+from src.ingredient_inventory import IngredientInventoryError, evaluate_inventory_ledger
+from tests.test_ingredient_intake import dossier as base_dossier, intake as base_intake
+
+
+def disposition(decision="accepted_for_use"):
+    return {
+        "schema_version": 1,
+        "decision_id": "DECISION-001",
+        "ingredient_id": "corn",
+        "lot_id": "CORN-LOT-2026-001",
+        "sample_id": "SAMPLE-001",
+        "receipt_id": "RECEIPT-001",
+        "decision": decision,
+        "decided_by": "QA manager",
+        "authority_role": "QA manager",
+        "authorization_reference": "AUTH-MATRIX-01",
+        "decided_at": "2026-10-01T10:30:00+03:30",
+        "reason": "Reviewed receipt evidence and made a human decision.",
+        "evidence_references": [
+            {"reference_type": "laboratory_report", "reference": "LAB-001"}
+        ],
+    }
+
+
+def receipt():
+    return {
+        "event_id": "EV-RECEIPT-001",
+        "event_type": "receipt",
+        "occurred_at": "2026-10-01T10:00:00+03:30",
+        "actor": "Warehouse operator",
+        "ingredient_id": "corn",
+        "lot_id": "CORN-LOT-2026-001",
+        "receipt_id": "RECEIPT-001",
+        "supplier_id": "SUP-01",
+        "quantity_kg": 1000,
+        "location": "Silo A",
+        "expiry_date": "2027-03-31",
+    }
+
+
+def disposition_event(decision="accepted_for_use"):
+    return {
+        "event_id": "EV-DISPOSITION-001",
+        "event_type": "disposition",
+        "occurred_at": "2026-10-01T10:31:00+03:30",
+        "actor": "QA manager",
+        "ingredient_id": "corn",
+        "lot_id": "CORN-LOT-2026-001",
+        "dossier": base_dossier(),
+        "intake_review": base_intake(),
+        "disposition": disposition(decision),
+    }
+
+
+def issue(quantity=125):
+    return {
+        "event_id": "EV-ISSUE-001",
+        "event_type": "issue",
+        "occurred_at": "2026-10-02T08:00:00+03:30",
+        "actor": "Production operator",
+        "ingredient_id": "corn",
+        "lot_id": "CORN-LOT-2026-001",
+        "quantity_kg": quantity,
+        "reference": "PRODUCTION-BATCH-001",
+    }
+
+
+def ledger(*events):
+    return {"schema_version": 1, "events": list(events)}
+
+
+def test_receipt_starts_in_quarantine_until_human_disposition():
+    report = evaluate_inventory_ledger(ledger(receipt()), as_of_date="2026-10-01")
+    lot = report["lots"][0]
+    assert lot["inventory_status"] == "quarantined_pending_human_disposition"
+    assert lot["book_balance_kg"] == 1000
+    assert lot["available_to_issue_kg"] == 0
+
+
+def test_accepted_human_disposition_releases_stock_for_issue():
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), issue(125)),
+        as_of_date="2026-10-02",
+    )
+    lot = report["lots"][0]
+    assert lot["inventory_status"] == "available"
+    assert lot["issued_quantity_kg"] == 125
+    assert lot["book_balance_kg"] == 875
+    assert lot["available_to_issue_kg"] == 875
+    assert report["available_by_ingredient_kg"] == {"corn": 875}
+
+
+@pytest.mark.parametrize("decision", ["rejected", "hold"])
+def test_rejected_or_held_lot_never_becomes_available(decision):
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(decision)),
+        as_of_date="2026-10-01",
+    )
+    assert report["lots"][0]["inventory_status"] == "blocked_by_human_disposition"
+    assert report["lots"][0]["available_to_issue_kg"] == 0
+
+
+def test_issue_from_quarantine_is_rejected():
+    with pytest.raises(IngredientInventoryError, match="quarantined"):
+        evaluate_inventory_ledger(ledger(receipt(), issue()), as_of_date="2026-10-02")
+
+
+@pytest.mark.parametrize("decision", ["rejected", "hold"])
+def test_issue_from_rejected_or_held_lot_is_rejected(decision):
+    with pytest.raises(IngredientInventoryError, match="blocked by human disposition"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(decision), issue()),
+            as_of_date="2026-10-02",
+        )
+
+
+def test_over_issue_is_rejected_without_negative_stock():
+    with pytest.raises(IngredientInventoryError, match="Issue exceeds received stock"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(), issue(1001)),
+            as_of_date="2026-10-02",
+        )
+
+
+def test_expired_lot_is_not_available_on_evaluation_date():
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event()),
+        as_of_date="2027-04-01",
+    )
+    assert report["lots"][0]["inventory_status"] == "expired"
+    assert report["lots"][0]["available_to_issue_kg"] == 0
+
+
+def test_issue_after_expiry_is_rejected():
+    expired_issue = issue()
+    expired_issue["occurred_at"] = "2027-04-01T08:00:00+03:30"
+    with pytest.raises(IngredientInventoryError, match="expired at the issue event"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(), expired_issue),
+            as_of_date="2027-04-01",
+        )
+
+
+def test_inventory_receipt_must_match_dossier_supplier_and_receipt_identity():
+    event = disposition_event()
+    event["intake_review"]["receipt_id"] = "OTHER-RECEIPT"
+    with pytest.raises(IngredientInventoryError, match="human disposition validation failed"):
+        evaluate_inventory_ledger(ledger(receipt(), event), as_of_date="2026-10-01")
+
+
+def test_decision_event_cannot_precede_recorded_human_decision():
+    event = disposition_event()
+    event["occurred_at"] = "2026-10-01T10:20:00+03:30"
+    with pytest.raises(IngredientInventoryError, match="cannot precede the human decision"):
+        evaluate_inventory_ledger(ledger(receipt(), event), as_of_date="2026-10-01")
+
+
+def test_ledger_events_must_be_chronological():
+    with pytest.raises(IngredientInventoryError, match="chronological"):
+        evaluate_inventory_ledger(ledger(disposition_event(), receipt()), as_of_date="2026-10-01")
+
+
+@pytest.mark.parametrize("value", [0, -1, True, float("inf"), float("nan"), "100"])
+def test_receipt_quantity_must_be_finite_positive_numeric(value):
+    event = receipt()
+    event["quantity_kg"] = value
+    with pytest.raises(IngredientInventoryError, match="finite positive number"):
+        evaluate_inventory_ledger(ledger(event), as_of_date="2026-10-01")
+
+
+def test_duplicate_event_ids_are_rejected():
+    first = receipt()
+    second = deepcopy(first)
+    second["lot_id"] = "OTHER-LOT"
+    second["receipt_id"] = "OTHER-RECEIPT"
+    with pytest.raises(IngredientInventoryError, match="Duplicate event_id"):
+        evaluate_inventory_ledger(ledger(first, second), as_of_date="2026-10-01")
+
+
+def test_unknown_lot_issue_is_rejected():
+    event = issue()
+    with pytest.raises(IngredientInventoryError, match="before its receipt"):
+        evaluate_inventory_ledger(ledger(event), as_of_date="2026-10-02")
+
+
+def test_events_after_as_of_date_are_rejected():
+    event = receipt()
+    event["occurred_at"] = "2026-10-02T10:00:00+03:30"
+    with pytest.raises(IngredientInventoryError, match="after as_of_date"):
+        evaluate_inventory_ledger(ledger(event), as_of_date="2026-10-01")
