@@ -19,8 +19,11 @@ def sample():
         {"name": "Wheat", "price_per_kg": .32, "nutrients": {"protein": .12, "energy": 3150}, "min_kg": 0, "max_kg": 20},
         {"name": "Vegetable Oil", "price_per_kg": 1.10, "nutrients": {"protein": 0, "energy": 8800}, "min_kg": 0, "max_kg": 5},
     ]
-    formulation = {"batch_weight_kg": 100, "nutrients": {"protein": {"min": .18, "unit": "fraction"},
-                                                          "energy": {"min": 3000, "unit": "kcal/kg"}}}
+    for item in ingredients:
+        item["nutrient_units"] = {"protein": "fraction", "energy": "kcal/kg"}
+        item["nutrient_basis"] = "as_fed"
+    formulation = {"batch_weight_kg": 100, "nutrients": {"protein": {"min": .18, "unit": "fraction", "basis": "as_fed"},
+                                                          "energy": {"min": 3000, "unit": "kcal/kg", "basis": "as_fed"}}}
     return ingredients, formulation
 
 
