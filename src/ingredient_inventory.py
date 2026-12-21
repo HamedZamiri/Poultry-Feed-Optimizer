@@ -289,6 +289,11 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
         else:
             reserved = sum(item["remaining_kg"] for item in lot["reservations"].values() if item["location"] == location)
             balance = lot["location_balances"].get(location, Decimal("0"))
+            total_balance = sum(lot["location_balances"].values(), Decimal("0"))
+            if quantity > total_balance:
+                raise IngredientInventoryError(
+                    f"Issue exceeds received stock for lot '{lot_id}' (available before issue: {total_balance} kg)."
+                )
             if quantity > balance - reserved:
                 raise IngredientInventoryError(f"Issue exceeds unreserved stock at '{location}'.")
         location_balance = lot["location_balances"].get(location, Decimal("0"))
@@ -356,6 +361,9 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
                     "occurred_at": item["occurred_at"].isoformat(),
                     "actor": item["actor"],
                     "reference": item["reference"],
+                    "location": item["location"],
+                    "reservation_id": item["reservation_id"],
+                    "returnable_kg": float(item["returnable_kg"]),
                 }
                 for item in lot["issues"]
             ],
