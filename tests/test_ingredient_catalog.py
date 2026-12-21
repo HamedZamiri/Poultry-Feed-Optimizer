@@ -35,11 +35,19 @@ def sample(sample_id, value, sampled_at="2026-10-01"):
         "sampled_at": sampled_at,
         "moisture_fraction": 0.125,
         "laboratory": "Example laboratory",
+        "analysis_report": {
+            "report_id": "LAB-2026-001",
+            "analysis_date": "2026-10-05",
+            "report_reference": "Example laboratory report",
+            "report_uri": "https://example.org/report.pdf",
+        },
         "supplier": "Example supplier",
         "lot_id": "LOT-001",
         "nutrient_analyses": {
             "lysine_sid": {
                 "value": value,
+                "analysis_method": "Synthetic reference method for tests",
+                "result_type": "measured",
                 "unit": "g/kg",
                 "basis": "as_fed",
                 "analytical_form": "digestible",
@@ -94,6 +102,7 @@ def test_explicit_sample_selection_builds_ingredient_matrix():
     assert matrix[0]["nutrient_analyses"]["lysine_sid"]["value"] == 2.2
     assert metadata["corn"]["sample_id"] == "corn-2026-11"
     assert metadata["corn"]["moisture_fraction"] == 0.125
+    assert metadata["corn"]["analysis_report"]["report_id"] == "LAB-2026-001"
     assert metadata["soybean_meal"]["lot_id"] == "LOT-001"
 
 
@@ -160,3 +169,11 @@ def test_catalog_rejects_missing_analysis_provenance_or_wrong_requirement():
         build_selected_ingredient_matrix(
             data, {"corn": "corn-2026-10", "soybean_meal": "sbm-2026-10"}, REQUIREMENTS
         )
+
+
+def test_catalog_requires_traceable_analysis_report():
+    data = catalog()
+    del data["ingredients"][0]["samples"][0]["analysis_report"]["report_id"]
+    with pytest.raises(IngredientCatalogError, match="analysis_report.report_id"):
+        validate_catalog(data)
+
