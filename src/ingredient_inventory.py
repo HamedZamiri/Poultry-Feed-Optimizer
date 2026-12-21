@@ -202,6 +202,7 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
 
     lot_reports = []
     for lot in lots.values():
+        balance = lot["receipt_quantity"] - lot["issued_quantity"]
         expired = lot["expiry_date"] is not None and evaluated_on > lot["expiry_date"]
         if lot["disposition"] is None:
             status = "quarantined_pending_human_disposition"
@@ -213,7 +214,6 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             status = "depleted"
         else:
             status = "available"
-        balance = lot["receipt_quantity"] - lot["issued_quantity"]
         lot_reports.append({
             "ingredient_id": lot["ingredient_id"],
             "lot_id": lot["lot_id"],
