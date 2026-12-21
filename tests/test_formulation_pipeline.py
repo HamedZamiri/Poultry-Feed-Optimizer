@@ -855,7 +855,7 @@ def test_inventory_gate_caps_optimizer_to_selected_lot_book_stock():
     assert report["status"] == "success"
     assert report["inventory_control"]["status"] == "selected_samples_have_available_human_accepted_stock"
     assert report["inventory_control"]["ingredient_stock_caps_kg"]["corn"] == 1
-    assert report["quantities_kg"]["corn"] <= 1
+    assert report["quantities_kg"]["Corn"] <= 1
     assert report["inventory_control"]["lots"][0]["sample_id"] == "corn-sample-1"
 
 
