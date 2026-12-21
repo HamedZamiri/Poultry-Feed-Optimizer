@@ -59,6 +59,10 @@ def run_formulation_pipeline(
             raise FormulationPipelineError(
                 "Use require_lot_intake_reviews without require_lot_dossiers; intake review records contain their dossiers."
             )
+        if require_lot_intake_reviews and lot_dossiers is not None:
+            raise FormulationPipelineError(
+                "Do not pass lot_dossiers with require_lot_intake_reviews; provide each dossier inside lot_intake_reviews."
+            )
         profile = get_profile(profile_id)
         phase = get_phase(profile_id, phase_id)
         validate_phase_observation(phase, phase_observation)
