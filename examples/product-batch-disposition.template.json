@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "decision_id": "FG-DISP-2026-001",
+  "batch_id": "BATCH-2026-001",
+  "order_id": "PO-2026-001",
+  "execution_id": "EXEC-2026-001",
+  "sample_id": "FG-SAMPLE-001",
+  "decision": "hold",
+  "decided_by": "Authorized quality manager",
+  "authority_role": "Quality manager",
+  "authorization_reference": "AUTH-REF-001",
+  "decided_at": "2026-12-26T09:00:00+03:30",
+  "reason": "Awaiting authorized review of the laboratory report.",
+  "evidence_references": [
+    {
+      "reference_type": "laboratory_report",
+      "reference": "FG-LAB-001"
+    }
+  ]
+}
