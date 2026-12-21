@@ -17,6 +17,8 @@ def build_catalogue_report(raw_catalog: Any) -> dict[str, Any]:
     ingredients_report = []
     total_samples = 0
     total_analyses = 0
+    total_quality_indicators = 0
+    total_quality_warnings = 0
     for ingredient in clean["ingredients"]:
         sample_reports = []
         for sample in ingredient["samples"]:
@@ -48,9 +50,14 @@ def build_catalogue_report(raw_catalog: Any) -> dict[str, Any]:
                 "analysis_report_id": sample["analysis_report"]["report_id"],
                 "analysis_date": sample["analysis_report"]["analysis_date"],
                 "nutrient_count": len(analyses),
+                "quality_indicator_count": len(sample["quality_indicators"]),
+                "quality_indicators": sample["quality_indicators"],
+                "quality_indicator_warnings": sample["quality_indicator_warnings"],
             })
             total_samples += 1
             total_analyses += len(analyses)
+            total_quality_indicators += len(sample["quality_indicators"])
+            total_quality_warnings += len(sample["quality_indicator_warnings"])
         ingredients_report.append({
             "ingredient_id": ingredient["ingredient_id"],
             "name": ingredient["name"],
@@ -64,10 +71,12 @@ def build_catalogue_report(raw_catalog: Any) -> dict[str, Any]:
             "ingredient_count": len(ingredients_report),
             "sample_count": total_samples,
             "nutrient_analysis_count": total_analyses,
+            "quality_indicator_count": total_quality_indicators,
+            "quality_review_warning_count": total_quality_warnings,
             "price_currencies": sorted({item["price_currency"] for item in clean["ingredients"]}),
         },
         "ingredients": ingredients_report,
-        "notice": "Structural and provenance validation only. This does not certify feed safety, nutrient accuracy, or formulation suitability.",
+        "notice": "Structural and provenance validation only. Quality-indicator warnings require human review. This does not certify feed safety, nutrient accuracy, or formulation suitability.",
     }
 
 
