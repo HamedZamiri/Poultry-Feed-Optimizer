@@ -53,7 +53,7 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
         unit, basis = spec.get("unit"), spec.get("basis")
         if not isinstance(unit, str) or not unit.strip():
             raise InvalidInputError(f"{nutrient}.unit must be a non-empty string.")
-        if basis not in {"as_fed", "dry_matter"}:
+        if basis not in ("as_fed", "dry_matter"):
             raise InvalidInputError(f"{nutrient}.basis must be 'as_fed' or 'dry_matter'.")
     names, costs, bounds = [], [], []
     profiles = {key: [] for key in specs}
@@ -78,7 +78,7 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
             raise InvalidInputError(f"{name}.nutrients must be an object.")
         if not isinstance(units, dict):
             raise InvalidInputError(f"{name}.nutrient_units must be an object.")
-        if basis not in {"as_fed", "dry_matter"}:
+        if basis not in ("as_fed", "dry_matter"):
             raise InvalidInputError(f"{name}.nutrient_basis must be 'as_fed' or 'dry_matter'.")
         names.append(name); costs.append(cost); bounds.append((lower, upper))
         for nutrient, spec in specs.items():
