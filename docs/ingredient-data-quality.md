@@ -91,3 +91,8 @@ python -m src.ingredient_catalog_cli .\data\my-ingredient-catalog.json --output 
 ```
 
 The command validates catalogue identity, prices, laboratory report metadata, nutrient-specific methods, result origin, units, bases, analytical forms and source provenance. It reports ingredient/sample/analysis counts and exits with code 1 on invalid input. A valid report is not a feed-safety certificate and does not prove that the nutrient results are biologically accurate.
+
+
+## Lot quality and safety indicators
+
+See [ingredient-quality-indicators.md](ingredient-quality-indicators.md) for the separate, report-linked indicator registry, exact-unit validation, mycotoxin/soy-processing/lipid-quality coverage, and the rule that these results are never passed into the optimizer. The catalogue validator includes indicator counts and review warnings in its JSON report.
