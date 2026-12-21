@@ -142,7 +142,7 @@ def test_dispatch_cannot_exceed_stock_or_package_count():
         "location": "Finished Goods A", "dispatch_reference": "DN-001", "reference": "SO-001",
     }
     reservation_event = reservation_for(receipt, quantity_kg=100)
-    with pytest.raises(FinishedGoodsError, match="exceeds the remaining customer-order reservation"):
+    with pytest.raises(FinishedGoodsError, match="exceeds its sales-order reservation"):
         evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation_event, event]}, as_of_date="2026-12-07")
 
 
