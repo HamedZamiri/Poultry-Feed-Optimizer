@@ -173,3 +173,12 @@ Reference data are source-transcriptions, not universal feeding prescriptions. T
 Hy-Line rearing requirements are also available for Starter 1, Starter 2, Grower, Developer, and Pre-Lay from page 13. These are dietary concentrations with SID amino acids, ME, calcium, available/digestible phosphorus, sodium, chloride, linoleic acid, and choline. As with the Ross table, the guide does not explicitly state as-fed versus dry-matter basis; these records are basis-gated and require `allow_provisional_reference_basis: true` only after the user has reviewed and acknowledged that interpretation. The source's crude-protein figures remain informational typical values, not LP constraints.
 
 The Pre-Lay phase requires both a body-weight observation and explicit `age_weeks` and `first_egg_occurred` inputs. The pipeline rejects Pre-Lay before 15 weeks and after the first egg, matching the guide's caution.
+
+
+## Optional inventory availability gate
+
+The pipeline can use an event-derived inventory report to constrain formulation to the exact selected ingredient lot and laboratory sample. Enable it with \`require_inventory_availability: true\`, provide \`inventory_ledger\`, and set an explicit \`inventory_as_of_date\` (ISO date). The ledger contains receipt, disposition and issue events; receipt stock starts quarantined, and the disposition event embeds the dossier, configured intake checklist and human decision for revalidation.
+
+The pipeline matches ingredient ID, lot ID and sample ID for every selected catalogue sample. It blocks if a match is missing, the lot is quarantined/held/rejected/expired, or available book stock is below the ingredient's minimum inclusion. Otherwise it caps the LP maximum inclusion at the remaining available kg for that lot. This cap is applied before optimization, so the solver cannot allocate more than the ledger's available book quantity.
+
+This is not a physical stock check. The human authority assertion is not independently authenticated; safety and Iranian legal conformity remain separate and unassessed. The inventory report is a derived book balance and not an ERP/accounting or warehouse-control system. See [ingredient-inventory.md](ingredient-inventory.md).
