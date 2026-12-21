@@ -94,8 +94,18 @@ def validate_ingredient_matrix(
             value = _finite(raw.get("value"), f"{label}.value")
             if value < 0 or (requirement.get("unit") == "fraction" and value > 1):
                 raise IngredientMatrixError(f"{label}.value is outside the valid range.")
+            method = raw.get("analysis_method")
+            if not isinstance(method, str) or not method.strip():
+                raise IngredientMatrixError(f"{label}.analysis_method must describe the analytical or calculation method.")
+            result_type = raw.get("result_type")
+            if result_type not in {"measured", "predicted", "calculated", "literature_reference"}:
+                raise IngredientMatrixError(
+                    f"{label}.result_type must be measured, predicted, calculated, or literature_reference."
+                )
             clean_analyses[nutrient_id] = {
                 "value": value,
+                "analysis_method": method,
+                "result_type": result_type,
                 "unit": requirement["unit"],
                 "basis": requirement["basis"],
                 "analytical_form": requirement["analytical_form"],
