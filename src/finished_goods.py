@@ -363,6 +363,11 @@ def propose_sales_order_reservation(
     package_count = int(count_decimal)
     if quantity > _qty(batch.get("available_to_reserve_kg"), "batch.available_to_reserve_kg", allow_zero=True):
         raise FinishedGoodsError("Reservation exceeds unreserved finished-goods stock.")
+    location = _string(location, "location")
+    location_balance = _qty(batch.get("location_balances_kg", {}).get(location, 0), f"batch.location_balances_kg.{location}", allow_zero=True)
+    reserved_at_location = sum(item.get("remaining_quantity_kg", 0) for item in batch.get("sales_reservations", []) if item.get("location") == location)
+    if quantity > location_balance - reserved_at_location:
+        raise FinishedGoodsError(f"Reservation exceeds unreserved stock at location '{location}'.")
     if package_count > batch.get("package_count_remaining", 0) - sum(item.get("remaining_package_count", 0) for item in batch.get("sales_reservations", [])):
         raise FinishedGoodsError("Reservation exceeds unreserved package count.")
     reservation_id = _string(reservation_id, "reservation_id")
@@ -372,7 +377,7 @@ def propose_sales_order_reservation(
         "batch_id": batch_id, "reservation_id": reservation_id,
         "customer_id": _string(customer_id, "customer_id"), "customer_order_id": _string(customer_order_id, "customer_order_id"),
         "quantity_kg": float(quantity), "package_count": package_count,
-        "location": _string(location, "location"),
+        "location": location,
     }
     return {"schema_version": 1, "status": "proposed_pending_ledger_commit", "event": event, "inventory_mutated": False}
 
@@ -401,6 +406,9 @@ def propose_batch_dispatch(
         raise FinishedGoodsError("Dispatch requires an exact customer-order reservation for this batch.")
     if quantity > reservation.get("remaining_quantity_kg", 0) or package_count > reservation.get("remaining_package_count", 0):
         raise FinishedGoodsError("Dispatch quantity exceeds the remaining customer-order reservation.")
+    location = _string(location, "location")
+    if reservation.get("location") != location:
+        raise FinishedGoodsError("Dispatch location does not match the customer-order reservation.")
     dispatch_ref = _string(dispatch_reference, "dispatch_reference")
     event = {
         "event_id": f"EV-DISPATCH-{dispatch_ref}",
@@ -412,7 +420,7 @@ def propose_batch_dispatch(
         "customer_order_id": _string(customer_order_id, "customer_order_id"),
         "quantity_kg": float(quantity), "package_count": package_count,
         "product_code": _string(batch.get("product_code"), "batch.product_code"),
-        "location": _string(location, "location"),
+        "location": location,
         "dispatch_reference": dispatch_ref,
         "reference": _string(reference, "reference"),
     }
