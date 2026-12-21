@@ -12,8 +12,8 @@ The current target market is Iran (`IR`). The profile prioritizes the Iran Natio
 - INSO 9338: ochratoxin A test method for cereals and cereal products.
 - INSO 9471: hygienic code of practice for prevention/reduction of aflatoxin B1 in feed.
 - INSO 7570: sampling of feed, poultry feed and aquaculture feed.
-- INSO 1445: feed-grade maize specifications and test methods.
-- INSO 800: feed-grade soybean meal specifications and test methods.
+- INSO 1445: feed-grade maize specifications and test methods (3rd revision, 2018 text reviewed; current status unverified).
+- INSO 800: feed-grade soybean meal specifications and test methods (3rd revision, 2015 text reviewed; current status unverified).
 - INSO 47: feed-grade barley specifications and test methods.
 
 This is a discovery list, not a claim that every cited edition is current, mandatory, or applicable to every feed. Revision, effective date, mandatory status, commodity scope and exact tables must be confirmed from the official primary text in the INSO portal before implementation as binding rules.
@@ -56,3 +56,14 @@ The 2011 review reports 30 ng/g for total aflatoxins in corn, while the 2015 tec
 The 2 July 1399 report from the Ministry of Agriculture-Jahad announcement, republished by Tasnim, says 5 and 20 **ppm** for two broad groups. Compared with the historical tables that report values in ng/g or ppb, this is a 1,000-fold unit discrepancy if the same numerical values were intended. We cannot silently change ppm to ppb, nor conclude that the report is definitely a typo. It requires the official committee resolution and the current INSO 5925 text.
 
 **Implementation decision:** all of the above are stored as historical evidence and conflicts only. `rules` remains empty; no legal thresholds are activated. The next required primary evidence is the official current INSO 5925 PDF/record including revision, approval and effective dates, complete tables, footnotes and any corrigenda or binding circulars.
+
+
+## Commodity-standard text review: INSO 1445 and 800
+
+The available reproduced text for **INSO 1445 (3rd revision, 2018)** identifies the scope as bulk or packaged feed-grade maize for livestock, poultry and aquatic animals. Its foreword says the edition was approved on 12 March 2018 and replaces the 1997 edition. The reviewed text defines physical inspection categories (broken/damaged kernels, foreign matter, other grains and total defects), bulk density, and chemical characteristics. The chemical table explicitly uses an **as-fed** basis: moisture, total ash, acid-insoluble ash, crude protein, fat and crude fibre. Its normative references include INSO 13535 and 12004 for sampling, 6872 for aflatoxin B/G, 5925 for mycotoxin tolerances, and separate methods for moisture, ash, protein, fat, fibre, heavy metals, arsenic, mercury, pesticide residues and microbiology.
+
+The available reproduced text for **INSO 800 (3rd revision, 2015)** states approval on 1394/09/02 and replacement of INSO 800:1381. Its scope includes packaged and bulk soybean meal for livestock, poultry and aquatic animals. It distinguishes meal with hull from dehulled meal, and its reviewed tables include crude fibre, crude protein, moisture, ash, acid-insoluble ash and urease activity, plus additional processing-quality indicators such as KOH protein solubility, PDI and trypsin-inhibitor activity. It also contains separate heavy-metal, aflatoxin and microbiological sections and cites sampling/sample-preparation and analytical methods.
+
+The extracted edition-specific observations are preserved in `data/historical/iran-commodity-standards-1445-800-evidence.json`. This is **research evidence only**: the maize copy is hosted outside INSO (gov.pl), and the soybean-meal copy is a third-party reproduction. The documents identify themselves as INSO texts, but neither hosting location establishes that the edition remains current or mandatory. Consequently, the catalogue records revision/year as discovered metadata while keeping both documents `candidate_pending_primary_verification`; no values have been added to the active compliance rules. The evidence file and tests explicitly guard this boundary.
+
+The 800 text also includes a few OCR/table-layout ambiguities; uncertain fields (for example, the fat row) were deliberately not transcribed. Before using any of these values operationally, obtain the current official INSO portal copies, visually verify the Persian tables and footnotes, check corrigenda/revisions and mandatory status, and confirm the applicable sampling and test-method editions.
