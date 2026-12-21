@@ -23,13 +23,13 @@ Every sample must include:
 - unique `sample_id`, `sampled_at`, `laboratory`, supplier and lot when known;
 - measured moisture fraction, expressed as a fraction from 0 to less than 1;
 - `analysis_report.report_id`, `analysis_date`, and `report_reference`;
-- for every nutrient result, `analysis_method`, `result_type`, and source provenance.
+- for every nutrient result, `analysis_method`, `result_type`, and source provenance. Result types are `measured`, `predicted`, or `calculated`; literature values cannot be submitted as sample analyses.
 
 Allowed `result_type` values:
 - `measured`: directly measured by the stated method;
 - `predicted`: model or NIR prediction;
 - `calculated`: derived from other measurements or a documented equation;
-- `literature_reference`: published reference value, never a substitute for a lot sample.
+Published literature values belong in the reference-source registry, not in a lot sample. The current matrix rejects literature-reference results as optimization inputs.
 
 Do not label a result measured if it is estimated from crude protein or inferred from a table. Record the actual method and report reference. SID values require an appropriate digestibility dataset or a defensible, documented prediction method; a routine proximate analysis does not itself measure SID.
 
