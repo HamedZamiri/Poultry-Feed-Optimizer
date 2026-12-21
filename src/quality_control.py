@@ -115,6 +115,10 @@ def validate_formulation(ingredients: list[dict[str, Any]], formulation: dict[st
                          quantities: dict[str, float], *, tolerance: float = 1e-6) -> dict[str, Any]:
     """Recalculate batch weight, ingredient bounds, nutrients, and ingredient cost.
 
+    A successful report includes a snapshot of the exact validated quantities
+    under ``validated_quantities_kg``. Manufacturing must receive those same
+    quantities; it does not accept a report containing only a passing flag.
+
     Raises ``InvalidQCInputError`` (a ``QualityControlError`` and ``ValueError``)
     for malformed input and ``QualityControlError`` when a check fails. A report
     with ``passed=True`` is only returned if every check succeeded.
@@ -149,5 +153,5 @@ def validate_formulation(ingredients: list[dict[str, Any]], formulation: dict[st
     cost = _check_finite_result(sum(amounts[name] * by_name[name]["price"] for name in by_name),
                                 "ingredient cost")
     return {"passed": True, "batch_weight_kg": total_weight, "nutrient_values": nutrient_values,
-            "ingredient_cost": cost,
+            "ingredient_cost": cost, "validated_quantities_kg": dict(amounts),
             "checks": ["batch_weight", "ingredient_bounds", "nutrient_constraints", "ingredient_cost"]}

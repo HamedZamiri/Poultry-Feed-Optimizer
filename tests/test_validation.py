@@ -414,3 +414,70 @@ def test_main_reports_invalid_data(monkeypatch, capsys):
                         if path.name == "formulation.json" else [])
     assert app.main() == 1
     assert capsys.readouterr().out.startswith("ERROR:")
+
+
+
+def test_qc_report_contains_exact_validated_quantities(good):
+    ingredients, formulation, q = good
+    report = validate_formulation(ingredients, formulation, q)
+    assert report["validated_quantities_kg"] == q
+    assert report["validated_quantities_kg"] is not q
+
+
+def test_manufacturing_rejects_same_weight_different_formulation(qc_ok):
+    q, qc = qc_ok
+    changed = dict(q)
+    changed["Corn"] -= 1.0
+    changed["Wheat"] += 1.0
+    assert sum(changed.values()) == pytest.approx(sum(q.values()))
+    with pytest.raises(ManufacturingError, match="differ from the QC-approved"):
+        simulate_manufacturing(changed, qc)
+
+
+def test_manufacturing_rejects_same_weight_nutrient_violation(qc_ok):
+    q, qc = qc_ok
+    # This alternative batch has the same 100 kg total, but lower protein.
+    changed = {"Corn": 65.0, "Soybean Meal": 20.0, "Wheat": 15.0, "Vegetable Oil": 0.0}
+    assert sum(changed.values()) == pytest.approx(sum(q.values()))
+    with pytest.raises(ManufacturingError, match="differ from the QC-approved"):
+        simulate_manufacturing(changed, qc)
+
+
+def test_manufacturing_rejects_pass_flag_without_validated_quantities(qc_ok):
+    q, qc = qc_ok
+    incomplete = {"passed": True, "batch_weight_kg": qc["batch_weight_kg"]}
+    with pytest.raises(ManufacturingError, match="validated_quantities_kg"):
+        simulate_manufacturing(q, incomplete)
+
+
+@pytest.mark.parametrize("change", ["missing", "additional"])
+def test_manufacturing_rejects_changed_ingredient_names(qc_ok, change):
+    q, qc = qc_ok
+    changed = dict(q)
+    if change == "missing":
+        del changed["Wheat"]
+    else:
+        changed["Mystery"] = 0.0
+    with pytest.raises(ManufacturingError):
+        simulate_manufacturing(changed, qc)
+
+
+@pytest.mark.parametrize(
+    "delta,accepted",
+    [
+        (QC_QUANTITY_MATCH_ABS_TOLERANCE_KG / 2, True),
+        (QC_QUANTITY_MATCH_ABS_TOLERANCE_KG * 2, False),
+    ],
+)
+def test_manufacturing_quantity_comparison_tolerance(qc_ok, delta, accepted):
+    from src.manufacturing import QC_QUANTITY_MATCH_ABS_TOLERANCE_KG
+
+    q, qc = qc_ok
+    changed = dict(q)
+    changed["Corn"] += delta
+    changed["Wheat"] -= delta
+    if accepted:
+        assert len(simulate_manufacturing(changed, qc)) == 9
+    else:
+        with pytest.raises(ManufacturingError, match="differ from the QC-approved"):
+            simulate_manufacturing(changed, qc)

@@ -8,7 +8,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Ingredient inclusion bounds and fixed batch mass.
 - Strict input validation: NaN, Infinity, booleans, strings and missing values are rejected with explicit errors.
 - Independent quality-control recalculation (batch weight, ingredient bounds, nutrients, cost) that does not reuse optimizer code or trust its output.
-- Nine-stage software manufacturing simulation: starts only after a successful QC, rejects negative/NaN/Infinity quantities, and stops at the first failing stage.
+- Nine-stage software manufacturing simulation: starts only after a successful QC, requires the exact QC-approved ingredient quantities, rejects invalid quantities, and stops at the first failing stage.
 - Automated tests with pytest and a GitHub Actions workflow (`.github/workflows/tests.yml`) that runs them on every push and pull request.
 
 ## Requirements
@@ -28,7 +28,7 @@ Run tests with: pytest -q
 Ingredient prices, nutrient values, and formulation limits in data/ are illustrative educational values only. They are not validated poultry nutrition recommendations. Nutrient values are on an as-fed basis; protein is stored as a fraction and energy in kcal/kg. The objective cost includes raw ingredients only, not industrial processing costs.
 
 ## Manufacturing scope
-Receiving, grinding, batching, mixing, conditioning, pelleting, cooling, quality control, and packaging are simulated in software. The application does not control machinery or perform physical measurements.
+Receiving, grinding, batching, mixing, conditioning, pelleting, cooling, quality control, and packaging are simulated in software. The manufacturing gate requires the quantity snapshot returned by a successful QC check and compares each ingredient amount using an absolute tolerance of 1e-9 kg. The application does not control machinery or perform physical measurements.
 
 ## Reference
 You, J., Ellis, J. L., Tulpan, D., & Malpass, M. C. (2024). Review: Recent advances and future technologies in poultry feed manufacturing. World's Poultry Science Journal, 80(3), 643-655. https://doi.org/10.1080/00439339.2024.2323536
