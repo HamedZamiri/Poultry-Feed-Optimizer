@@ -63,7 +63,7 @@ def compare_formulation_scenarios(ingredients, formulation, scenarios):
                 multiplier = _finite(multipliers[name], f"{scenario_id}.price_multipliers.{name}")
                 if multiplier <= 0:
                     raise FormulationScenarioError("Price multipliers must be greater than zero.")
-                item["price_per_kg"] = _finite(item["price_per_kg"], f"{name}.price_per_kg") * multiplier
+                item["price_per_kg"] = _finite(_finite(item["price_per_kg"], f"{name}.price_per_kg") * multiplier, f"{scenario_id}.{name}.scenario_price")
             if name in overrides:
                 price = _finite(overrides[name], f"{scenario_id}.price_overrides.{name}")
                 if price < 0:
@@ -103,14 +103,12 @@ def compare_formulation_scenarios(ingredients, formulation, scenarios):
         try:
             result = optimize_feed(changed, baseline_formulation)
             results.append(serialize(result, baseline, scenario_id, assumptions))
-        except OptimizationError as exc:
+        except (OptimizationError, InvalidInputError) as exc:
             results.append({
                 "scenario_id": scenario_id, "status": "infeasible", "assumptions": deepcopy(dict(assumptions)),
                 "reason": str(exc), "ingredient_cost": None, "cost_change": None, "cost_change_pct": None,
                 "quantities_kg": None, "ingredient_quantity_changes": None, "nutrients": None,
             })
-        except InvalidInputError as exc:
-            raise FormulationScenarioError(f"Invalid scenario '{scenario_id}': {exc}") from exc
     feasible = [item for item in results if item["status"] == "feasible"]
     lowest = min(feasible, key=lambda item: item["ingredient_cost"])
     return {
