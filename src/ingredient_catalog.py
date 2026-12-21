@@ -91,12 +91,26 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 "lot_id": sample.get("lot_id"),
                 "nutrient_analyses": dict(analyses),
             })
+        price_as_of = item.get("price_as_of")
+        if not isinstance(price_as_of, str):
+            raise IngredientCatalogError(f"{ingredient_id}.price_as_of must be an ISO date.")
+        try:
+            date.fromisoformat(price_as_of)
+        except ValueError as exc:
+            raise IngredientCatalogError(f"{ingredient_id}.price_as_of must be an ISO date.") from exc
+        price_source = item.get("price_source")
+        if not isinstance(price_source, Mapping):
+            raise IngredientCatalogError(f"{ingredient_id}.price_source must identify the price source.")
+        for field in ("provider", "reference", "retrieved_at"):
+            if not isinstance(price_source.get(field), str) or not price_source[field].strip():
+                raise IngredientCatalogError(f"{ingredient_id}.price_source.{field} is required.")
         clean.append({
             "ingredient_id": ingredient_id,
             "name": name,
             "price_per_kg": price,
             "price_currency": currency.upper(),
-            "price_source": item.get("price_source"),
+            "price_as_of": price_as_of,
+            "price_source": dict(price_source),
             "min_kg": lower,
             "max_kg": upper,
             "samples": clean_samples,
@@ -125,6 +139,9 @@ def build_selected_ingredient_matrix(
         raise IngredientCatalogError(
             f"sample_selection must select exactly one sample per ingredient (missing={missing}, extra={extra})."
         )
+    currencies = {item["price_currency"] for item in records.values()}
+    if len(currencies) != 1:
+        raise IngredientCatalogError("All ingredient prices must use the same currency before optimization.")
     selected_rows = []
     sample_metadata = {}
     for ingredient_id, item in records.items():
@@ -150,6 +167,7 @@ def build_selected_ingredient_matrix(
             "supplier": sample["supplier"],
             "lot_id": sample["lot_id"],
             "price_currency": item["price_currency"],
+            "price_as_of": item["price_as_of"],
             "price_source": item["price_source"],
         }
     try:
