@@ -1,0 +1,98 @@
+"""Least-cost feed formulation using linear programming."""
+from __future__ import annotations
+from dataclasses import dataclass
+import math
+from typing import Any
+from scipy.optimize import linprog
+
+class OptimizationError(Exception):
+    """Raised when a formulation cannot be optimized."""
+
+class InvalidInputError(ValueError):
+    """Raised when formulation input is invalid."""
+
+@dataclass(frozen=True)
+class OptimizationResult:
+    """Optimal ingredient quantities and formulation metrics."""
+    quantities: dict[str, float]
+    total_cost: float
+    batch_weight_kg: float
+    nutrient_values: dict[str, float]
+    solver_message: str
+
+def _number(value: Any, label: str) -> float:
+    try:
+        result = float(value)
+    except (TypeError, ValueError) as exc:
+        raise InvalidInputError(f"{label} must be numeric.") from exc
+    if not math.isfinite(result):
+        raise InvalidInputError(f"{label} must be finite.")
+    return result
+
+def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]) -> OptimizationResult:
+    """Minimize ingredient cost subject to batch, nutrient, and inclusion constraints."""
+    if not isinstance(ingredients, list) or not ingredients:
+        raise InvalidInputError("At least one ingredient is required.")
+    if not isinstance(formulation, dict):
+        raise InvalidInputError("Formulation must be an object.")
+    batch = _number(formulation.get("batch_weight_kg"), "batch_weight_kg")
+    if batch <= 0:
+        raise InvalidInputError("batch_weight_kg must be greater than zero.")
+    specs = formulation.get("nutrients")
+    if not isinstance(specs, dict) or not specs:
+        raise InvalidInputError("At least one nutrient constraint is required.")
+    names, costs, bounds = [], [], []
+    profiles = {key: [] for key in specs}
+    seen = set()
+    for index, item in enumerate(ingredients):
+        if not isinstance(item, dict):
+            raise InvalidInputError(f"Ingredient {index} must be an object.")
+        name = item.get("name")
+        if not isinstance(name, str) or not name.strip() or name in seen:
+            raise InvalidInputError(f"Ingredient {index} has an invalid or duplicate name.")
+        seen.add(name)
+        cost = _number(item.get("price_per_kg"), f"{name}.price_per_kg")
+        lower = _number(item.get("min_kg", 0), f"{name}.min_kg")
+        upper_raw = item.get("max_kg")
+        upper = None if upper_raw is None else _number(upper_raw, f"{name}.max_kg")
+        if cost < 0 or lower < 0 or (upper is not None and upper < lower):
+            raise InvalidInputError(f"{name} has invalid price or inclusion bounds.")
+        profile = item.get("nutrients")
+        if not isinstance(profile, dict):
+            raise InvalidInputError(f"{name}.nutrients must be an object.")
+        names.append(name); costs.append(cost); bounds.append((lower, upper))
+        for nutrient in specs:
+            if nutrient not in profile:
+                raise InvalidInputError(f"{name} is missing nutrient '{nutrient}'.")
+            value = _number(profile[nutrient], f"{name}.nutrients.{nutrient}")
+            if value < 0:
+                raise InvalidInputError(f"{name}.{nutrient} cannot be negative.")
+            profiles[nutrient].append(value)
+    if sum(low for low, _ in bounds) > batch + 1e-9:
+        raise InvalidInputError("Ingredient minimums exceed the batch weight.")
+    if all(high is not None for _, high in bounds) and sum(high for _, high in bounds) < batch - 1e-9:
+        raise InvalidInputError("Ingredient maximums are below the batch weight.")
+    a_ub, b_ub = [], []
+    for nutrient, spec in specs.items():
+        if not isinstance(spec, dict) or (spec.get("min") is None and spec.get("max") is None):
+            raise InvalidInputError(f"{nutrient} must define min and/or max.")
+        minimum = None if spec.get("min") is None else _number(spec["min"], f"{nutrient}.min")
+        maximum = None if spec.get("max") is None else _number(spec["max"], f"{nutrient}.max")
+        if (minimum is not None and minimum < 0) or (maximum is not None and maximum < 0):
+            raise InvalidInputError(f"{nutrient} limits cannot be negative.")
+        if minimum is not None and maximum is not None and minimum > maximum:
+            raise InvalidInputError(f"{nutrient}.min cannot exceed max.")
+        if minimum is not None:
+            a_ub.append([-v for v in profiles[nutrient]])
+            b_ub.append(-batch * minimum)
+        if maximum is not None:
+            a_ub.append(profiles[nutrient])
+            b_ub.append(batch * maximum)
+    result = linprog(c=costs, A_ub=a_ub or None, b_ub=b_ub or None,
+                     A_eq=[[1.0] * len(names)], b_eq=[batch], bounds=bounds, method="highs")
+    if not result.success or result.x is None:
+        raise OptimizationError(f"Optimization failed ({result.status}): {result.message}")
+    quantities = {name: float(result.x[i]) for i, name in enumerate(names)}
+    nutrients = {key: float(sum(profiles[key][i] * result.x[i] for i in range(len(names))) / batch)
+                 for key in specs}
+    return OptimizationResult(quantities, float(result.fun), float(sum(result.x)), nutrients, str(result.message))

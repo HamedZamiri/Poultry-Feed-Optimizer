@@ -1,0 +1,7 @@
+{
+  "batch_weight_kg":100,
+  "nutrients":{
+    "protein":{"min":0.18,"unit":"fraction"},
+    "energy":{"min":3000,"unit":"kcal/kg"}
+  }
+}

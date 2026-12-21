@@ -1,0 +1,6 @@
+[
+  {"name":"Corn","price_per_kg":0.30,"nutrients":{"protein":0.085,"energy":3350},"min_kg":40,"max_kg":65},
+  {"name":"Soybean Meal","price_per_kg":0.55,"nutrients":{"protein":0.465,"energy":2450},"min_kg":20,"max_kg":35},
+  {"name":"Wheat","price_per_kg":0.32,"nutrients":{"protein":0.12,"energy":3150},"min_kg":0,"max_kg":20},
+  {"name":"Vegetable Oil","price_per_kg":1.10,"nutrients":{"protein":0.0,"energy":8800},"min_kg":0,"max_kg":5}
+]
