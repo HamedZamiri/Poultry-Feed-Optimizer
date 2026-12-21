@@ -1,18 +1,19 @@
 # System Flowchart
 
-    Load JSON -> Validate inputs -> Build LP -> Run HiGHS
+    Load JSON -> Validate inputs (reject NaN/Inf/invalid) -> Build LP -> Run HiGHS
                                       |
                               Optimal solution?
                                /           \\
                              No             Yes
                              |               |
                          Stop/error     Independent QC
+                                   (own validation + recompute)
                                              |
                                           QC passed?
                                           /       \\
                                         No         Yes
                                         |           |
-                                    Stop/error  Simulate nine stages
+                                    Stop/error  Gate check, then simulate nine stages
                                                     |
                                                 Any failure?
                                                 /        \\

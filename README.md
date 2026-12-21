@@ -6,9 +6,10 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Least-cost formulation using SciPy's HiGHS linear programming solver.
 - Extensible nutrient minimum and maximum constraints.
 - Ingredient inclusion bounds and fixed batch mass.
-- Independent quality-control recalculation before manufacturing.
-- Nine-stage software manufacturing simulation with fail-fast behavior.
-- Automated tests with pytest.
+- Strict input validation: NaN, Infinity, booleans, strings and missing values are rejected with explicit errors.
+- Independent quality-control recalculation (batch weight, ingredient bounds, nutrients, cost) that does not reuse optimizer code or trust its output.
+- Nine-stage software manufacturing simulation: starts only after a successful QC, rejects negative/NaN/Infinity quantities, and stops at the first failing stage.
+- Automated tests with pytest and a GitHub Actions workflow (`.github/workflows/tests.yml`) that runs them on every push and pull request.
 
 ## Requirements
 Python 3.10+ and the dependencies in requirements.txt.
@@ -17,6 +18,11 @@ Python 3.10+ and the dependencies in requirements.txt.
 Install dependencies with: python -m pip install -r requirements.txt
 Run the application with: python -m src.main
 Run tests with: pytest -q
+
+## Error handling
+- `InvalidInputError` (optimizer) and `InvalidQCInputError` (QC; also a `ValueError`) signal malformed input.
+- `OptimizationError` signals an infeasible or failed LP; `QualityControlError` signals a failed QC check; `ManufacturingError` signals a QC gate or stage failure (its `.log` shows where the simulation stopped).
+- `python -m src.main` prints `ERROR: ...` and exits with code 1 on any of these.
 
 ## Sample data notice
 Ingredient prices, nutrient values, and formulation limits in data/ are illustrative educational values only. They are not validated poultry nutrition recommendations. Nutrient values are on an as-fed basis; protein is stored as a fraction and energy in kcal/kg. The objective cost includes raw ingredients only, not industrial processing costs.

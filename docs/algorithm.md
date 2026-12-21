@@ -13,6 +13,15 @@ minimize Z = sum(price_i * quantity_i)
 
 All ingredient quantities are continuous and non-negative. Mass-based nutrient concentrations use fractions (0.18 means 18%); energy is expressed in kcal/kg. Ingredient nutrient values and target constraints must use matching units and the same as-fed basis.
 
+## Input validation
+Before the LP is built, every numeric value (batch weight, prices, inclusion bounds, nutrient concentrations, nutrient min/max) must be a real, finite number; NaN, Infinity, booleans, strings and missing values are rejected. Batch weight must be > 0; prices, bounds and nutrient values must be >= 0; an ingredient's max must be >= its min; a nutrient's min must be <= its max; nutrients declared with unit `fraction` must have limits within [0, 1]. Ingredient names must be unique, and every ingredient must provide every constrained nutrient. Sum of minimums above the batch weight, or (when all maxima are set) sum of maxima below it, is rejected before solving. Infeasible problems raise `OptimizationError`.
+
+## Independent quality control
+QC re-validates all inputs itself (it shares no code with the optimizer) and requires a finite, positive tolerance. It then recomputes from the raw data: (1) every quantity is finite and non-negative; (2) each quantity lies within its ingredient bounds; (3) total mass equals the batch weight; (4) each nutrient concentration, sum(concentration * quantity) / batch_weight, lies within its min/max; (5) ingredient cost = sum(price * quantity). Any failure raises an error and no passing report is produced.
+
+## Manufacturing gate
+The simulation requires `passed is True` in the QC report, finite non-negative quantities with positive total, and a QC batch weight consistent with the quantities. The nine stages run in order and stop at the first failure.
+
 ## Solver mapping
 The implementation uses scipy.optimize.linprog with method='highs'. Equalities map to A_eq x = b_eq; inequalities map to A_ub x <= b_ub. Minimum constraints are multiplied by -1 before solving. Ingredient inclusion limits are variable bounds. Full solver precision is retained for validation; rounding is presentation-only.
 

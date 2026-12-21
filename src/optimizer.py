@@ -2,6 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import math
+import numbers
 from typing import Any
 from scipy.optimize import linprog
 
@@ -21,9 +22,12 @@ class OptimizationResult:
     solver_message: str
 
 def _number(value: Any, label: str) -> float:
+    """Return ``value`` as a finite float; reject bool, str, None, NaN, Infinity."""
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        raise InvalidInputError(f"{label} must be numeric.")
     try:
         result = float(value)
-    except (TypeError, ValueError) as exc:
+    except (OverflowError, ValueError) as exc:
         raise InvalidInputError(f"{label} must be numeric.") from exc
     if not math.isfinite(result):
         raise InvalidInputError(f"{label} must be finite.")
@@ -41,6 +45,8 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
     specs = formulation.get("nutrients")
     if not isinstance(specs, dict) or not specs:
         raise InvalidInputError("At least one nutrient constraint is required.")
+    if any(not isinstance(key, str) or not key.strip() for key in specs):
+        raise InvalidInputError("Nutrient names must be non-empty strings.")
     names, costs, bounds = [], [], []
     profiles = {key: [] for key in specs}
     seen = set()
@@ -82,6 +88,8 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
             raise InvalidInputError(f"{nutrient} limits cannot be negative.")
         if minimum is not None and maximum is not None and minimum > maximum:
             raise InvalidInputError(f"{nutrient}.min cannot exceed max.")
+        if spec.get("unit") == "fraction" and any(v is not None and v > 1 for v in (minimum, maximum)):
+            raise InvalidInputError(f"{nutrient} is a fraction; limits must be within [0, 1].")
         if minimum is not None:
             a_ub.append([-v for v in profiles[nutrient]])
             b_ub.append(-batch * minimum)
@@ -92,6 +100,8 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
                      A_eq=[[1.0] * len(names)], b_eq=[batch], bounds=bounds, method="highs")
     if not result.success or result.x is None:
         raise OptimizationError(f"Optimization failed ({result.status}): {result.message}")
+    if not all(math.isfinite(float(v)) for v in result.x) or not math.isfinite(float(result.fun)):
+        raise OptimizationError("Solver returned a non-finite solution.")
     quantities = {name: float(result.x[i]) for i, name in enumerate(names)}
     nutrients = {key: float(sum(profiles[key][i] * result.x[i] for i in range(len(names))) / batch)
                  for key in specs}
