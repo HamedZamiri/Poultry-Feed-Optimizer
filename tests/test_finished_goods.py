@@ -6,6 +6,7 @@ from src.finished_goods import (
     FinishedGoodsError,
     evaluate_finished_goods_ledger,
     propose_batch_dispatch,
+    propose_sales_order_reservation,
 )
 from src.product_batch_quality import build_product_batch_disposition, build_product_batch_quality_report
 from tests.test_product_batch_quality import prepared_reports, sample_record, disposition
@@ -36,6 +37,17 @@ def released_batch():
         "human_disposition": human_decision,
     }
     return receipt, plan, execution_report, quality_report, human_decision
+
+
+
+def reservation_for(receipt, quantity_kg=50, reservation_id="SALES-RES-001", occurred_at="2026-12-06T11:00:00+03:30"):
+    stock = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt]}, as_of_date="2026-12-06")
+    return propose_sales_order_reservation(
+        stock, batch_id="BATCH-001", customer_id="CUSTOMER-01",
+        customer_order_id="SO-001", quantity_kg=quantity_kg,
+        reservation_id=reservation_id, occurred_at=occurred_at,
+        actor="Sales planner", location="Finished Goods A",
+    )["event"]
 
 
 def test_released_batch_enters_finished_goods_stock_with_packaging_and_traceability():
@@ -85,8 +97,10 @@ def test_dispatch_proposal_is_non_mutating_and_exactly_package_based():
     receipt, *_ = released_batch()
     before = deepcopy(receipt)
     report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt]}, as_of_date="2026-12-06")
+    reservation_event = reservation_for(receipt)
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation_event]}, as_of_date="2026-12-06")
     proposal = propose_batch_dispatch(
-        report, batch_id="BATCH-001", customer_id="CUSTOMER-01",
+        report, batch_id="BATCH-001", reservation_id="SALES-RES-001", customer_id="CUSTOMER-01",
         customer_order_id="SO-001", quantity_kg=50, dispatch_reference="DN-001",
         occurred_at="2026-12-07T08:00:00+03:30", actor="Dispatch operator",
         location="Finished Goods A", reference="Customer order SO-001",
@@ -104,11 +118,12 @@ def test_dispatch_event_reduces_stock_and_tracks_customer_order():
         "occurred_at": "2026-12-07T08:00:00+03:30", "actor": "Dispatch operator",
         "batch_id": "BATCH-001", "order_id": "PO-001",
         "customer_id": "CUSTOMER-01", "customer_order_id": "SO-001",
-        "quantity_kg": 50, "package_count": 5, "product_code": "BROILER-STARTER-01",
+        "reservation_id": "SALES-RES-001", "quantity_kg": 50, "package_count": 5, "product_code": "BROILER-STARTER-01",
         "location": "Finished Goods A", "dispatch_reference": "DN-001",
         "reference": "Customer order SO-001",
     }
-    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, proposal]}, as_of_date="2026-12-07")
+    reservation_event = reservation_for(receipt)
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation_event, proposal]}, as_of_date="2026-12-07")
     batch = report["batches"][0]
     assert batch["dispatched_quantity_kg"] == 50
     assert batch["book_balance_kg"] == 120
@@ -126,8 +141,9 @@ def test_dispatch_cannot_exceed_stock_or_package_count():
         "quantity_kg": 180, "package_count": 18, "product_code": "BROILER-STARTER-01",
         "location": "Finished Goods A", "dispatch_reference": "DN-001", "reference": "SO-001",
     }
-    with pytest.raises(FinishedGoodsError, match="exceeds remaining package"):
-        evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, event]}, as_of_date="2026-12-07")
+    reservation_event = reservation_for(receipt, quantity_kg=170)
+    with pytest.raises(FinishedGoodsError, match="exceeds the remaining customer-order reservation"):
+        evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation_event, event]}, as_of_date="2026-12-07")
 
 
 def test_held_batch_cannot_be_dispatched_until_human_hold_release():
@@ -144,11 +160,12 @@ def test_held_batch_cannot_be_dispatched_until_human_hold_release():
         "occurred_at": "2026-12-07T10:00:00+03:30", "actor": "Dispatch operator",
         "batch_id": "BATCH-001", "order_id": "PO-001",
         "customer_id": "CUSTOMER-01", "customer_order_id": "SO-001",
-        "quantity_kg": 10, "package_count": 1, "product_code": "BROILER-STARTER-01",
+        "reservation_id": "SALES-RES-001", "quantity_kg": 10, "package_count": 1, "product_code": "BROILER-STARTER-01",
         "location": "Finished Goods A", "dispatch_reference": "DN-001", "reference": "SO-001",
     }
+    reservation_event = reservation_for(receipt, quantity_kg=10)
     with pytest.raises(FinishedGoodsError, match="on hold"):
-        evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, hold, dispatch]}, as_of_date="2026-12-07")
+        evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation_event, hold, dispatch]}, as_of_date="2026-12-07")
     release = {
         "event_id": "EV-HOLD-RELEASE-001", "event_type": "hold_release",
         "occurred_at": "2026-12-07T09:00:00+03:30", "actor": "Quality manager",
@@ -156,7 +173,7 @@ def test_held_batch_cannot_be_dispatched_until_human_hold_release():
         "approved_by": "Quality manager", "authorization_reference": "AUTH-HOLD-02",
         "reference": "CASE-001-CLOSED",
     }
-    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, hold, release, dispatch]}, as_of_date="2026-12-07")
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation_event, hold, release, dispatch]}, as_of_date="2026-12-07")
     assert report["batches"][0]["book_balance_kg"] == 160
     assert report["batches"][0]["inventory_status"] == "available_for_dispatch"
 
@@ -201,3 +218,31 @@ def test_batch_receipt_requires_complete_consumed_ingredient_lot_genealogy():
     receipt["quality_report"]["consumed_ingredient_lots"] = []
     with pytest.raises(FinishedGoodsError, match="ingredient-lot genealogy"):
         evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt]}, as_of_date="2026-12-06")
+
+
+
+def test_sales_order_reservation_prevents_two_customers_from_allocating_same_packages():
+    receipt, *_ = released_batch()
+    first = reservation_for(receipt, quantity_kg=100, reservation_id="SALES-RES-100")
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, first]}, as_of_date="2026-12-06")
+    assert report["batches"][0]["reserved_quantity_kg"] == 100
+    assert report["batches"][0]["available_to_reserve_kg"] == 70
+    with pytest.raises(FinishedGoodsError, match="unreserved finished-goods stock"):
+        propose_sales_order_reservation(
+            report, batch_id="BATCH-001", customer_id="CUSTOMER-02",
+            customer_order_id="SO-002", quantity_kg=80, reservation_id="SALES-RES-200",
+            occurred_at="2026-12-06T12:00:00+03:30", actor="Sales planner",
+            location="Finished Goods A",
+        )
+
+
+def test_dispatch_requires_matching_sales_order_reservation():
+    receipt, *_ = released_batch()
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt]}, as_of_date="2026-12-06")
+    with pytest.raises(FinishedGoodsError, match="exact customer-order reservation"):
+        propose_batch_dispatch(
+            report, batch_id="BATCH-001", reservation_id="MISSING",
+            customer_id="CUSTOMER-01", customer_order_id="SO-001", quantity_kg=10,
+            dispatch_reference="DN-MISSING", occurred_at="2026-12-07T08:00:00+03:30",
+            actor="Dispatch operator", location="Finished Goods A", reference="SO-001",
+        )
