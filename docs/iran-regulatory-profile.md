@@ -6,7 +6,7 @@ The current target market is Iran (`IR`). The profile prioritizes the Iran Natio
 
 ## Research register (not yet a legally verified rulebook)
 
-`data/iran_feed_regulations.json` records candidate standards and discovery evidence:
+`data/iran_feed_regulations.json` records candidate standards and discovery evidence; its structure is described by `schemas/iran-feed-regulations.schema.json`:
 - INSO 5925: maximum tolerances for mycotoxins in food and feed.
 - INSO 6872: HPLC test method for aflatoxins B and G.
 - INSO 9338: ochratoxin A test method for cereals and cereal products.
