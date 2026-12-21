@@ -66,9 +66,12 @@ def test_catalogue_report_validates_sample_methods_and_counts():
         "ingredient_count": 1,
         "sample_count": 1,
         "nutrient_analysis_count": 1,
+        "quality_indicator_count": 0,
+        "quality_review_warning_count": 1,
         "price_currencies": ["EUR"],
     }
     assert report["ingredients"][0]["samples"][0]["analysis_report_id"] == "LAB-001"
+    assert report["ingredients"][0]["samples"][0]["quality_indicator_warnings"]
 
 
 def test_catalogue_report_rejects_missing_nutrient_method():
