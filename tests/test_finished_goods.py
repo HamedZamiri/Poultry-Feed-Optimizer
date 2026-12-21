@@ -1,4 +1,5 @@
 from copy import deepcopy
+import json
 
 import pytest
 
@@ -265,3 +266,30 @@ def test_sales_order_reservation_can_release_unused_packages_back_to_available_s
     assert batch["reserved_quantity_kg"] == 80
     assert batch["available_to_reserve_kg"] == 90
     assert batch["sales_reservations"][0]["remaining_package_count"] == 8
+    json.dumps(report, allow_nan=False)
+
+
+
+def test_sales_reservation_proposal_must_target_an_existing_free_warehouse_location():
+    receipt, *_ = released_batch()
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt]}, as_of_date="2026-12-06")
+    with pytest.raises(FinishedGoodsError, match="unreserved stock at location"):
+        propose_sales_order_reservation(
+            report, batch_id="BATCH-001", customer_id="CUSTOMER-01",
+            customer_order_id="SO-001", quantity_kg=10, reservation_id="SALES-RES-WRONG",
+            occurred_at="2026-12-06T11:00:00+03:30", actor="Sales planner",
+            location="Wrong warehouse",
+        )
+
+
+def test_dispatch_proposal_must_use_reservation_warehouse_location():
+    receipt, *_ = released_batch()
+    reservation = reservation_for(receipt, quantity_kg=10)
+    report = evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, reservation]}, as_of_date="2026-12-06")
+    with pytest.raises(FinishedGoodsError, match="location does not match"):
+        propose_batch_dispatch(
+            report, batch_id="BATCH-001", reservation_id="SALES-RES-001",
+            customer_id="CUSTOMER-01", customer_order_id="SO-001", quantity_kg=10,
+            dispatch_reference="DN-WRONG-LOCATION", occurred_at="2026-12-07T08:00:00+03:30",
+            actor="Dispatch operator", location="Wrong warehouse", reference="SO-001",
+        )
