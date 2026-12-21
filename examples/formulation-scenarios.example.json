@@ -1,30 +1,32 @@
-[
-  {
-    "scenario_id": "corn_price_up_10pct",
-    "price_multipliers": {
-      "Corn": 1.10
-    }
-  },
-  {
-    "scenario_id": "soybean_meal_quote_update",
-    "price_overrides": {
-      "Soybean Meal": 0.42
-    }
-  },
-  {
-    "scenario_id": "soybean_meal_stock_limited",
-    "max_inclusion_kg": {
-      "Soybean Meal": 350.0
-    }
-  },
-  {
-    "scenario_id": "combined_market_and_stock_case",
-    "price_multipliers": {
-      "Corn": 1.05,
-      "Soybean Meal": 1.08
+{
+  "what_if_scenarios": [
+    {
+      "scenario_id": "corn_price_up_10pct",
+      "price_multipliers": {
+        "Corn": 1.1
+      }
     },
-    "max_inclusion_kg": {
-      "Corn": 600.0
+    {
+      "scenario_id": "soybean_meal_quote_update",
+      "price_overrides": {
+        "Soybean Meal": 0.42
+      }
+    },
+    {
+      "scenario_id": "soybean_meal_stock_limited",
+      "max_inclusion_kg": {
+        "Soybean Meal": 350
+      }
+    },
+    {
+      "scenario_id": "combined_market_and_stock_case",
+      "price_multipliers": {
+        "Corn": 1.05,
+        "Soybean Meal": 1.08
+      },
+      "max_inclusion_kg": {
+        "Corn": 600
+      }
     }
-  }
-]
+  ]
+}
