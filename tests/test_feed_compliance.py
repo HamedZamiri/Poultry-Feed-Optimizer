@@ -24,6 +24,10 @@ def rule(**overrides):
         "source_url": "https://standard.isiri.gov.ir/",
         "source_type": "official_primary",
         "verification_status": "verified_active",
+        "source_revision": "Verified official edition",
+        "source_clause": "Clause 4.2",
+        "verified_on": "2026-01-01",
+        "verified_by": "Qualified reviewer",
         "effective_from": "2026-01-01",
         "effective_to": None,
     }
@@ -99,6 +103,8 @@ def test_missing_required_test_requires_review_not_pass():
 @pytest.mark.parametrize("changes,match", [
     ({"verification_status": "candidate_pending_primary_verification"}, "verified_active"),
     ({"source_type": "secondary_news"}, "official_primary"),
+    ({"source_url": "https://example.com/rule"}, "recognized Iranian official"),
+    ({"source_revision": ""}, "source_revision"),
     ({"unit": " "}, "unit is required"),
     ({"effective_to": "2025-01-01"}, "cannot precede"),
     ({"operator": "approx"}, "operator"),
