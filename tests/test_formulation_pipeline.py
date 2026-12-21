@@ -107,6 +107,8 @@ def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
     assert report["quality_control"]["passed"] is True
     assert len(report["manufacturing"]) == 9
     assert report["selected_ingredient_samples"]["corn"]["sample_id"] == "corn-sample-1"
+    assert report["selected_ingredient_samples"]["corn"]["quality_indicators"] == []
+    assert any("not evidence that the lot is safe" in warning for warning in report["selected_ingredient_samples"]["corn"]["quality_indicator_warnings"])
     assert report["nutrients"]["lysine_sid"] == pytest.approx(10.0)
     assert sum(report["quantities_kg"].values()) == pytest.approx(100.0)
 
