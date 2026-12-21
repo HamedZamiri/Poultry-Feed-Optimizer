@@ -71,8 +71,35 @@ def test_duplicate_indicator_ids_are_rejected():
 
 
 def _catalogue_with_quality_result():
-    from tests.test_ingredient_catalog import catalog
-    data = catalog()
+    source = {
+        "publisher": "Example laboratory", "document_title": "Example feed analysis report",
+        "edition": "2026", "page_or_table": "Table 1", "url": "https://example.org/report.pdf",
+        "retrieved_date": "2026-12-21",
+    }
+    def sample(sample_id, value):
+        return {
+            "sample_id": sample_id, "sampled_at": "2026-10-01", "moisture_fraction": 0.125,
+            "laboratory": "Example laboratory",
+            "analysis_report": {"report_id": "LAB-2026-001", "analysis_date": "2026-10-05",
+                                "report_reference": "Example report", "report_uri": None},
+            "supplier": "Example supplier", "lot_id": "LOT-001",
+            "nutrient_analyses": {"lysine_sid": {
+                "value": value, "analysis_method": "Synthetic test method", "result_type": "measured",
+                "unit": "g/kg", "basis": "as_fed", "analytical_form": "digestible",
+                "digestibility_method": "SID", "energy_system": None, "source": copy.deepcopy(source),
+            }},
+        }
+    data = {
+        "schema_version": 1,
+        "ingredients": [
+            {"ingredient_id": "corn", "name": "Corn", "price_per_kg": 0.3, "price_currency": "USD",
+             "price_as_of": "2026-12-01", "price_source": {"provider": "Supplier", "reference": "Q1", "retrieved_at": "2026-12-02T10:00:00Z"},
+             "inclusion_bounds_kg": {"min": 0, "max": 60}, "samples": [sample("corn-2026-10", 2.1)]},
+            {"ingredient_id": "soybean_meal", "name": "Soybean Meal", "price_per_kg": 0.55, "price_currency": "USD",
+             "price_as_of": "2026-12-01", "price_source": {"provider": "Supplier", "reference": "Q2", "retrieved_at": "2026-12-02T10:00:00Z"},
+             "inclusion_bounds_kg": {"min": 10, "max": 40}, "samples": [sample("sbm-2026-10", 27.0)]},
+        ],
+    }
     corn = data["ingredients"][0]
     corn["ingredient_class"] = "cereal_grain"
     corn["samples"][0]["quality_indicators"] = [indicator()]
