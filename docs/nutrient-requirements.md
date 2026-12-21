@@ -94,3 +94,6 @@ Illustrative data shape (not a composition recommendation):
 Use `validate_catalog(catalog)` to validate catalogue structure, then `build_selected_ingredient_matrix(catalog, sample_selection, requirements)` to select exactly one named sample for every ingredient and validate its nutrient analyses against the selected requirement map. The caller must choose sample IDs explicitly. The code never silently selects the newest sample, substitutes missing nutrient values, or converts dry matter to as-fed using moisture data. Moisture is retained as metadata for a future explicit conversion step, not applied automatically.
 
 This supports different lab results and supplier lots without overwriting history. The selected sample metadata is returned separately so the final formulation report can identify which sample and lot supported each ingredient analysis. No real ingredient composition or market price values are bundled as recommendations.
+
+
+Ingredient prices are also traceable: each ingredient must include a three-letter currency code, `price_as_of` date, and `price_source` with provider, reference, and retrieval timestamp. A selected formulation cannot combine prices in different currencies. Currency conversion is intentionally outside this module; normalize prices to one currency with an explicit, dated exchange-rate source before optimization.
