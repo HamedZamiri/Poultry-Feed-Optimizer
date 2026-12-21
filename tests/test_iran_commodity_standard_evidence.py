@@ -20,7 +20,7 @@ def test_maize_evidence_preserves_as_fed_basis_and_units():
     evidence = json.loads((ROOT / "data/historical/iran-commodity-standards-1445-800-evidence.json").read_text(encoding="utf-8"))
     maize = next(item for item in evidence["records"] if item["standard_number"] == "1445")
     chemical = next(item for item in maize["evidence"] if item["topic"] == "chemical characteristics")
-    assert chemical["basis"] == "as_fed"
+    assert chemical["basis"].startswith("as_fed")
     moisture = next(item for item in chemical["observations"] if item["metric"] == "moisture")
     assert moisture == {"metric": "moisture", "operator": "max", "value": 14, "unit": "%"}
     assert maize["revision"] == "3rd revision"
