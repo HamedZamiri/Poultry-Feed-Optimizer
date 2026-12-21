@@ -11,7 +11,7 @@ def prepared():
     ledger = sample_ledger()
     plan = build_production_order_plan(order(), formulation(), catalog(), ledger)
     assert plan["status"] == "ready_for_reservation"
-    ledger["events"].extend(plan["reservation_events"])
+    ledger["events"].extend(deepcopy(plan["reservation_events"]))
     return plan, ledger
 
 
