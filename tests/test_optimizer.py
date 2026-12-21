@@ -108,3 +108,10 @@ def test_optimizer_rejects_fraction_above_one(sample):
     ingredients[0]["nutrients"]["protein"] = 1.01
     with pytest.raises(InvalidInputError, match="valid range"):
         optimize_feed(ingredients, formulation)
+
+
+def test_optimizer_rejects_non_string_basis(sample):
+    ingredients, formulation = sample
+    formulation["nutrients"]["protein"]["basis"] = ["as_fed"]
+    with pytest.raises(InvalidInputError, match="basis"):
+        optimize_feed(ingredients, formulation)
