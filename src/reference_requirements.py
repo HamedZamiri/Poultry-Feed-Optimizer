@@ -92,6 +92,7 @@ def get_reference_requirements(
     phase_id: str,
     *,
     catalog: Mapping[str, Any] | None = None,
+    allow_provisional_basis: bool = False,
 ) -> list[dict[str, Any]]:
     """Return only the source-backed requirements for the exact profile/phase."""
     data = validate_reference_catalog(catalog) if catalog is not None else load_reference_catalog()
@@ -99,7 +100,14 @@ def get_reference_requirements(
         if profile["profile_id"] == profile_id:
             if phase_id not in profile["phase_requirements"]:
                 raise ReferenceRequirementCatalogError(f"No reference requirements for {profile_id}/{phase_id}.")
-            return deepcopy(profile["phase_requirements"][phase_id])
+            requirements = deepcopy(profile["phase_requirements"][phase_id])
+            provisional = [item["nutrient_id"] for item in requirements if item.get("basis_status") == "provisional"]
+            if provisional and not allow_provisional_basis:
+                raise ReferenceRequirementCatalogError(
+                    "Source analytical basis is provisional for " + ", ".join(provisional) +
+                    "; explicitly confirm the source-basis interpretation before using these values."
+                )
+            return requirements
     raise ReferenceRequirementCatalogError(f"No reference requirement profile '{profile_id}'.")
 
 
