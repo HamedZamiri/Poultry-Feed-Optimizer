@@ -71,3 +71,19 @@ Environmental conditions, ingredient quality, health status, feed form, and loca
 2. Hy-Line International. (December 2025). *Hy-Line Brown Commercial Layers — Conventional Systems Performance Guide*, especially rearing nutrition (p. 13) and production nutrition (pp. 14–17). https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf
 
 Both references describe recommendations that require context-specific interpretation. The values are not automatically universal across strains, geographies, management systems, or ingredient matrices.
+
+
+## Catalogue implementation (schema version 1)
+
+The first executable catalogue lives in `data/species_profiles.json` and is loaded through `src/species_profiles.py`.
+
+Public functions:
+- `load_profile_catalog()` loads and validates the catalogue.
+- `list_profiles(species=...)` lists profiles, optionally filtered to `broiler` or `layer`.
+- `get_profile(profile_id)` returns a profile by stable ID.
+- `get_phase(profile_id, phase_id)` resolves a phase only inside that profile; a phase ID from another species/profile cannot be substituted.
+- `validate_phase_observation(phase, observation)` checks the observation against the selected phase's selection rule.
+
+Broiler phase selection is age-in-days based. Layer rearing phase selection is based on the guide's target body-weight checkpoints, not a rigid age-only switch. Layer production selection uses hen-day egg production; Peaking and Layer 2 additionally require the flock's peak hen-day production so the two-percentage-point transition is calculated relative to that peak. These checks select a reference phase only; they do not yet formulate nutrients.
+
+No numerical nutrient constraints are currently embedded in the catalogue. This is intentional: layer production requirements may be daily intakes per bird and must be reconciled with explicit feed intake, while nutrient identities and analytical bases must remain distinct. The next implementation step is the typed nutrient requirement model and the layer daily-intake conversion, followed by ingredient nutrient matrices and optimizer integration.
