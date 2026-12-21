@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "profile_id": "broiler_ross_as_hatched_2_0_3_5kg",
+      "species": "broiler",
+      "production_purpose": "meat",
+      "genetic_line": "Ross",
+      "bird_type": "as_hatched",
+      "production_system": "not_specified",
+      "target_live_weight_kg": {"min": 2.0, "max": 3.5},
+      "reference": {
+        "publisher": "Aviagen",
+        "document_title": "Ross Broiler Nutrition Specifications",
+        "edition": "2022",
+        "table": "Table 2",
+        "page": 4,
+        "url": "https://eu.aviagen.com/assets/Tech_Center/Ross_Broiler/Ross-BroilerNutritionSpecifications2022-EN.pdf",
+        "retrieved_date": "2026-12-21",
+        "notes": "As-hatched broilers; guide values require local and market-specific review."
+      },
+      "phases": [
+        {"phase_id":"starter","label":"Starter","phase_type":"broiler_growth","age_days":{"min":0,"max":10},"selection_basis":"age_days"},
+        {"phase_id":"grower","label":"Grower","phase_type":"broiler_growth","age_days":{"min":11,"max":24},"selection_basis":"age_days"},
+        {"phase_id":"finisher_1","label":"Finisher 1","phase_type":"broiler_growth","age_days":{"min":25,"max":39},"selection_basis":"age_days"},
+        {"phase_id":"finisher_2","label":"Finisher 2","phase_type":"broiler_growth","age_days":{"min":40,"max":null},"selection_basis":"age_days"}
+      ]
+    },
+    {
+      "profile_id": "layer_hyline_brown_conventional_2025",
+      "species": "layer",
+      "production_purpose": "egg",
+      "genetic_line": "Hy-Line Brown",
+      "bird_type": "commercial_layer",
+      "production_system": "conventional",
+      "target_live_weight_kg": null,
+      "reference": {
+        "publisher": "Hy-Line International",
+        "document_title": "Hy-Line Brown Commercial Layers Performance Standards Guide",
+        "edition": "December 2025",
+        "table": "Rearing Period Nutritional Recommendations; Production Period Nutritional Recommendations",
+        "page": "13-15",
+        "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+        "retrieved_date": "2026-12-21",
+        "notes": "Conventional systems; rearing diet changes are based on body weight, while production phases are based on hen-day egg production and egg size. Daily intake recommendations require explicit feed-intake context."
+      },
+      "phases": [
+        {"phase_id":"starter_1","label":"Starter 1","phase_type":"layer_rearing","target_body_weight_g":{"min":186,"max":197},"selection_basis":"body_weight_g"},
+        {"phase_id":"starter_2","label":"Starter 2","phase_type":"layer_rearing","target_body_weight_g":{"min":456,"max":482},"selection_basis":"body_weight_g"},
+        {"phase_id":"grower","label":"Grower","phase_type":"layer_rearing","target_body_weight_g":{"min":1046,"max":1105},"selection_basis":"body_weight_g"},
+        {"phase_id":"developer","label":"Developer","phase_type":"layer_rearing","target_body_weight_g":{"min":1246,"max":1317},"selection_basis":"body_weight_g"},
+        {"phase_id":"pre_lay","label":"Pre-Lay","phase_type":"layer_rearing","target_body_weight_g":{"min":1357,"max":1434},"selection_basis":"body_weight_g","notes":"Do not feed before 15 weeks; do not continue beyond first egg. Follow the source guide's calcium caution."},
+        {"phase_id":"peaking","label":"Peaking","phase_type":"layer_production","hen_day_production_pct":{"min":null,"max":null},"trigger":"first egg until production drops 2 percentage points below peak","selection_basis":"hen_day_production_pct"},
+        {"phase_id":"layer_2","label":"Layer 2","phase_type":"layer_production","hen_day_production_pct":{"min":92,"max":null},"trigger":"2 percentage points below peak to 92%","selection_basis":"hen_day_production_pct"},
+        {"phase_id":"layer_3","label":"Layer 3","phase_type":"layer_production","hen_day_production_pct":{"min":89,"max":91},"trigger":"91-89% hen-day production","selection_basis":"hen_day_production_pct"},
+        {"phase_id":"layer_4","label":"Layer 4","phase_type":"layer_production","hen_day_production_pct":{"min":85,"max":88},"trigger":"88-85% hen-day production","selection_basis":"hen_day_production_pct"},
+        {"phase_id":"layer_5","label":"Layer 5","phase_type":"layer_production","hen_day_production_pct":{"min":0,"max":84},"trigger":"less than 85% hen-day production","selection_basis":"hen_day_production_pct"}
+      ]
+    }
+  ]
+}
