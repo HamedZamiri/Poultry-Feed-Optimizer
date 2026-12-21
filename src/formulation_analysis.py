@@ -78,6 +78,27 @@ def analyze_formulation(
     for row in rows:
         row["cost_share_pct"] = row["ingredient_cost"] / total_cost * 100.0 if total_cost > 0 else None
 
+    active_rows = [row for row in rows if row["quantity_kg"] > 0]
+    inclusion_shares = sorted(
+        [
+            {"ingredient": row["name"], "share_pct": row["quantity_kg"] / batch * 100.0}
+            for row in active_rows
+        ],
+        key=lambda item: (-item["share_pct"], item["ingredient"]),
+    )
+    inclusion_hhi = sum(item["share_pct"] ** 2 for item in inclusion_shares)
+    ingredient_concentration = {
+        "status": "descriptive_only",
+        "active_ingredient_count": len(active_rows),
+        "largest_ingredient": inclusion_shares[0]["ingredient"] if inclusion_shares else None,
+        "largest_inclusion_share_pct": inclusion_shares[0]["share_pct"] if inclusion_shares else 0.0,
+        "top_three_inclusion_share_pct": sum(item["share_pct"] for item in inclusion_shares[:3]),
+        "herfindahl_index_0_10000": inclusion_hhi,
+        "effective_ingredient_count": 10000.0 / inclusion_hhi if inclusion_hhi > 0 else None,
+        "inclusion_shares": inclusion_shares,
+        "interpretation_notice": "This is a mathematical concentration indicator, not a validated risk threshold or proof of supply, nutritional, or biological resilience.",
+    }
+
     nutrient_report = {}
     for nutrient_id, constraint in nutrient_constraints.items():
         if not isinstance(nutrient_id, str) or not nutrient_id.strip() or not isinstance(constraint, Mapping):
@@ -115,6 +136,23 @@ def analyze_formulation(
                                   "contribution_share_pct": None, "result_type": result_type})
         for item in contributions:
             item["contribution_share_pct"] = item["contribution"] / achieved * 100.0 if achieved > 0 else None
+        ranked_sources = sorted(
+            [
+                {"ingredient": item["ingredient"], "contribution_share_pct": item["contribution_share_pct"]}
+                for item in contributions if item["contribution"] > 0
+            ],
+            key=lambda item: (-item["contribution_share_pct"], item["ingredient"]),
+        )
+        source_hhi = sum(item["contribution_share_pct"] ** 2 for item in ranked_sources)
+        contribution_concentration = {
+            "active_source_count": len(ranked_sources),
+            "largest_source": ranked_sources[0]["ingredient"] if ranked_sources else None,
+            "largest_source_share_pct": ranked_sources[0]["contribution_share_pct"] if ranked_sources else 0.0,
+            "top_three_source_share_pct": sum(item["contribution_share_pct"] for item in ranked_sources[:3]),
+            "herfindahl_index_0_10000": source_hhi,
+            "effective_source_count": 10000.0 / source_hhi if source_hhi > 0 else None,
+            "ranked_sources": ranked_sources,
+        }
         min_margin = None if low is None else achieved - low
         max_margin = None if high is None else high - achieved
         binding = []
@@ -128,6 +166,7 @@ def analyze_formulation(
             "minimum_margin": min_margin, "maximum_margin": max_margin, "binding_sides": binding,
             "status": "within_constraints" if within else "outside_constraints",
             "analysis_evidence_counts": evidence_counts, "contributions": contributions,
+            "contribution_concentration": contribution_concentration,
         }
 
     warnings = []
@@ -140,6 +179,7 @@ def analyze_formulation(
         "status": "analyzed", "batch_weight_kg": batch, "ingredient_cost": total_cost,
         "ingredient_cost_per_kg": total_cost / batch, "binding_relative_tolerance": tolerance,
         "ingredients": [{key: value for key, value in row.items() if key != "nutrient_analyses"} for row in rows],
+        "ingredient_concentration": ingredient_concentration,
         "nutrients": nutrient_report, "warnings": warnings,
         "interpretation_notice": "Contributions are arithmetic mass-balance contributions using supplied analyses. They do not represent biological response, safety, legal compliance, or robustness to uncertain inputs.",
     }
