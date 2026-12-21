@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 from typing import Any
 
-from src.ingredient_inventory import evaluate_inventory_ledger
+from src.ingredient_inventory import evaluate_inventory_ledger, plan_fefo_allocations
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,11 +17,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("ledger", type=Path, help="Inventory event ledger JSON.")
     parser.add_argument("--as-of", required=True, help="Evaluation date (YYYY-MM-DD).")
     parser.add_argument("--output", type=Path, help="Optional output report JSON path.")
+    parser.add_argument("--fefo-ingredient", help="Optional ingredient ID for a FEFO allocation plan.")
+    parser.add_argument("--fefo-quantity-kg", type=float, help="Required quantity for the optional FEFO plan.")
     args = parser.parse_args(argv)
+    if (args.fefo_ingredient is None) != (args.fefo_quantity_kg is None):
+        parser.error("--fefo-ingredient and --fefo-quantity-kg must be supplied together.")
     try:
         ledger: Any = json.loads(args.ledger.read_text(encoding="utf-8"))
         report = evaluate_inventory_ledger(ledger, as_of_date=args.as_of)
-        rendered = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
+        if args.fefo_ingredient is not None:
+            output = {
+                "inventory_report": report,
+                "fefo_plan": plan_fefo_allocations(
+                    report,
+                    ingredient_id=args.fefo_ingredient,
+                    required_kg=args.fefo_quantity_kg,
+                ),
+            }
+        else:
+            output = report
+        rendered = json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False)
         if args.output is None:
             print(rendered)
         else:
