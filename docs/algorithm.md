@@ -11,7 +11,10 @@ minimize Z = sum(price_i * quantity_i)
 - Nutrient maximum: sum(concentration_ij * quantity_i) <= batch_weight * maximum_j.
 - Ingredient bounds: minimum_i <= quantity_i <= maximum_i.
 
-All ingredient quantities are continuous and non-negative. Mass-based nutrient concentrations use fractions (0.18 means 18%); energy is expressed in kcal/kg. Ingredient nutrient values and target constraints must use matching units and the same as-fed basis.
+## Nutrient units and analytical basis
+Every nutrient constraint declares a non-empty `unit` and a `basis` (`as_fed` or `dry_matter`). Each ingredient declares `nutrient_units` (a nutrient-to-unit mapping) and `nutrient_basis`. The optimizer and independent QC reject missing metadata, unsupported bases, unit mismatches, and basis mismatches. No automatic conversion is performed. This prevents accidental mixing of as-fed and dry-matter values. The `fraction` unit is constrained to [0, 1]. Other units are compared literally; the application does not infer or convert e.g. kcal/kg and MJ/kg.
+
+See [nutrient-units.md](nutrient-units.md) for the data contract.
 
 ## Input validation
 Before the LP is built, every numeric value (batch weight, prices, inclusion bounds, nutrient concentrations, nutrient min/max) must be a real, finite number; NaN, Infinity, booleans, strings and missing values are rejected. Batch weight must be > 0; prices, bounds and nutrient values must be >= 0; an ingredient's max must be >= its min; a nutrient's min must be <= its max; nutrients declared with unit `fraction` must have limits within [0, 1]. Ingredient names must be unique, and every ingredient must provide every constrained nutrient. Sum of minimums above the batch weight, or (when all maxima are set) sum of maxima below it, is rejected before solving. Infeasible problems raise `OptimizationError`.
