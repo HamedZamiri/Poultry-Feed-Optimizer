@@ -53,3 +53,30 @@ Prices are dated separately from sample analyses. Each ingredient price requires
 ## Operational rule before a real formulation
 
 Use a current certificate of analysis for each actual supplier lot, verify product identity and processing class, and select exactly one sample ID per ingredient. Review moisture, analytical methods, sample age, lot identity, and whether predicted/calculated results are suitable for the selected requirement. A nutritionist should review any missing digestibility or energy data before the formulation is treated as production-ready.
+
+
+## Literature composition reference profiles
+
+`data/ingredient_reference_composition.json` contains literature-derived statistical profiles for:
+- Maize grain, Europe.
+- Maize grain, North Africa and Middle East.
+- Soybean meal type 48.
+- Soybean meal high-protein type 50.
+- Soybean meal low-protein type 44–46.
+
+Each nutrient metric retains mean, standard deviation (when available), minimum, maximum, sample count, unit, analytical basis and whether the source marks the value as equation-derived. Product classes and geographic tables are separate profiles and must not be merged.
+
+`src/ingredient_reference.py` provides:
+- `load_reference_catalog()`
+- `list_reference_profiles()`
+- `get_reference_profile(profile_id)`
+- `compare_sample_to_reference(profile_id, analyses)`
+
+The comparison reports values within or outside the published range and marks unit/basis mismatches as not comparable. It does not convert values, reject a laboratory sample, or pass literature values to the optimizer. An out-of-range value is a prompt for review of identity, method, sampling, processing or regional applicability—not proof that the sample is invalid.
+
+Important distinctions:
+- Maize AMEn values in the European table have very small sample counts and are marked equation-derived; they are weak screening references.
+- The Middle East maize table does not supply a poultry AMEn value.
+- Soybean meal amino-acid tables report total composition as g/16 g nitrogen, not as g/kg ingredient and not as SID.
+- Gross energy is not metabolizable energy.
+- Total phosphorus is not available or digestible phosphorus.
