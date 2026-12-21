@@ -135,23 +135,24 @@
       "title_fa": "خوراک دام و طیور و آبزیان — دانه ذرت — ویژگی‌ها و روش‌های آزمون",
       "document_type": "commodity_specification",
       "scope": "Feed-grade maize grain specifications and test methods",
-      "revision": null,
-      "publication_year": null,
+      "revision": "3rd revision",
+      "publication_year": 2018,
       "effective_from": null,
       "effective_to": null,
       "status": "candidate_pending_primary_verification",
       "primary_portal_url": "https://standard.isiri.gov.ir/",
       "discovery_evidence": [
         {
-          "url": "https://www.scribd.com/document/781923445/1445-1396-3",
-          "description": "Secondary copy identifies the third revision as 1396/2018."
+          "url": "https://www.gov.pl/attachment/1445c8dd-fbdd-4e00-a773-36cfa827f0ea",
+          "description": "Reproduced English text of INSO 1445, 3rd revision (2018); foreword states it replaces INSO 1445:1997 and records approval by the National Committee on 2018-03-12. Host is not INSO, so current status and official portal record remain unverified."
         },
         {
-          "url": "https://rahkartejarat.com/wp-content/uploads/2023/10/Mandatory-standard-1404-ordebehesht.pdf",
-          "description": "A secondary-hosted mandatory-import standard list references INSO 1445 for feed maize."
+          "url": "https://www.scribd.com/document/781923445/1445-1396-3",
+          "description": "Secondary copy also identifies the third revision."
         }
       ],
-      "notes": "Revision and current mandatory status require confirmation in the official portal."
+      "notes": "Text reviewed for scope, referenced methods, physical and chemical characteristics. Values are preserved only as edition-specific research evidence; no current mandatory status is inferred. Official portal record/current status must still be confirmed.",
+      "approval_date": "2018-03-12"
     },
     {
       "document_id": "iran_standard_800",
@@ -159,19 +160,24 @@
       "title_fa": "کنجاله سویا دامی — ویژگی‌ها و روش‌های آزمون",
       "document_type": "commodity_specification",
       "scope": "Feed-grade soybean meal specifications and test methods",
-      "revision": null,
-      "publication_year": null,
+      "revision": "3rd revision",
+      "publication_year": 2015,
       "effective_from": null,
       "effective_to": null,
       "status": "candidate_pending_primary_verification",
       "primary_portal_url": "https://standard.isiri.gov.ir/",
       "discovery_evidence": [
         {
+          "url": "https://www.scribd.com/document/781923469/800-1",
+          "description": "Reproduced Persian text identifies INSO 800, 3rd revision, 2015; foreword records approval on 1394/09/02 and replacement of INSO 800:1381. Host is not INSO, so current status and official portal record remain unverified."
+        },
+        {
           "url": "https://irclearance.com/blog/mojavveze-tarkhise-khorake-daam-toyour-abzian/",
           "description": "Secondary import-clearance page lists INSO 800 for feed-grade soybean meal."
         }
       ],
-      "notes": "Revision, legal status and exact specification table require primary-source verification."
+      "notes": "Text reviewed for scope, sampling and analytical references, and edition-specific chemical/physical/microbiological/contaminant criteria. All extracted values remain historical research evidence only until current official status is verified.",
+      "approval_date": "1394-09-02"
     },
     {
       "document_id": "iran_standard_47",
