@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "dataset_id": "iran_aflatoxin_5925_historical_secondary_evidence",
+  "jurisdiction": "IR",
+  "legal_effect": "none",
+  "status": "historical_secondary_research_only",
+  "notice": "All values below are transcriptions from secondary publications describing historical Iranian standards. They are not verified current legal limits and must never be loaded into the compliance engine as active rules.",
+  "sources": [
+    {
+      "source_id": "iran_review_2011",
+      "title": "Aflatoxins in Iran: Nature, Hazards and Carcinogenicity",
+      "publication_year": 2011,
+      "source_type": "peer_reviewed_review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3481745/",
+      "standard_referenced": {
+        "number": "5925",
+        "edition": "first edition",
+        "year": 2001
+      },
+      "table": "Table 3",
+      "reported_unit": "ng/g",
+      "unit_note": "1 ng/g is numerically equal to 1 µg/kg (and 1 ppb by mass)."
+    },
+    {
+      "source_id": "iita_ilri_tpp7_2015",
+      "title": "Aflatoxin Standards for Feed — Technical Policy Paper 7",
+      "publication_year": 2015,
+      "source_type": "technical_policy_paper",
+      "url": "https://aflasafe.com/wp-content/uploads/pdf/TPP-7-Aflatoxin-Standards-for-Feed.pdf",
+      "table": "Iran rows, pages 37–38",
+      "reported_unit": "ppb"
+    }
+  ],
+  "records": [
+    {
+      "record_id": "review11_corn",
+      "source_id": "iran_review_2011",
+      "matrix": "corn",
+      "animal_scope": "human/animal food table; no poultry-specific subdivision in this row",
+      "analytes": [
+        "aflatoxin_b1",
+        "aflatoxins_total_b1_b2_g1_g2"
+      ],
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ng/g"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 30,
+          "unit": "ng/g"
+        }
+      ]
+    },
+    {
+      "record_id": "review11_barley",
+      "source_id": "iran_review_2011",
+      "matrix": "barley",
+      "animal_scope": "human/animal food table; no poultry-specific subdivision in this row",
+      "analytes": [
+        "aflatoxin_b1",
+        "aflatoxins_total_b1_b2_g1_g2"
+      ],
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 10,
+          "unit": "ng/g"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 50,
+          "unit": "ng/g"
+        }
+      ]
+    },
+    {
+      "record_id": "review11_wheat",
+      "source_id": "iran_review_2011",
+      "matrix": "wheat",
+      "animal_scope": "human/animal food table; no poultry-specific subdivision in this row",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ng/g"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 15,
+          "unit": "ng/g"
+        }
+      ]
+    },
+    {
+      "record_id": "review11_rice",
+      "source_id": "iran_review_2011",
+      "matrix": "rice",
+      "animal_scope": "human/animal food table; no poultry-specific subdivision in this row",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ng/g"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 30,
+          "unit": "ng/g"
+        }
+      ]
+    },
+    {
+      "record_id": "review11_bran",
+      "source_id": "iran_review_2011",
+      "matrix": "bran (corn, wheat, barley) and wheat/barley used in feed",
+      "animal_scope": "livestock and poultry categories are grouped in the review table; subcategory details are not fully represented in the extracted row",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ng/g"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 20,
+          "unit": "ng/g"
+        }
+      ]
+    },
+    {
+      "record_id": "review11_cottonseed_meal",
+      "source_id": "iran_review_2011",
+      "matrix": "cottonseed meal",
+      "animal_scope": "feed; no specific poultry class stated in the extracted row",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 15,
+          "unit": "ng/g"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 50,
+          "unit": "ng/g"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_maize",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "maize",
+      "animal_scope": "all animals",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ppb"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 20,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_cottonseed_meal",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "cottonseed meal",
+      "animal_scope": "not specified in table row",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 15,
+          "unit": "ppb"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 50,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_oilseed_meals_poultry",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "soybean, sunflower, sesame, olive and other oilseed meals",
+      "animal_scope": "poultry (plus listed young/dairy ruminants)",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ppb"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 20,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_animal_meals_poultry",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "fish meal, meat meal, bone meal, blood meal, single-cell protein, rice and wheat bran",
+      "animal_scope": "poultry (plus listed young/dairy ruminants)",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ppb"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 20,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_premix_poultry",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "vitamin/mineral premixes",
+      "animal_scope": "poultry",
+      "limits": [
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 10,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_complete_layers_breeders",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "complete feed",
+      "animal_scope": "layers and broiler parent/grandparent stocks",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 5,
+          "unit": "ppb"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 20,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_complete_layers_breeders_other_row",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "complete feed",
+      "animal_scope": "layers and breeders (broilers and layers), as worded in source",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 10,
+          "unit": "ppb"
+        },
+        {
+          "analyte": "aflatoxins_total_b1_b2_g1_g2",
+          "value": 20,
+          "unit": "ppb"
+        }
+      ]
+    },
+    {
+      "record_id": "tpp15_complete_broilers_pullets",
+      "source_id": "iita_ilri_tpp7_2015",
+      "matrix": "complete feed",
+      "animal_scope": "broilers and pullets",
+      "limits": [
+        {
+          "analyte": "aflatoxin_b1",
+          "value": 10,
+          "unit": "ppb"
+        }
+      ]
+    }
+  ],
+  "known_discrepancies": [
+    {
+      "discrepancy_id": "maize_total_aflatoxins_2011_vs_2015",
+      "records": [
+        "review11_corn",
+        "tpp15_maize"
+      ],
+      "issue": "2011 review reports total B1+B2+G1+G2 as 30 ng/g; 2015 technical paper reports 20 ppb. Units are numerically comparable, so the numerical value differs.",
+      "possible_causes": [
+        "revision between source dates",
+        "different matrix definition or standard table",
+        "secondary transcription or extraction error"
+      ],
+      "resolution": "Check official edition/revision and table notes."
+    },
+    {
+      "discrepancy_id": "2020_report_ppm_vs_historical_ppb",
+      "source_url": "https://www.tasnimnews.ir/fa/news/1399/04/02/2291348/",
+      "issue": "The 2020 report uses 5 and 20 ppm, while older secondary tables report numerically similar limits in ppb/ng/g. This is a factor-of-1000 difference if the same values and analytes are intended.",
+      "resolution": "Do not silently correct the unit. Obtain the official committee resolution and current INSO 5925 text."
+    }
+  ]
+}
