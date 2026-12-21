@@ -118,27 +118,17 @@ def test_execution_rejects_naive_timestamps_and_negative_process_loss():
         build_production_execution_report(record, plan, ledger)
 
 
-def test_aborted_execution_releases_all_reservations_without_finished_product():
+def test_aborted_execution_without_weighments_releases_all_reservations():
     plan, ledger = prepared()
     record = execution(plan)
     record["status"] = "aborted"
     record["weighments"] = []
     record["finished_product_quantity_kg"] = 0
-    # At least one weighment is required to retain an explicit operator evidence trail.
-    record["weighments"] = [{
-        "event_id": "ISSUE-PARTIAL",
-        "reservation_id": plan["reservation_events"][0]["reservation_id"],
-        "ingredient_id": plan["reservation_events"][0]["ingredient_id"],
-        "lot_id": plan["reservation_events"][0]["lot_id"],
-        "location": plan["reservation_events"][0]["location"],
-        "actual_quantity_kg": 10,
-        "measured_at": "2026-12-03T09:00:00+03:30",
-        "scale_ticket_id": "SCALE-PARTIAL",
-    }]
     report = build_production_execution_report(record, plan, ledger)
     assert report["execution_status"] == "aborted"
     assert report["finished_product_quantity_kg"] == 0
-    assert sum(e["event_type"] == "reservation_release" for e in report["proposed_inventory_events"]) == 2
+    assert len(report["proposed_inventory_events"]) == 2
+    assert all(e["event_type"] == "reservation_release" for e in report["proposed_inventory_events"])
 
 
 def test_execution_requires_the_order_reservations_to_exist_in_inventory_ledger():
