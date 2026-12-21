@@ -33,7 +33,7 @@ A complete intake review is not an acceptance decision. The separate \`src/ingre
 
 Every decision requires:
 - Decision ID, decision maker, authority role and an internal authorization reference.
-- Timezone-aware decision timestamp that does not precede receipt.
+- Timezone-aware decision timestamp that does not precede receipt or the latest recorded document verification/physical inspection.
 - A reason and at least one evidence reference (for example a laboratory report or site procedure).
 - Exact identity linkage to the dossier and the generated intake review.
 
