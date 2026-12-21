@@ -165,9 +165,10 @@ def run_formulation_pipeline(
                 if (ingredient_id, sample_info["sample_id"]) not in linked
             ]
             if missing_selected:
+                record_label = "intake reviews" if require_lot_intake_reviews else "dossiers"
                 gate_name = "lot intake review" if require_lot_intake_reviews else "lot dossier"
                 raise FormulationPipelineError(
-                    f"Lot {gate_name} gate failed; selected samples lack matching records: "
+                    f"Lot {gate_name} gate failed; selected samples lack matching {record_label}: "
                     + ", ".join(sorted(missing_selected))
                 )
             selected_links = []
