@@ -22,7 +22,7 @@ class OptimizationResult:
     solver_message: str
 
 def _number(value: Any, label: str) -> float:
-    """Return ``value`` as a finite float; reject bool, str, None, NaN, Infinity."""
+    """Return value as a finite float; reject bool, str, None, NaN, Infinity."""
     if isinstance(value, bool) or not isinstance(value, numbers.Real):
         raise InvalidInputError(f"{label} must be numeric.")
     try:
@@ -34,7 +34,7 @@ def _number(value: Any, label: str) -> float:
     return result
 
 def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]) -> OptimizationResult:
-    """Minimize ingredient cost subject to batch, nutrient, and inclusion constraints."""
+    """Minimize ingredient cost; require explicit, matching nutrient units and analytical bases."""
     if not isinstance(ingredients, list) or not ingredients:
         raise InvalidInputError("At least one ingredient is required.")
     if not isinstance(formulation, dict):
@@ -47,6 +47,14 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
         raise InvalidInputError("At least one nutrient constraint is required.")
     if any(not isinstance(key, str) or not key.strip() for key in specs):
         raise InvalidInputError("Nutrient names must be non-empty strings.")
+    for nutrient, spec in specs.items():
+        if not isinstance(spec, dict):
+            raise InvalidInputError(f"{nutrient} specification must be an object.")
+        unit, basis = spec.get("unit"), spec.get("basis")
+        if not isinstance(unit, str) or not unit.strip():
+            raise InvalidInputError(f"{nutrient}.unit must be a non-empty string.")
+        if basis not in {"as_fed", "dry_matter"}:
+            raise InvalidInputError(f"{nutrient}.basis must be 'as_fed' or 'dry_matter'.")
     names, costs, bounds = [], [], []
     profiles = {key: [] for key in specs}
     seen = set()
@@ -64,15 +72,25 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
         if cost < 0 or lower < 0 or (upper is not None and upper < lower):
             raise InvalidInputError(f"{name} has invalid price or inclusion bounds.")
         profile = item.get("nutrients")
+        units = item.get("nutrient_units")
+        basis = item.get("nutrient_basis")
         if not isinstance(profile, dict):
             raise InvalidInputError(f"{name}.nutrients must be an object.")
+        if not isinstance(units, dict):
+            raise InvalidInputError(f"{name}.nutrient_units must be an object.")
+        if basis not in {"as_fed", "dry_matter"}:
+            raise InvalidInputError(f"{name}.nutrient_basis must be 'as_fed' or 'dry_matter'.")
         names.append(name); costs.append(cost); bounds.append((lower, upper))
-        for nutrient in specs:
+        for nutrient, spec in specs.items():
             if nutrient not in profile:
                 raise InvalidInputError(f"{name} is missing nutrient '{nutrient}'.")
+            if units.get(nutrient) != spec["unit"]:
+                raise InvalidInputError(f"{name}.{nutrient} unit does not match formulation unit '{spec['unit']}'.")
+            if basis != spec["basis"]:
+                raise InvalidInputError(f"{name}.{nutrient} basis does not match formulation basis '{spec['basis']}'.")
             value = _number(profile[nutrient], f"{name}.nutrients.{nutrient}")
-            if value < 0:
-                raise InvalidInputError(f"{name}.{nutrient} cannot be negative.")
+            if value < 0 or (spec["unit"] == "fraction" and value > 1):
+                raise InvalidInputError(f"{name}.{nutrient} is outside the valid range for unit '{spec['unit']}'.")
             profiles[nutrient].append(value)
     if sum(low for low, _ in bounds) > batch + 1e-9:
         raise InvalidInputError("Ingredient minimums exceed the batch weight.")
@@ -80,7 +98,7 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
         raise InvalidInputError("Ingredient maximums are below the batch weight.")
     a_ub, b_ub = [], []
     for nutrient, spec in specs.items():
-        if not isinstance(spec, dict) or (spec.get("min") is None and spec.get("max") is None):
+        if spec.get("min") is None and spec.get("max") is None:
             raise InvalidInputError(f"{nutrient} must define min and/or max.")
         minimum = None if spec.get("min") is None else _number(spec["min"], f"{nutrient}.min")
         maximum = None if spec.get("max") is None else _number(spec["max"], f"{nutrient}.max")
@@ -88,7 +106,7 @@ def optimize_feed(ingredients: list[dict[str, Any]], formulation: dict[str, Any]
             raise InvalidInputError(f"{nutrient} limits cannot be negative.")
         if minimum is not None and maximum is not None and minimum > maximum:
             raise InvalidInputError(f"{nutrient}.min cannot exceed max.")
-        if spec.get("unit") == "fraction" and any(v is not None and v > 1 for v in (minimum, maximum)):
+        if spec["unit"] == "fraction" and any(v is not None and v > 1 for v in (minimum, maximum)):
             raise InvalidInputError(f"{nutrient} is a fraction; limits must be within [0, 1].")
         if minimum is not None:
             a_ub.append([-v for v in profiles[nutrient]])
