@@ -104,6 +104,11 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 high = _finite_number(target.get("max"), f"{profile_id}.{phase_id}.target_body_weight_g.max")
                 if low <= 0 or high < low:
                     raise ProfileCatalogError(f"{profile_id}.{phase_id} has an invalid body-weight range.")
+                minimum_age = phase.get("minimum_age_weeks")
+                if minimum_age is not None and _finite_number(minimum_age, f"{profile_id}.{phase_id}.minimum_age_weeks") <= 0:
+                    raise ProfileCatalogError(f"{profile_id}.{phase_id}.minimum_age_weeks must be positive.")
+                if "must_be_before_first_egg" in phase and not isinstance(phase["must_be_before_first_egg"], bool):
+                    raise ProfileCatalogError(f"{profile_id}.{phase_id}.must_be_before_first_egg must be boolean.")
             elif basis == "hen_day_production_pct":
                 if phase_type != "layer_production" or not isinstance(phase.get("trigger"), str):
                     raise ProfileCatalogError(f"{profile_id}.{phase_id} requires a production trigger.")
@@ -177,6 +182,18 @@ def validate_phase_observation(phase: Mapping[str, Any], observation: Mapping[st
         limits = phase["target_body_weight_g"]
         if not limits["min"] <= value <= limits["max"]:
             raise ProfileCatalogError(f"body_weight_g is outside the target range for phase '{phase['phase_id']}'.")
+        if phase.get("minimum_age_weeks") is not None:
+            age_weeks = _finite_number(observation.get("age_weeks"), "age_weeks")
+            if age_weeks < phase["minimum_age_weeks"]:
+                raise ProfileCatalogError(
+                    f"Phase '{phase['phase_id']}' must not be used before {phase['minimum_age_weeks']} weeks."
+                )
+        if phase.get("must_be_before_first_egg"):
+            first_egg = observation.get("first_egg_occurred")
+            if not isinstance(first_egg, bool):
+                raise ProfileCatalogError("first_egg_occurred must be explicitly true or false for this phase.")
+            if first_egg:
+                raise ProfileCatalogError("Pre-Lay must not continue after the first egg.")
     elif basis == "hen_day_production_pct":
         value = _finite_number(observation.get("hen_day_production_pct"), "hen_day_production_pct")
         if not 0 <= value <= 100:
