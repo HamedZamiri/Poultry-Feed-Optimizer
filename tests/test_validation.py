@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from src.manufacturing import MANUFACTURING_STAGES, ManufacturingError, simulate_manufacturing
+from src.manufacturing import (MANUFACTURING_STAGES, ManufacturingError, QC_QUANTITY_MATCH_ABS_TOLERANCE_KG, simulate_manufacturing)
 from src.optimizer import InvalidInputError, optimize_feed
 from src.quality_control import InvalidQCInputError, QualityControlError, validate_formulation
 
@@ -470,8 +470,6 @@ def test_manufacturing_rejects_changed_ingredient_names(qc_ok, change):
     ],
 )
 def test_manufacturing_quantity_comparison_tolerance(qc_ok, delta, accepted):
-    from src.manufacturing import QC_QUANTITY_MATCH_ABS_TOLERANCE_KG
-
     q, qc = qc_ok
     changed = dict(q)
     changed["Corn"] += delta
