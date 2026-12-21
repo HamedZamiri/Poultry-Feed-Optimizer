@@ -48,6 +48,8 @@ def ingredient(name="Corn"):
         "nutrient_analyses": {
             "lysine_sid": {
                 "value": 2.1,
+                "analysis_method": "Synthetic reference method for tests",
+                "result_type": "measured",
                 "unit": "g/kg",
                 "basis": "as_fed",
                 "analytical_form": "digestible",
@@ -57,6 +59,8 @@ def ingredient(name="Corn"):
             },
             "metabolizable_energy_amen": {
                 "value": 3300,
+                "analysis_method": "Synthetic reference method for tests",
+                "result_type": "measured",
                 "unit": "kcal/kg",
                 "basis": "as_fed",
                 "analytical_form": "metabolizable",
@@ -146,3 +150,25 @@ def test_adapter_returns_defensive_copies():
     clean = validate_ingredient_matrix([data], REQUIREMENTS)
     clean[0]["nutrient_analyses"]["lysine_sid"]["source"]["publisher"] = "mutated"
     assert data["nutrient_analyses"]["lysine_sid"]["source"]["publisher"] == "Example laboratory"
+
+
+@pytest.mark.parametrize("result_type", ["measured", "predicted", "calculated", "literature_reference"])
+def test_matrix_preserves_result_type_and_method(result_type):
+    data = ingredient()
+    data["nutrient_analyses"]["lysine_sid"]["result_type"] = result_type
+    clean = validate_ingredient_matrix([data], REQUIREMENTS)
+    result = clean[0]["nutrient_analyses"]["lysine_sid"]
+    assert result["result_type"] == result_type
+    assert result["analysis_method"] == "Synthetic reference method for tests"
+
+
+def test_matrix_rejects_missing_analysis_method_or_invalid_result_type():
+    data = ingredient()
+    del data["nutrient_analyses"]["lysine_sid"]["analysis_method"]
+    with pytest.raises(IngredientMatrixError, match="analysis_method"):
+        validate_ingredient_matrix([data], REQUIREMENTS)
+    data = ingredient()
+    data["nutrient_analyses"]["lysine_sid"]["result_type"] = "unknown"
+    with pytest.raises(IngredientMatrixError, match="result_type"):
+        validate_ingredient_matrix([data], REQUIREMENTS)
+
