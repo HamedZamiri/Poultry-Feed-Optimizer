@@ -28,7 +28,7 @@ A release decision is blocked if configured quality evidence is incomplete. The 
 
 ## Traceability boundary
 
-The report extracts ingredient/lot/reservation references from the production execution's proposed issue events. These are execution records, but they remain proposed inventory events until committed transactionally to the authoritative inventory ledger. The report therefore provides traceability from the supplied production record, not proof of an independently reconciled physical stock movement.
+The report extracts ingredient/lot/reservation references and sums the recorded issued kilograms for each reservation from the production execution's proposed issue events. It rejects duplicate issue-event IDs and event references that do not identify the exact execution and batch. These are execution records, but they remain proposed inventory events until committed transactionally to the authoritative inventory ledger. The report therefore provides traceability from the supplied production record, not proof of an independently reconciled physical stock movement.
 
 ## CLI
 
