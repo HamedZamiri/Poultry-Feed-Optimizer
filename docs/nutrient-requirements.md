@@ -113,3 +113,8 @@ Use `get_reference_requirements(profile_id, phase_id)` to load phase requirement
 **Hy-Line phase bands:** The December 2025 Economical Performance guide gives Layer 3 as 91–88%, Layer 4 as 87–83%, and Layer 5 as below 83%. The profile phase catalogue matches these printed bands. The source presents integer percentage bands; gaps between bands are not silently interpolated.
 
 The reference catalogue is not a universal prescription. It is specific to the named commercial line and cited guide edition, and local conditions, ingredient matrix, feed intake, management, and regulations still require review.
+
+
+The Hy-Line layer profile also includes rearing concentration groups for Starter 1, Starter 2, Grower, Developer, and Pre-Lay (page 13). SID amino acids are used rather than the parallel total-amino-acid column because the guide says total amino-acid recommendations are appropriate only for corn/soybean-meal diets; SID recommendations should be followed when other ingredients are used. Crude-protein values are reference-only typical values, not LP constraints. These rearing concentration values are marked provisional for the same source-basis ambiguity as the Ross table and are not returned by the loader without explicit acknowledgement.
+
+The Pre-Lay phase has an additional selection gate: at least 15 weeks of age and before the first egg. The phase observation must explicitly provide both `age_weeks` and `first_egg_occurred`.
