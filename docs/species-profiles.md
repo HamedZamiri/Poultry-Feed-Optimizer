@@ -4,7 +4,7 @@
 
 The application supports separate, selectable nutrition profiles for broilers and commercial laying hens. A profile is not interchangeable with another species profile. Every optimized formulation must be associated with exactly one species, genetic line/reference, production system, and feeding phase.
 
-The current sample formulation in `data/formulation.json` remains an educational legacy example. It is not silently relabelled as a broiler or layer diet. Species profiles are introduced as a separate domain layer before they are connected to the optimizer.
+The current sample formulation in `data/formulation.json` remains an educational legacy example. It is not silently relabelled as a broiler or layer diet. Species profiles and nutrient requirements remain separate domain data, connected to the generic optimizer through the validated formulation pipeline.
 
 ## Initial reference profiles
 
