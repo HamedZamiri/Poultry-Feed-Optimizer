@@ -182,9 +182,9 @@
     {
       "document_id": "iran_standard_47",
       "standard_number": "47",
-      "title_fa": "جو دامی — ویژگی‌ها و روش‌های آزمون",
-      "document_type": "commodity_specification",
-      "scope": "Feed-grade barley specifications and test methods",
+      "title_fa": "غلات و فرآورده‌های آن — جو — آیین کار تولید",
+      "document_type": "code_of_practice",
+      "scope": "Code of practice for production of barley; not a feed-grade barley specification or test-method standard.",
       "revision": null,
       "publication_year": null,
       "effective_from": null,
@@ -193,11 +193,19 @@
       "primary_portal_url": "https://standard.isiri.gov.ir/",
       "discovery_evidence": [
         {
+          "url": "https://safdaran.blogfa.com/tag/isiri?p=2",
+          "description": "Historical standards index identifies INSO 47 as Cereals and their products — Barley — Code of practice for production (first edition; no revision/year shown in the retrieved entry)."
+        },
+        {
           "url": "https://irclearance.com/blog/mojavveze-tarkhise-khorake-daam-toyour-abzian/",
-          "description": "Secondary import-clearance page lists INSO 47 for feed-grade barley."
+          "description": "Secondary industry page reports feed-barley test parameters but does not establish that they come from INSO 47."
+        },
+        {
+          "url": "https://tsesco.com/fa/wp-content/uploads/2026/11/regulations-auto/customs-auto-39793-e8588d7634be09326ba63b46b717d5492e2f518d4b9cd0e8b1ce74a3b8322127.pdf",
+          "description": "A 2026 customs-regulatory document says tests for feed barley include characteristics, mycotoxins and heavy metals; it does not identify INSO 47 as the commodity specification."
         }
       ],
-      "notes": "Revision, legal status and exact specification table require primary-source verification."
+      "notes": "Corrected classification: INSO 47 is a production code of practice, not the feed-barley specification/test method. Do not attach third-party reported barley numeric limits to this standard. The current applicable barley specification and testing requirements remain to be identified from primary sources."
     }
   ],
   "rules": [],
