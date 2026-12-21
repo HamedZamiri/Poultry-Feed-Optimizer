@@ -98,9 +98,9 @@ def validate_ingredient_matrix(
             if not isinstance(method, str) or not method.strip():
                 raise IngredientMatrixError(f"{label}.analysis_method must describe the analytical or calculation method.")
             result_type = raw.get("result_type")
-            if result_type not in {"measured", "predicted", "calculated", "literature_reference"}:
+            if result_type not in {"measured", "predicted", "calculated"}:
                 raise IngredientMatrixError(
-                    f"{label}.result_type must be measured, predicted, calculated, or literature_reference."
+                    f"{label}.result_type must be measured, predicted, or calculated."
                 )
             clean_analyses[nutrient_id] = {
                 "value": value,
