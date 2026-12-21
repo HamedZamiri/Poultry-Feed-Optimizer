@@ -37,6 +37,14 @@
         {
           "url": "https://tsesco.com/fa/wp-content/uploads/2026/11/regulations-auto/customs-auto-39793-e8588d7634be09326ba63b46b717d5492e2f518d4b9cd0e8b1ce74a3b8322127.pdf",
           "description": "A 2026 customs-regulatory document references INSO 5925 for mycotoxin testing."
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3481745/",
+          "description": "2011 peer-reviewed review identifies INSO 5925 (2001), first edition, as the source for its historical feed and food limits table; not evidence of current validity."
+        },
+        {
+          "url": "https://aflasafe.com/wp-content/uploads/pdf/TPP-7-Aflatoxin-Standards-for-Feed.pdf",
+          "description": "2015 IITA/ILRI technical policy paper reproduces Iran feed aflatoxin limits in ppb with ingredient and animal categories; secondary historical evidence only."
         }
       ],
       "notes": "No numeric limits loaded. Obtain and verify the current official text and commodity/species scope before activating any rule."
@@ -216,6 +224,31 @@
         }
       ],
       "resolution_required": "Compare the current official INSO 5925 text and any binding implementing circulars; confirm whether reported ppm/ppb are transcription errors and establish matrix/species basis."
+    },
+    {
+      "conflict_id": "iran_5925_historical_table_scope_and_version_2001_2015",
+      "metric_id": "aflatoxin_b1",
+      "status": "historical_secondary_evidence_not_currently_verified",
+      "source_standard_identified": "INSO 5925, first edition, 2001",
+      "evidence": [
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3481745/",
+          "publication_year": 2011,
+          "description": "Peer-reviewed review states its Table 3 is based on Iran national standard 5925 and cites the 2001 first edition. Table includes distinct feed materials, supplements and complete-feed categories; reported concentration unit is ng/g (equivalent numerically to µg/kg)."
+        },
+        {
+          "url": "https://aflasafe.com/wp-content/uploads/pdf/TPP-7-Aflatoxin-Standards-for-Feed.pdf",
+          "publication_year": 2015,
+          "description": "Technical policy paper lists historical Iran aflatoxin limits in ppb, with distinct rows for maize, oilseed meals, premixes and complete feed, and species groups."
+        }
+      ],
+      "interpretation": "These sources indicate that the historical 5925 framework was matrix- and animal-category-specific. They do not prove that the 2001 edition or any quoted values remain current or mandatory. Do not copy these values into enforceable rules until the current official INSO text and revisions are obtained.",
+      "unresolved_questions": [
+        "Is 5925 still current, and which revision is active?",
+        "Did the 2020 report's ppm unit faithfully reproduce the committee decision, or is it a reporting/transcription error?",
+        "Which historical table rows were revised, withdrawn, or superseded?",
+        "What are the exact matrix definitions, analytical forms (B1 vs total B1+B2+G1+G2), and sampling/reporting bases?"
+      ]
     }
   ],
   "rules_notice": "An empty rules array is intentional. No numerical legal limits are currently verified against the current official primary text."
