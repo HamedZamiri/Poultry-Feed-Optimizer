@@ -1,0 +1,1742 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "profile_id": "layer_hyline_brown_conventional_2025",
+      "source": {
+        "publisher": "Hy-Line International",
+        "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+        "edition": "December 2025",
+        "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+        "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+        "retrieved_date": "2026-12-21"
+      },
+      "phase_requirements": {
+        "peaking": [
+          {
+            "nutrient_id": "metabolizable_energy_me",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "kcal/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "metabolizable",
+            "digestibility_method": null,
+            "energy_system": "ME",
+            "min": 315,
+            "max": 330,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "lysine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 830,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 415,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_cystine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 747,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "threonine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 581,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "tryptophan_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 178,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "arginine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 863,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "isoleucine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 664,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "valine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 730,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "sodium_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "chloride_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "linoleic_acid_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "g/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 1.6,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "choline_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "peaking",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          }
+        ],
+        "layer_2": [
+          {
+            "nutrient_id": "metabolizable_energy_me",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "kcal/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "metabolizable",
+            "digestibility_method": null,
+            "energy_system": "ME",
+            "min": 310,
+            "max": 325,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "lysine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 810,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 405,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_cystine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 729,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "threonine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 567,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "tryptophan_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 174,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "arginine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 842,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "isoleucine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 648,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "valine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 713,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "sodium_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "chloride_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "linoleic_acid_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "g/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 1.5,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "choline_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_2",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          }
+        ],
+        "layer_3": [
+          {
+            "nutrient_id": "metabolizable_energy_me",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "kcal/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "metabolizable",
+            "digestibility_method": null,
+            "energy_system": "ME",
+            "min": 305,
+            "max": 320,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "lysine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 780,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 390,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_cystine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 702,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "threonine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 546,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "tryptophan_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 168,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "arginine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 811,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "isoleucine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 624,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "valine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 686,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "sodium_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "chloride_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "linoleic_acid_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "g/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 1.4,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "choline_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_3",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          }
+        ],
+        "layer_4": [
+          {
+            "nutrient_id": "metabolizable_energy_me",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "kcal/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "metabolizable",
+            "digestibility_method": null,
+            "energy_system": "ME",
+            "min": 300,
+            "max": 315,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "lysine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 745,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 373,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_cystine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 671,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "threonine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 522,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "tryptophan_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 160,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "arginine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 775,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "isoleucine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 596,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "valine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 656,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "sodium_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "chloride_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "linoleic_acid_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "g/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 1.4,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "choline_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_4",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          }
+        ],
+        "layer_5": [
+          {
+            "nutrient_id": "metabolizable_energy_me",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "kcal/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "metabolizable",
+            "digestibility_method": null,
+            "energy_system": "ME",
+            "min": 300,
+            "max": 315,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "lysine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 700,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 350,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "methionine_cystine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 630,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "threonine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 490,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "tryptophan_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 151,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "arginine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 728,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "isoleucine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 560,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "valine_sid",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "digestible",
+            "digestibility_method": "SID",
+            "energy_system": null,
+            "min": 616,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "sodium_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "chloride_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 170,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "linoleic_acid_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "g/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 1.4,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          },
+          {
+            "nutrient_id": "choline_total",
+            "profile_id": "layer_hyline_brown_conventional_2025",
+            "phase_id": "layer_5",
+            "measurement_basis": "daily_intake_per_bird",
+            "unit": "mg/bird/day",
+            "basis": "per_bird_per_day",
+            "analytical_form": "total",
+            "digestibility_method": null,
+            "energy_system": null,
+            "min": 180,
+            "max": null,
+            "source": {
+              "publisher": "Hy-Line International",
+              "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+              "edition": "December 2025",
+              "page_or_table": "p.14, Production Period Nutritional Recommendations for Economical Performance",
+              "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+              "retrieved_date": "2026-12-21"
+            }
+          }
+        ]
+      },
+      "reference_only_by_phase": {
+        "peaking": {
+          "crude_protein_g_bird_day": 17.8,
+          "note": "Estimated typical value only in source; explicitly not a minimum requirement and must not be sent to the optimizer."
+        },
+        "layer_2": {
+          "crude_protein_g_bird_day": 17.6,
+          "note": "Estimated typical value only in source; explicitly not a minimum requirement and must not be sent to the optimizer."
+        },
+        "layer_3": {
+          "crude_protein_g_bird_day": 16.7,
+          "note": "Estimated typical value only in source; explicitly not a minimum requirement and must not be sent to the optimizer."
+        },
+        "layer_4": {
+          "crude_protein_g_bird_day": 16.3,
+          "note": "Estimated typical value only in source; explicitly not a minimum requirement and must not be sent to the optimizer."
+        },
+        "layer_5": {
+          "crude_protein_g_bird_day": 15.5,
+          "note": "Estimated typical value only in source; explicitly not a minimum requirement and must not be sent to the optimizer."
+        }
+      },
+      "age_based_requirements": [
+        {
+          "age_weeks": {
+            "min": 18,
+            "max": 33
+          },
+          "requirements": [
+            {
+              "nutrient_id": "calcium_total",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "g/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "total",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 4,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_available",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "available",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 432,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_digestible",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "digestible",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 389,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            }
+          ]
+        },
+        {
+          "age_weeks": {
+            "min": 34,
+            "max": 48
+          },
+          "requirements": [
+            {
+              "nutrient_id": "calcium_total",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "g/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "total",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 4.2,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_available",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "available",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 405,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_digestible",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "digestible",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 366,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            }
+          ]
+        },
+        {
+          "age_weeks": {
+            "min": 49,
+            "max": 62
+          },
+          "requirements": [
+            {
+              "nutrient_id": "calcium_total",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "g/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "total",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 4.4,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_available",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "available",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 373,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_digestible",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "digestible",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 337,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            }
+          ]
+        },
+        {
+          "age_weeks": {
+            "min": 63,
+            "max": 76
+          },
+          "requirements": [
+            {
+              "nutrient_id": "calcium_total",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "g/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "total",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 4.6,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_available",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "available",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 347,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_digestible",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "digestible",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 314,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            }
+          ]
+        },
+        {
+          "age_weeks": {
+            "min": 77,
+            "max": null
+          },
+          "requirements": [
+            {
+              "nutrient_id": "calcium_total",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "g/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "total",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 4.7,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_available",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "available",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 324,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            },
+            {
+              "nutrient_id": "phosphorus_digestible",
+              "measurement_basis": "daily_intake_per_bird",
+              "unit": "mg/bird/day",
+              "basis": "per_bird_per_day",
+              "analytical_form": "digestible",
+              "digestibility_method": null,
+              "energy_system": null,
+              "min": 291,
+              "max": null,
+              "source": {
+                "publisher": "Hy-Line International",
+                "document_title": "Hy-Line Brown Commercial Layers (International Standards) — Conventional Systems Performance Guide",
+                "edition": "December 2025",
+                "page_or_table": "p.14, Calcium and Phosphorus by flock age",
+                "url": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20STD%20ENG.pdf",
+                "retrieved_date": "2026-12-21"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
