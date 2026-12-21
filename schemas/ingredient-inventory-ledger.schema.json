@@ -175,6 +175,316 @@
               "reference": {
                 "type": "string",
                 "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "title": "transfer event",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "source_location",
+              "destination_location",
+              "quantity_kg",
+              "reference"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "transfer"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destination_location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "title": "reservation event",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "reservation_id",
+              "location",
+              "order_reference",
+              "quantity_kg"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "reservation"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          {
+            "title": "reservation release event",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "reservation_id",
+              "quantity_kg",
+              "reference"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "reservation_release"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reservation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "title": "return event",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "issue_event_id",
+              "quantity_kg",
+              "location",
+              "reference"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "return"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issue_event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "title": "adjustment event",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "direction",
+              "quantity_kg",
+              "location",
+              "reason",
+              "approved_by",
+              "authorization_reference",
+              "source_reference"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "adjustment"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "direction": {
+                "enum": [
+                  "increase",
+                  "decrease"
+                ]
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "approved_by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "authorization_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_reference": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }
