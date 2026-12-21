@@ -1,48 +1,48 @@
 # Ingredient lot inventory ledger
 
-## Purpose and scope
+## Purpose
 
-The inventory ledger derives book stock for each ingredient lot from an append-ordered event list. Version 1 supports three event types:
+The event ledger derives book stock for each ingredient lot and warehouse location. Version 1 accepts the original receipt, human disposition and issue events, plus operational events for transfers, reservations, reservation releases, returns and approved adjustments. Quantities remain in kg; no automatic unit conversion is performed.
 
-1. **receipt** — records the quantity received, supplier, warehouse location and optional expiry date. Receipt always starts in quarantine.
-2. **disposition** — embeds the dossier, configured receipt checklist and human disposition record. The same validators used by the intake/disposition workflow are rerun. Only a structurally valid \`accepted_for_use\` disposition makes the lot eligible for issue.
-3. **issue** — records a quantity consumed by a production/order reference. Issues are rejected for quarantined, held, rejected or expired lots and cannot exceed the remaining book balance.
+## Event types
 
-Balances are calculated from the events; the caller does not submit a trusted stock balance. Quantities are in kg. Decimal arithmetic is used for accumulation and over-issue checks.
+- **receipt** — records supplier, lot, receipt, quantity, initial location and optional explicit expiry date. A new lot starts in quarantine.
+- **disposition** — embeds the dossier, configured receipt checklist and human disposition record. The existing validators are rerun; only a structurally valid \`accepted_for_use\` decision enables stock operations.
+- **transfer** — moves quantity between two distinct locations for the same lot. It cannot move reserved stock.
+- **reservation** — earmarks unreserved stock at a location for an order reference. It does not reduce physical book balance but reduces available-to-issue quantity.
+- **reservation_release** — releases part or all of an existing reservation.
+- **issue** — consumes unreserved stock, or consumes stock against a matching reservation ID. An issue cannot exceed the location balance.
+- **return** — returns unused quantity against a specific issue event. Cumulative returns cannot exceed that issue's unreturned quantity. Returns after expiry are blocked from returning to usable stock.
+- **adjustment** — records an increase or decrease with reason, approver, authorization reference and source document. Decreases cannot consume reserved stock. Adjustments change book stock based on a recorded human approval; they do not prove a physical count.
 
-## Event ordering and identity
+Each event has a unique event ID, actor and timezone-aware timestamp. Events must be supplied in chronological order. Each lot still has one receipt and one final disposition in schema version 1. Do not edit historical events to correct a record; corrections must be recorded as new adjustment events with supporting evidence.
 
-- Events must be supplied in chronological order and have unique event IDs.
-- Each lot has exactly one receipt event and one final disposition event in version 1.
-- The receipt's ingredient, lot, receipt ID, supplier ID and calendar date must match the dossier and intake review embedded in the disposition event.
-- The human disposition must match the same ingredient, lot, sample and receipt. Its timestamp must follow receipt and recorded checklist evidence.
-- Every issue references the same ingredient and lot, occurs after the human decision, and includes an actor and production/order reference.
-- An optional expiry date is explicit. No shelf life is inferred. A lot is treated as expired after that date; issues after expiry are rejected. A fully issued lot is reported as `depleted`, not `available`.
+## Multi-location balances
 
-Returns, transfers, adjustments, multiple receipts for one lot, partial disposition reversals, reservations, FEFO picking, and multi-location transfers are deliberately outside schema version 1. Do not edit historical events to correct a record; a future version must introduce explicit correction/reversal events.
+The report includes balances per location, total lot book balance, outstanding reservations, and unreserved quantity. A transfer changes location balances but not the lot's total balance. Reserved stock is excluded from unreserved availability and cannot be transferred or consumed by an unreserved issue.
 
-## Important limits
+## FEFO planning
 
-The report is **book inventory**, not a physical weighbridge/silo measurement. It does not authenticate staff identities or authority, certify feed safety, establish Iranian legal compliance, verify warehouse conditions, or authorize release. An accepted human disposition is required as a workflow condition, but remains a recorded assertion. The inventory module is not an ERP, accounting ledger, or warehouse-control system.
+\`plan_fefo_allocations\` creates a **planning-only** allocation by earliest expiry date first (FEFO), then receipt date and lot ID. Lots without an expiry date are considered after dated lots. The planner excludes blocked, quarantined, expired and depleted stock, and reports any shortfall.
 
-## CLI
+The FEFO planner does not reserve stock. To lock a planned quantity, append reservation events to the ledger and re-evaluate it. Planning is not a production issue.
 
-Evaluate the ledger at an explicit local business date:
+CLI example:
+
+\`\`\`powershell
+python -m src.ingredient_inventory_cli .\examples\ingredient-inventory-ledger.template.json --as-of 2026-12-01 --fefo-ingredient corn --fefo-quantity-kg 750 --output .\reports\inventory-and-fefo.json
+\`\`\`
+
+For balances only:
 
 \`\`\`powershell
 python -m src.ingredient_inventory_cli .\examples\ingredient-inventory-ledger.template.json --as-of 2026-12-01 --output .\reports\inventory.json
 \`\`\`
 
-The as-of date is mandatory so expiry handling is reproducible. See [ingredient-inventory-ledger.schema.json](../schemas/ingredient-inventory-ledger.schema.json).
-
 ## Formulation integration
 
-The formulation pipeline can optionally require inventory availability:
+The optional pipeline gate (\`require_inventory_availability: true\`) matches each selected catalogue sample to an exact ingredient ID, lot ID and sample ID, then caps the optimizer's maximum inclusion at the unreserved book balance. It blocks if no exact match exists, the lot is not human-accepted, it is expired/depleted, or the available quantity is below the ingredient's minimum inclusion. Reserved stock is not available to the optimizer.
 
-- \`require_inventory_availability: true\`
-- \`inventory_ledger\`: the validated event ledger
-- \`inventory_as_of_date\`: explicit ISO date
+## Important limits
 
-For every selected catalogue sample, the gate requires an exact match on ingredient ID, lot ID and sample ID to an available lot. It then caps that ingredient's optimizer maximum inclusion at the remaining book stock. Quarantined, rejected, held, expired, missing, or insufficient lots block formulation. The optimizer cannot consume more of a selected lot than its derived available balance. This is still a book-stock constraint, not confirmation of physical stock.
-
-The inventory gate is independent of the other optional dossier/intake flags because the inventory disposition event itself contains and validates the dossier, checklist and decision.
+This is derived book inventory, not a physical weighbridge/silo measurement. The system does not authenticate staff or authority, certify feed safety, establish Iranian legal compliance, verify warehouse conditions, or authorize release. An adjustment is a recorded assertion, not an independently verified stock count. The ledger is not an ERP, accounting ledger, or warehouse-control system. See [the JSON Schema](../schemas/ingredient-inventory-ledger.schema.json).
