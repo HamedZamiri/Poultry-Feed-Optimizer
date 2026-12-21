@@ -47,3 +47,29 @@ def test_barley_standard_47_is_not_misclassified_as_feed_specification():
     assert "آیین کار تولید" in barley["title_fa"]
     assert "not a feed-grade barley specification" in barley["scope"]
     assert profile["rules"] == []
+
+
+def test_mycotoxin_and_heavy_metal_evidence_stays_non_enforceable():
+    evidence = json.loads((ROOT / "data/historical/iran-mycotoxin-heavy-metal-standard-evidence.json").read_text(encoding="utf-8"))
+    profile = json.loads((ROOT / "data/iran_feed_regulations.json").read_text(encoding="utf-8"))
+    assert evidence["legal_effect"] == "none"
+    assert evidence["active_legal_rules_created"] == 0
+    assert {item["standard_number"] for item in evidence["records"]} == {"5925", "12968", "6872"}
+    assert profile["rules"] == []
+    mycotoxin = next(item for item in evidence["records"] if item["standard_number"] == "5925")
+    assert mycotoxin["revision"] == "1st revision"
+    assert mycotoxin["year"] == 2020
+    heavy_metals = next(item for item in evidence["records"] if item["standard_number"] == "12968")
+    assert heavy_metals["revision"] == "1st revision"
+    assert heavy_metals["year"] == 2021
+    assert any("12% moisture" in item["observation"] for item in heavy_metals["scope_evidence"])
+
+
+def test_6872_amendment_is_a_method_not_a_limit():
+    evidence = json.loads((ROOT / "data/historical/iran-mycotoxin-heavy-metal-standard-evidence.json").read_text(encoding="utf-8"))
+    method = next(item for item in evidence["records"] if item["standard_number"] == "6872")
+    assert method["amendment"] == 1
+    assert method["year"] == 2013
+    assert all("maximum" not in item["topic"].lower() for item in method["scope_evidence"])
+    profile = json.loads((ROOT / "data/iran_feed_regulations.json").read_text(encoding="utf-8"))
+    assert profile["rules"] == []
