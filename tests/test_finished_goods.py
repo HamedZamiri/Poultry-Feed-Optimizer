@@ -246,3 +246,22 @@ def test_dispatch_requires_matching_sales_order_reservation():
             dispatch_reference="DN-MISSING", occurred_at="2026-12-07T08:00:00+03:30",
             actor="Dispatch operator", location="Finished Goods A", reference="SO-001",
         )
+
+
+
+def test_sales_order_reservation_can_release_unused_packages_back_to_available_stock():
+    receipt, *_ = released_batch()
+    reservation = reservation_for(receipt, quantity_kg=100)
+    release = {
+        "event_id": "EV-SALES-RELEASE-001", "event_type": "sales_order_release",
+        "occurred_at": "2026-12-06T12:00:00+03:30", "actor": "Sales planner",
+        "batch_id": "BATCH-001", "reservation_id": "SALES-RES-001",
+        "quantity_kg": 20, "package_count": 2, "reference": "Customer order SO-001 reduced",
+    }
+    report = evaluate_finished_goods_ledger(
+        {"schema_version": 1, "events": [receipt, reservation, release]}, as_of_date="2026-12-06"
+    )
+    batch = report["batches"][0]
+    assert batch["reserved_quantity_kg"] == 80
+    assert batch["available_to_reserve_kg"] == 90
+    assert batch["sales_reservations"][0]["remaining_package_count"] == 8
