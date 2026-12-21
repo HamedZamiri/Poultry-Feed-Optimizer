@@ -907,3 +907,28 @@ def test_inventory_data_cannot_be_silently_supplied_when_gate_is_disabled():
             batch_weight_kg=100,
             inventory_ledger={"schema_version": 1, "events": []},
         )
+
+
+
+def test_pipeline_includes_optional_price_and_availability_scenario_analysis():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        requirements=[requirement(profile_id, "starter")],
+        ingredient_catalog=catalogue(),
+        sample_selection=selection(),
+        batch_weight_kg=100,
+        what_if_scenarios=[
+            {"scenario_id": "corn_price_up_10pct", "price_multipliers": {"Corn": 1.10}},
+            {"scenario_id": "soy_availability_50kg", "max_inclusion_kg": {"Soybean Meal": 50}},
+        ],
+    )
+    scenarios = report["scenario_analysis"]
+    assert scenarios["status"] == "compared"
+    assert scenarios["scenario_count"] == 3
+    assert scenarios["scenarios"][0]["scenario_id"] == "baseline"
+    assert scenarios["scenarios"][1]["scenario_id"] == "corn_price_up_10pct"
+    assert scenarios["scenarios"][2]["scenario_id"] == "soy_availability_50kg"
+    assert all(item["status"] == "feasible" for item in scenarios["scenarios"])
