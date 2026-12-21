@@ -29,7 +29,7 @@ def intake():
     return {
         "schema_version": 1,
         "receipt_id": "RECEIPT-001",
-        "received_at": "2026-10-07T10:00:00+03:30",
+        "received_at": "2026-10-01T10:00:00+03:30",
         "reviewer": "QA reviewer",
         "required_documents": [
             {"document_type": "delivery_note", "requirement_reference": "SITE-SOP-REC-01"},
@@ -38,17 +38,17 @@ def intake():
         "documents": [
             {"document_type": "delivery_note", "document_reference": "DN-001",
              "status": "verified", "issuer": "Supplier", "issued_at": "2026-10-01",
-             "verified_by": "QA reviewer", "verified_at": "2026-10-07T09:00:00+03:30"},
+             "verified_by": "QA reviewer", "verified_at": "2026-10-01T09:00:00+03:30"},
             {"document_type": "weighbridge_ticket", "document_reference": "WB-001",
              "status": "verified", "issuer": "Weighbridge", "issued_at": "2026-10-01",
-             "verified_by": "QA reviewer", "verified_at": "2026-10-07T09:05:00+03:30"},
+             "verified_by": "QA reviewer", "verified_at": "2026-10-01T09:05:00+03:30"},
         ],
         "required_quality_metrics": [
             {"metric_id": "aflatoxin_b1", "requirement_reference": "CUSTOMER-SPEC-01"}
         ],
         "physical_inspections": [
             {"check_id": "packaging_integrity", "requirement_reference": "SITE-SOP-REC-03",
-             "result": "pass", "checked_by": "QA reviewer", "checked_at": "2026-10-07T09:10:00+03:30", "notes": "No visible damage"}
+             "result": "pass", "checked_by": "QA reviewer", "checked_at": "2026-10-01T09:10:00+03:30", "notes": "No visible damage"}
         ],
     }
 
@@ -119,7 +119,7 @@ def test_no_configured_requirements_holds_instead_of_implying_completeness():
 
 @pytest.mark.parametrize("mutate,match", [
     (lambda x: x.update(received_at="2026-10-07T10:00:00"), "timezone-aware"),
-    (lambda x: x.update(received_at="2026-10-08T10:00:00+03:30"), "must match dossier.receipt_date"),
+    (lambda x: x.update(received_at="2026-10-02T10:00:00+03:30"), "must match dossier.receipt_date"),
     (lambda x: x["documents"][0].update(status="approved"), "provided_unverified or verified"),
     (lambda x: x["documents"][0].update(verified_at="2026-10-08T10:00:00+03:30"), "cannot be after received_at"),
     (lambda x: x["documents"][0].update(verified_at="2026-09-30T10:00:00+03:30"), "cannot precede issued_at"),
