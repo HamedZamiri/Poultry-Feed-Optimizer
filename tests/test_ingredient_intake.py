@@ -2,8 +2,28 @@
 import pytest
 
 from src.ingredient_intake import IngredientIntakeError, build_lot_intake_review
-from tests.test_ingredient_lot import dossier
 
+
+def dossier():
+    return {
+        "schema_version": 1, "jurisdiction": "IR",
+        "ingredient_id": "corn", "ingredient_class": "cereal_grain",
+        "lot_id": "CORN-LOT-2026-001",
+        "supplier": {"supplier_id": "SUP-01", "name": "Example supplier", "country": "IR"},
+        "receipt_date": "2026-10-01",
+        "sample": {"sample_id": "SAMPLE-001", "sampled_at": "2026-10-02",
+                   "sampling_method": "Composite sampling", "sampler": "QA technician",
+                   "sampling_plan_reference": "SOP-SAMPLE-01"},
+        "laboratory_report": {"report_id": "LAB-001", "lab_name": "Example lab",
+                              "report_date": "2026-10-06", "report_reference": "Report page 1",
+                              "accreditation": {"status": "claimed"}},
+        "results": [{"metric_id": "aflatoxin_b1", "value": 2.5, "unit": "ug/kg",
+                     "analysis_method": "LC-MS/MS", "result_type": "measured",
+                     "tested_at": "2026-10-05", "report_id": "LAB-001",
+                     "sample_id": "SAMPLE-001", "basis": "as_received"}],
+        "chain_of_custody": [{"event_type": "sampled", "occurred_at": "2026-10-02T09:00:00+03:30",
+                              "actor": "QA technician", "location": "Supplier warehouse"}],
+    }
 
 def intake():
     return {
@@ -28,7 +48,7 @@ def intake():
         ],
         "physical_inspections": [
             {"check_id": "packaging_integrity", "requirement_reference": "SITE-SOP-REC-03",
-             "result": "pass", "notes": "No visible damage"}
+             "result": "pass", "checked_by": "QA reviewer", "checked_at": "2026-10-07T09:10:00+03:30", "notes": "No visible damage"}
         ],
     }
 
@@ -84,14 +104,15 @@ def test_non_measured_quality_result_does_not_satisfy_required_test():
     assert result["laboratory_review"]["not_measured"] == ["aflatoxin_b1"]
 
 
-def test_no_configured_requirements_does_not_invent_a_checklist():
+def test_no_configured_requirements_holds_instead_of_implying_completeness():
     data = intake()
     data["required_documents"] = []
     data["documents"] = []
     data["required_quality_metrics"] = []
     data["physical_inspections"] = []
     result = build_lot_intake_review(dossier(), data)
-    assert result["review_status"] == "complete_for_authorized_human_decision"
+    assert result["review_status"] == "hold_for_human_review"
+    assert result["checklist_configuration_status"] == "not_configured"
     assert result["document_review"]["required_count"] == 0
     assert result["laboratory_review"]["required_metric_count"] == 0
 
@@ -100,6 +121,7 @@ def test_no_configured_requirements_does_not_invent_a_checklist():
     (lambda x: x.update(received_at="2026-10-07T10:00:00"), "timezone-aware"),
     (lambda x: x["documents"][0].update(status="approved"), "provided_unverified or verified"),
     (lambda x: x["documents"][0].update(verified_at="2026-10-08T10:00:00+03:30"), "cannot be after received_at"),
+    (lambda x: x["documents"][0].update(verified_at="2026-09-30T10:00:00+03:30"), "cannot precede issued_at"),
     (lambda x: x["required_quality_metrics"].append(x["required_quality_metrics"][0]), "Duplicate required metric_id"),
     (lambda x: x["required_documents"].append(x["required_documents"][0]), "Duplicate required document_type"),
 ])
@@ -107,4 +129,11 @@ def test_invalid_intake_review_is_rejected(mutate, match):
     data = intake()
     mutate(data)
     with pytest.raises(IngredientIntakeError, match=match):
+        build_lot_intake_review(dossier(), data)
+
+
+def test_completed_inspection_requires_auditable_actor_and_timestamp():
+    data = intake()
+    data["physical_inspections"][0].pop("checked_by")
+    with pytest.raises(IngredientIntakeError, match="checked_by"):
         build_lot_intake_review(dossier(), data)
