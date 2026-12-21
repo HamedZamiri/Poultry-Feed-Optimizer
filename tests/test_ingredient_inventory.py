@@ -435,3 +435,25 @@ def test_fefo_planner_prioritizes_earliest_expiry_and_reports_shortfall():
     short = plan_fefo_allocations(report, ingredient_id="corn", required_kg=900)
     assert short["shortfall_kg"] == 200
     assert short["fully_allocated"] is False
+
+
+def test_fully_reserved_lot_is_not_counted_as_available():
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), reservation_event(1000)),
+        as_of_date="2026-10-01",
+    )
+    assert report["lots"][0]["inventory_status"] == "fully_reserved"
+    assert report["lots"][0]["available_to_issue_kg"] == 0
+    assert report["available_lot_count"] == 0
+    assert report["fully_reserved_lot_count"] == 1
+
+
+def test_issue_can_be_recorded_from_transferred_destination_location():
+    destination_issue = issue(125)
+    destination_issue["location"] = "Warehouse B"
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), transfer_event(), destination_issue),
+        as_of_date="2026-10-02",
+    )
+    assert report["lots"][0]["location_balances_kg"] == {"Silo A": 600.0, "Warehouse B": 275.0}
+    assert report["lots"][0]["book_balance_kg"] == 875
