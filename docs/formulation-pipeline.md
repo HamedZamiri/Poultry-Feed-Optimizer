@@ -88,18 +88,18 @@ The same options can be included in the JSON request used by `src.profile_main`;
 
 ## Optional lot intake-review gate
 
-For a stricter receipt workflow, pass \`lot_intake_reviews\` as a list of objects. Each object contains:
+For a stricter receipt workflow, pass `lot_intake_reviews` as a list of objects. Each object contains:
 
-- \`dossier\`: the complete lot dossier for one catalogue sample.
-- \`intake_review\`: the operator-configured receipt checklist for that dossier.
+- `dossier`: the complete lot dossier for one catalogue sample.
+- `intake_review`: the operator-configured receipt checklist for that dossier.
 
-Set \`require_lot_intake_reviews=True\`. This mode also enforces exact catalogue-to-dossier identity matching, so a separate \`lot_dossiers\` argument must not be supplied and \`require_lot_dossiers\` must remain false. Every selected sample must have exactly one matching dossier and intake review. The intake review must return \`complete_for_authorized_human_decision\`; missing records, unconfigured checklists, missing/unverified evidence, non-measured required tests, or failed inspections hold the selected sample and stop the pipeline before optimization.
+Set `require_lot_intake_reviews=True`. This mode also enforces exact catalogue-to-dossier identity matching, so a separate `lot_dossiers` argument must not be supplied and `require_lot_dossiers` must remain false. Every selected sample must have exactly one matching dossier and intake review. The intake review must return `complete_for_authorized_human_decision`; missing records, unconfigured checklists, missing/unverified evidence, non-measured required tests, or failed inspections hold the selected sample and stop the pipeline before optimization.
 
-The checklist remains operator-configured; the software invents no Iranian legal document list or acceptance limits. A complete review means only that the configured evidence is ready for an authorized human decision. It does not record that decision, certify safety, establish regulatory conformity, or authorize release. The output keeps \`safety_status\`, \`regulatory_compliance_status\`, and \`release_status\` explicitly unapproved. An authorized human must still decide acceptance/release.
+The checklist remains operator-configured; the software invents no Iranian legal document list or acceptance limits. A complete review means only that the configured evidence is ready for an authorized human decision. It does not record that decision, certify safety, establish regulatory conformity, or authorize release. The output keeps `safety_status`, `regulatory_compliance_status`, and `release_status` explicitly unapproved. An authorized human must still decide acceptance/release.
 
 Example API shape:
 
-\`\`\`python
+```python
 report = run_formulation_pipeline(
     profile_id="broiler_ross_as_hatched_2_0_3_5kg",
     phase_id="starter",
@@ -112,9 +112,9 @@ report = run_formulation_pipeline(
     ],
     require_lot_intake_reviews=True,
 )
-\`\`\`
+```
 
-The same keys can be supplied in the JSON request used by \`src.profile_main\`. See [ingredient-lot-intake-review.md](ingredient-lot-intake-review.md) for the checklist fields and [catalogue-to-lot-traceability.md](catalogue-to-lot-traceability.md) for identity matching.
+The same keys can be supplied in the JSON request used by `src.profile_main`. See [ingredient-lot-intake-review.md](ingredient-lot-intake-review.md) for the checklist fields and [catalogue-to-lot-traceability.md](catalogue-to-lot-traceability.md) for identity matching.
 
 ## Source-backed reference requirement catalogue
 
