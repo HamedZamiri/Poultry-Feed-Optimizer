@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "description": "Literature-derived composition statistics for screening and plausibility checks only. These values are never used as lot analyses or passed into the optimizer.",
+  "profiles": [
+    {
+      "profile_id": "maize_grain_europe",
+      "ingredient_class": "maize_grain",
+      "product_specification": "Maize grain, Europe; Feedipedia regional dataset, not a supplier lot",
+      "geography": "Europe",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Maize grain",
+        "edition": "Regional composition tables; last updated 2012-10-24",
+        "page_or_table": "Maize grain, Europe (Table order 1)",
+        "url": "https://www.feedipedia.org/node/11660",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_values": {
+        "dry_matter": {
+          "mean": 86.3,
+          "sd": 1,
+          "min": 81.8,
+          "max": 90.5,
+          "sample_count": 11791,
+          "unit": "%",
+          "basis": "as_fed",
+          "estimate": false
+        },
+        "crude_protein": {
+          "mean": 9.4,
+          "sd": 0.8,
+          "min": 7.2,
+          "max": 12.4,
+          "sample_count": 11175,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "crude_fibre": {
+          "mean": 2.5,
+          "sd": 0.4,
+          "min": 1.6,
+          "max": 3.8,
+          "sample_count": 4230,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ndf": {
+          "mean": 12.2,
+          "sd": 1.4,
+          "min": 9.6,
+          "max": 15.3,
+          "sample_count": 261,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "adf": {
+          "mean": 3,
+          "sd": 0.4,
+          "min": 2.3,
+          "max": 3.7,
+          "sample_count": 259,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "lignin": {
+          "mean": 0.6,
+          "sd": 0.2,
+          "min": 0.2,
+          "max": 1.2,
+          "sample_count": 213,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ether_extract": {
+          "mean": 4.3,
+          "sd": 0.4,
+          "min": 3.1,
+          "max": 5.7,
+          "sample_count": 5643,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ash": {
+          "mean": 1.4,
+          "sd": 0.1,
+          "min": 1.1,
+          "max": 2.1,
+          "sample_count": 3508,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "starch": {
+          "mean": 73.4,
+          "sd": 1.6,
+          "min": 67.5,
+          "max": 78.8,
+          "sample_count": 9662,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "calcium": {
+          "mean": 0.5,
+          "sd": 0.3,
+          "min": 0.1,
+          "max": 1.4,
+          "sample_count": 547,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "phosphorus_total": {
+          "mean": 3,
+          "sd": 0.2,
+          "min": 2.4,
+          "max": 3.6,
+          "sample_count": 881,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "metabolizable_energy_amen_broiler": {
+          "mean": 15.1,
+          "sd": null,
+          "min": 15.1,
+          "max": 15.6,
+          "sample_count": 2,
+          "unit": "MJ/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        }
+      },
+      "notes": [
+        "AMEn broiler values have a very small sample count (n=2) and the table marks equation-derived values; do not treat as a robust universal energy value.",
+        "Amino-acid composition is not entered here as SID; the reference table reports amino acids on a different basis."
+      ]
+    },
+    {
+      "profile_id": "maize_grain_north_africa_middle_east",
+      "ingredient_class": "maize_grain",
+      "product_specification": "Maize grain, North Africa and Middle-east; regional Feedipedia dataset",
+      "geography": "North Africa and Middle East",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Maize grain, North Africa and Middle-east",
+        "edition": "Regional composition tables; last updated 2012-10-24",
+        "page_or_table": "Regional composition table (Table order 2)",
+        "url": "https://www.feedipedia.org/node/11661",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_values": {
+        "dry_matter": {
+          "mean": 86.2,
+          "sd": 1.1,
+          "min": 84.9,
+          "max": 90.6,
+          "sample_count": 78,
+          "unit": "%",
+          "basis": "as_fed",
+          "estimate": false
+        },
+        "crude_protein": {
+          "mean": 8.8,
+          "sd": 0.5,
+          "min": 8.1,
+          "max": 10.5,
+          "sample_count": 78,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "crude_fibre": {
+          "mean": 2.7,
+          "sd": 0.4,
+          "min": 2,
+          "max": 3.4,
+          "sample_count": 7,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ndf": {
+          "mean": 13.6,
+          "sd": 2.3,
+          "min": 10,
+          "max": 16.6,
+          "sample_count": 6,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "adf": {
+          "mean": 3.8,
+          "sd": 0.2,
+          "min": 3.6,
+          "max": 4.1,
+          "sample_count": 6,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "lignin": {
+          "mean": 0.8,
+          "sd": 0.3,
+          "min": 0.5,
+          "max": 1.1,
+          "sample_count": 4,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ether_extract": {
+          "mean": 4.3,
+          "sd": 0.2,
+          "min": 3.8,
+          "max": 4.7,
+          "sample_count": 58,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ash": {
+          "mean": 1.6,
+          "sd": 0.3,
+          "min": 1.3,
+          "max": 2.1,
+          "sample_count": 10,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "starch": {
+          "mean": 73.5,
+          "sd": 0.7,
+          "min": 71.5,
+          "max": 75,
+          "sample_count": 57,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "calcium": {
+          "mean": 1.8,
+          "sd": 0.5,
+          "min": 1,
+          "max": 2,
+          "sample_count": 4,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "phosphorus_total": {
+          "mean": 2.7,
+          "sd": 0.5,
+          "min": 2,
+          "max": 3.2,
+          "sample_count": 6,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": false
+        }
+      },
+      "notes": [
+        "This regional dataset is older and some nutrient statistics have very small sample counts; treat as screening context only.",
+        "The regional table does not provide a poultry AMEn value. Do not substitute gross energy or ruminant ME."
+      ]
+    },
+    {
+      "profile_id": "soybean_meal_type48",
+      "ingredient_class": "soybean_meal",
+      "product_specification": "Soybean meal, type 48 and similar; product class defined by Feedipedia",
+      "geography": "Multi-origin compiled dataset",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Soybean meal",
+        "edition": "Nutritional tables; last updated 2026-10-30",
+        "page_or_table": "Soybean meal type 48 / type 50 / low-protein tables",
+        "url": "https://www.feedipedia.org/node/674",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_values": {
+        "dry_matter": {
+          "mean": 88,
+          "sd": 0.7,
+          "min": 80.1,
+          "max": 96.3,
+          "sample_count": 9654,
+          "unit": "%",
+          "basis": "as_fed",
+          "estimate": false
+        },
+        "crude_protein": {
+          "mean": 52.6,
+          "sd": 1.1,
+          "min": 43.8,
+          "max": 58.4,
+          "sample_count": 9722,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "crude_fibre": {
+          "mean": 6.8,
+          "sd": 0.7,
+          "min": 4.8,
+          "max": 10.7,
+          "sample_count": 3328,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ndf": {
+          "mean": 14.2,
+          "sd": 2.9,
+          "min": 6.6,
+          "max": 19.5,
+          "sample_count": 269,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "adf": {
+          "mean": 8.4,
+          "sd": 2.3,
+          "min": 3.4,
+          "max": 14.8,
+          "sample_count": 238,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "lignin": {
+          "mean": 0.6,
+          "sd": 0.4,
+          "min": 0.1,
+          "max": 1.8,
+          "sample_count": 213,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ether_extract": {
+          "mean": 1.8,
+          "sd": 0.5,
+          "min": 0.3,
+          "max": 5.5,
+          "sample_count": 7801,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ash": {
+          "mean": 7.1,
+          "sd": 0.6,
+          "min": 5.7,
+          "max": 11.2,
+          "sample_count": 2899,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "starch": {
+          "mean": 5.7,
+          "sd": 1.4,
+          "min": 0.2,
+          "max": 11.4,
+          "sample_count": 367,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "gross_energy": {
+          "mean": 19.7,
+          "sd": 0.6,
+          "min": 17,
+          "max": 22.6,
+          "sample_count": 136,
+          "unit": "MJ/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "lysine_total": {
+          "mean": 6.2,
+          "sd": 0.2,
+          "min": 5.3,
+          "max": 7,
+          "sample_count": 212,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "methionine_total": {
+          "mean": 1.4,
+          "sd": 0.06,
+          "min": 1,
+          "max": 1.5,
+          "sample_count": 155,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "methionine_cystine_total": {
+          "mean": 3,
+          "sd": 0.1,
+          "min": 2.3,
+          "max": 3.6,
+          "sample_count": 147,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "threonine_total": {
+          "mean": 3.8,
+          "sd": 0.1,
+          "min": 3.3,
+          "max": 4.5,
+          "sample_count": 156,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "tryptophan_total": {
+          "mean": 1.4,
+          "sd": 0.04,
+          "min": 1.2,
+          "max": 1.5,
+          "sample_count": 123,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "calcium": {
+          "mean": 3.8,
+          "sd": 0.9,
+          "min": 1.6,
+          "max": 7.9,
+          "sample_count": 1729,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "phosphorus_total": {
+          "mean": 7.1,
+          "sd": 0.6,
+          "min": 4.4,
+          "max": 8.1,
+          "sample_count": 47,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "sodium": {
+          "mean": 0.16,
+          "sd": 0.25,
+          "min": 0,
+          "max": 1.49,
+          "sample_count": 275,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "chloride": {
+          "mean": 0.3,
+          "sd": 0.2,
+          "min": 0.1,
+          "max": 0.9,
+          "sample_count": 95,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "potassium": {
+          "mean": 23.8,
+          "sd": 1.4,
+          "min": 20.9,
+          "max": 28.6,
+          "sample_count": 76,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "magnesium": {
+          "mean": 3.1,
+          "sd": 0.4,
+          "min": 2.5,
+          "max": 4.1,
+          "sample_count": 21,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        }
+      },
+      "notes": [
+        "Amino-acid composition is reported as g per 16 g nitrogen, not as g/kg ingredient and not as SID. It must not be used as SID input.",
+        "Gross energy is not metabolizable energy. Several mineral averages are equation-derived as indicated by the source table."
+      ]
+    },
+    {
+      "profile_id": "soybean_meal_type50",
+      "ingredient_class": "soybean_meal",
+      "product_specification": "Soybean meal, high protein, type 50 and similar",
+      "geography": "Multi-origin compiled dataset",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Soybean meal",
+        "edition": "Nutritional tables; last updated 2026-10-30",
+        "page_or_table": "Soybean meal type 48 / type 50 / low-protein tables",
+        "url": "https://www.feedipedia.org/node/674",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_values": {
+        "dry_matter": {
+          "mean": 88,
+          "sd": 0.8,
+          "min": 86.3,
+          "max": 95.9,
+          "sample_count": 1259,
+          "unit": "%",
+          "basis": "as_fed",
+          "estimate": false
+        },
+        "crude_protein": {
+          "mean": 55.2,
+          "sd": 1.6,
+          "min": 48.9,
+          "max": 58.5,
+          "sample_count": 1372,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "crude_fibre": {
+          "mean": 4.4,
+          "sd": 0.6,
+          "min": 1.6,
+          "max": 5.7,
+          "sample_count": 382,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ndf": {
+          "mean": 10.5,
+          "sd": 1.7,
+          "min": 6.2,
+          "max": 12.1,
+          "sample_count": 19,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "adf": {
+          "mean": 5.7,
+          "sd": 1.2,
+          "min": 3.6,
+          "max": 8.1,
+          "sample_count": 11,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "lignin": {
+          "mean": 0.4,
+          "sd": 0.3,
+          "min": 0.1,
+          "max": 1.2,
+          "sample_count": 25,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ether_extract": {
+          "mean": 1.7,
+          "sd": 0.6,
+          "min": 0.4,
+          "max": 3.8,
+          "sample_count": 1130,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ash": {
+          "mean": 7.3,
+          "sd": 0.5,
+          "min": 6.1,
+          "max": 9.2,
+          "sample_count": 315,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "starch": {
+          "mean": 6.3,
+          "sd": 1.5,
+          "min": 3.4,
+          "max": 9.9,
+          "sample_count": 40,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "gross_energy": {
+          "mean": 19.7,
+          "sd": 0.3,
+          "min": 19.2,
+          "max": 20.8,
+          "sample_count": 20,
+          "unit": "MJ/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "lysine_total": {
+          "mean": 6.2,
+          "sd": 0.3,
+          "min": 5.2,
+          "max": 7,
+          "sample_count": 164,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "methionine_total": {
+          "mean": 1.4,
+          "sd": 0.1,
+          "min": 1,
+          "max": 1.6,
+          "sample_count": 115,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "methionine_cystine_total": {
+          "mean": 3,
+          "sd": 0.2,
+          "min": 1.8,
+          "max": 3.1,
+          "sample_count": 93,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "threonine_total": {
+          "mean": 3.8,
+          "sd": 0.3,
+          "min": 3.4,
+          "max": 4.6,
+          "sample_count": 92,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "tryptophan_total": {
+          "mean": 1.4,
+          "sd": 0.07,
+          "min": 1.1,
+          "max": 1.4,
+          "sample_count": 52,
+          "unit": "g/16g N",
+          "basis": "nitrogen_basis",
+          "estimate": true
+        },
+        "calcium": {
+          "mean": 3.9,
+          "sd": 0.7,
+          "min": 2,
+          "max": 6,
+          "sample_count": 359,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "phosphorus_total": {
+          "mean": 7.1,
+          "sd": 0.6,
+          "min": 5.7,
+          "max": 8.9,
+          "sample_count": 362,
+          "unit": "g/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        }
+      },
+      "notes": [
+        "Amino-acid composition is reported as g per 16 g nitrogen, not as g/kg ingredient and not as SID.",
+        "Gross energy is not metabolizable energy; selected values marked as equation-derived in the source are flagged."
+      ]
+    },
+    {
+      "profile_id": "soybean_meal_low_protein_44_46",
+      "ingredient_class": "soybean_meal",
+      "product_specification": "Soybean meal, low protein, type 44–46 and similar",
+      "geography": "Multi-origin compiled dataset",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Soybean meal",
+        "edition": "Nutritional tables; last updated 2026-10-30",
+        "page_or_table": "Soybean meal type 48 / type 50 / low-protein tables",
+        "url": "https://www.feedipedia.org/node/674",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_values": {
+        "dry_matter": {
+          "mean": 87.7,
+          "sd": 0.9,
+          "min": 85.1,
+          "max": 93.5,
+          "sample_count": 803,
+          "unit": "%",
+          "basis": "as_fed",
+          "estimate": false
+        },
+        "crude_protein": {
+          "mean": 49.5,
+          "sd": 1.7,
+          "min": 44.1,
+          "max": 54.9,
+          "sample_count": 818,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "crude_fibre": {
+          "mean": 7.2,
+          "sd": 0.9,
+          "min": 4.9,
+          "max": 11.2,
+          "sample_count": 589,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ndf": {
+          "mean": 14.8,
+          "sd": 2.3,
+          "min": 10.9,
+          "max": 20.7,
+          "sample_count": 38,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "adf": {
+          "mean": 8.9,
+          "sd": 2.2,
+          "min": 7.6,
+          "max": 15.2,
+          "sample_count": 39,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": true
+        },
+        "lignin": {
+          "mean": 0.8,
+          "sd": 0.5,
+          "min": 0.3,
+          "max": 2.1,
+          "sample_count": 25,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ether_extract": {
+          "mean": 1.9,
+          "sd": 0.6,
+          "min": 0.6,
+          "max": 5.1,
+          "sample_count": 603,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "ash": {
+          "mean": 7.4,
+          "sd": 0.7,
+          "min": 5.8,
+          "max": 10,
+          "sample_count": 216,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "starch": {
+          "mean": 6.8,
+          "sd": 1.3,
+          "min": 5.2,
+          "max": 9.7,
+          "sample_count": 20,
+          "unit": "%",
+          "basis": "dry_matter",
+          "estimate": false
+        },
+        "gross_energy": {
+          "mean": 19.5,
+          "sd": 0.6,
+          "min": 17.8,
+          "max": 20.8,
+          "sample_count": 16,
+          "unit": "MJ/kg",
+          "basis": "dry_matter",
+          "estimate": true
+        }
+      },
+      "notes": [
+        "This product class has lower protein and higher fibre than type 48; do not merge it with type 48 samples.",
+        "Gross energy is not poultry AMEn."
+      ]
+    }
+  ]
+}
