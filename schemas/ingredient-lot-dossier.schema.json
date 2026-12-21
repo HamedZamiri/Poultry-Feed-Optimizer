@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/ingredient-lot-dossier.schema.json",
+  "title": "Ingredient lot traceability dossier",
+  "description": "Structural traceability schema only; not a feed-safety or legal-compliance certification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "jurisdiction",
+    "ingredient_id",
+    "ingredient_class",
+    "lot_id",
+    "supplier",
+    "receipt_date",
+    "sample",
+    "laboratory_report",
+    "results",
+    "chain_of_custody"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "jurisdiction": {
+      "const": "IR"
+    },
+    "ingredient_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ingredient_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supplier": {
+      "type": "object",
+      "required": [
+        "supplier_id",
+        "name"
+      ],
+      "properties": {
+        "supplier_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "receipt_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "sample_id",
+        "sampled_at",
+        "sampling_method",
+        "sampler",
+        "sampling_plan_reference"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sampled_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "sampling_method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sampler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sampling_plan_reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "laboratory_report": {
+      "type": "object",
+      "required": [
+        "report_id",
+        "lab_name",
+        "report_date",
+        "report_reference"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lab_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "report_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "accreditation": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "not_provided",
+                "claimed",
+                "independently_verified"
+              ]
+            },
+            "body": {
+              "type": "string"
+            },
+            "certificate_id": {
+              "type": "string"
+            },
+            "scope_reference": {
+              "type": "string"
+            },
+            "verified_by": {
+              "type": "string"
+            },
+            "verification_reference": {
+              "type": "string"
+            },
+            "verified_on": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric_id",
+          "value",
+          "unit",
+          "analysis_method",
+          "result_type",
+          "tested_at",
+          "report_id",
+          "sample_id",
+          "basis"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "analysis_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result_type": {
+            "enum": [
+              "measured",
+              "predicted",
+              "calculated"
+            ]
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "report_id": {
+            "type": "string"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "as_received",
+              "dry_matter",
+              "not_applicable"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "chain_of_custody": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event_type",
+          "occurred_at",
+          "actor",
+          "location"
+        ],
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seal_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
