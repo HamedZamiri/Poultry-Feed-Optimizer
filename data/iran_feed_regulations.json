@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "jurisdiction": {
+    "country_code": "IR",
+    "country_name": "Iran",
+    "profile_id": "iran_feed_regulations",
+    "profile_status": "research_in_progress"
+  },
+  "policy": {
+    "primary_authority": "Iran National Standards Organization (INSO)",
+    "secondary_authorities": [
+      "Iran Veterinary Organization",
+      "Ministry of Agriculture-Jahad"
+    ],
+    "rule_activation_policy": "A numerical legal rule may be activated only after the current official primary text, revision/status, effective date, analyte, unit, commodity, feed type and animal category have been verified.",
+    "no_inference": true,
+    "unverified_values_are_not_enforced": true
+  },
+  "documents": [
+    {
+      "document_id": "iran_standard_5925",
+      "standard_number": "5925",
+      "title_fa": "خوراک انسان و دام — بیشینه رواداری مایکوتوکسین‌ها",
+      "document_type": "product_or_feed_limit_standard",
+      "scope": "Mycotoxin tolerance levels in human food and animal feed",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://www.iria.org.ir/wp-content/uploads/2021/08/127.pdf",
+          "description": "Referenced as INSO 5925 in the references section of INSO 127, 7th revision (1399)."
+        },
+        {
+          "url": "https://tsesco.com/fa/wp-content/uploads/2026/11/regulations-auto/customs-auto-39793-e8588d7634be09326ba63b46b717d5492e2f518d4b9cd0e8b1ce74a3b8322127.pdf",
+          "description": "A 2026 customs-regulatory document references INSO 5925 for mycotoxin testing."
+        }
+      ],
+      "notes": "No numeric limits loaded. Obtain and verify the current official text and commodity/species scope before activating any rule."
+    },
+    {
+      "document_id": "iran_standard_6872",
+      "standard_number": "6872",
+      "title_fa": "خوراک انسان و دام — اندازه‌گیری آفلاتوکسین‌های گروه B و G — روش آزمون HPLC",
+      "document_type": "test_method",
+      "scope": "Aflatoxin B and G measurement by HPLC with immunoaffinity cleanup",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://www.iria.org.ir/wp-content/uploads/2021/08/127.pdf",
+          "description": "Referenced as an Iranian national test method in INSO 127, 7th revision."
+        }
+      ],
+      "notes": "Method standard, not a tolerance limit."
+    },
+    {
+      "document_id": "iran_standard_9338",
+      "standard_number": "9338",
+      "title_fa": "غلات و فرآورده‌های آن — اندازه‌گیری اکراتوکسین A — روش آزمون",
+      "document_type": "test_method",
+      "scope": "Ochratoxin A measurement in cereals and cereal products",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://www.iria.org.ir/wp-content/uploads/2021/08/127.pdf",
+          "description": "Referenced as an Iranian national test method in INSO 127, 7th revision."
+        }
+      ],
+      "notes": "Method standard, not a tolerance limit."
+    },
+    {
+      "document_id": "iran_standard_9471",
+      "standard_number": "9471",
+      "title_fa": "خوراک دام — پیشگیری و کاهش آفلاتوکسین B1 — آیین کار بهداشتی",
+      "document_type": "code_of_practice",
+      "scope": "Prevention and reduction of aflatoxin B1 in animal feed",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://isosystem.org/wp-content/uploads/%D9%85%D8%AA%D9%86-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-%DA%AF%D9%88%D8%A7%D9%87%DB%8C%D9%86%D8%A7%D9%85%D9%87-%D8%A7%DB%8C%D8%B2%D9%88-22000.pdf",
+          "description": "Listed among Iranian animal-feed standards in a secondary reproduced reference list."
+        }
+      ],
+      "notes": "Code of practice, not automatically a numerical legal limit."
+    },
+    {
+      "document_id": "iran_standard_7570",
+      "standard_number": "7570",
+      "title_fa": "خوراک دام، طیور و آبزیان — نمونه‌برداری",
+      "document_type": "sampling_method",
+      "scope": "Sampling of feed, poultry feed and aquaculture feed",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://www.innopars.com/poultry-feed/",
+          "description": "Secondary industry page lists INSO 7570 as a feed sampling standard."
+        }
+      ],
+      "notes": "Sampling method, not a numerical tolerance limit."
+    },
+    {
+      "document_id": "iran_standard_1445",
+      "standard_number": "1445",
+      "title_fa": "خوراک دام و طیور و آبزیان — دانه ذرت — ویژگی‌ها و روش‌های آزمون",
+      "document_type": "commodity_specification",
+      "scope": "Feed-grade maize grain specifications and test methods",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://www.scribd.com/document/781923445/1445-1396-3",
+          "description": "Secondary copy identifies the third revision as 1396/2018."
+        },
+        {
+          "url": "https://rahkartejarat.com/wp-content/uploads/2023/10/Mandatory-standard-1404-ordebehesht.pdf",
+          "description": "A secondary-hosted mandatory-import standard list references INSO 1445 for feed maize."
+        }
+      ],
+      "notes": "Revision and current mandatory status require confirmation in the official portal."
+    },
+    {
+      "document_id": "iran_standard_800",
+      "standard_number": "800",
+      "title_fa": "کنجاله سویا دامی — ویژگی‌ها و روش‌های آزمون",
+      "document_type": "commodity_specification",
+      "scope": "Feed-grade soybean meal specifications and test methods",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://irclearance.com/blog/mojavveze-tarkhise-khorake-daam-toyour-abzian/",
+          "description": "Secondary import-clearance page lists INSO 800 for feed-grade soybean meal."
+        }
+      ],
+      "notes": "Revision, legal status and exact specification table require primary-source verification."
+    },
+    {
+      "document_id": "iran_standard_47",
+      "standard_number": "47",
+      "title_fa": "جو دامی — ویژگی‌ها و روش‌های آزمون",
+      "document_type": "commodity_specification",
+      "scope": "Feed-grade barley specifications and test methods",
+      "revision": null,
+      "publication_year": null,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://irclearance.com/blog/mojavveze-tarkhise-khorake-daam-toyour-abzian/",
+          "description": "Secondary import-clearance page lists INSO 47 for feed-grade barley."
+        }
+      ],
+      "notes": "Revision, legal status and exact specification table require primary-source verification."
+    }
+  ],
+  "rules": [],
+  "known_conflicts": [
+    {
+      "conflict_id": "aflatoxin_b1_feed_limit_unit_conflict_2020",
+      "metric_id": "aflatoxin_b1",
+      "status": "unresolved",
+      "values_not_activated": [
+        {
+          "reported_value": 5,
+          "reported_unit": "ppm",
+          "source_url": "https://www.tasnimnews.ir/fa/news/1399/04/02/2291348/حد-مجاز-آفلاتوکسین-خوراک-دام-تعیین-شد",
+          "source_date": "1399-04-02",
+          "reported_scope": "grain seeds and meals for dairy and young animals"
+        },
+        {
+          "reported_value": 20,
+          "reported_unit": "ppm",
+          "source_url": "https://www.tasnimnews.ir/fa/news/1399/04/02/2291348/حد-مجاز-آفلاتوکسین-خوراک-دام-تعیین-شد",
+          "source_date": "1399-04-02",
+          "reported_scope": "fattening animals, poultry, aquaculture and small ruminants"
+        },
+        {
+          "reported_value": 5,
+          "reported_unit": "ppb",
+          "source_url": "https://www.pezeshkanoghanoon.ir/98103013469590/هیچ-گونه-علوفه-و-خوراک-دام-آلوده-به-سم-آفلاتوکسین-در-کشور-وجود-ندارد",
+          "source_date": "1398-10-30",
+          "reported_scope": "general animal feed, as quoted in a 2026 retrospective article"
+        }
+      ],
+      "resolution_required": "Compare the current official INSO 5925 text and any binding implementing circulars; confirm whether reported ppm/ppb are transcription errors and establish matrix/species basis."
+    }
+  ],
+  "rules_notice": "An empty rules array is intentional. No numerical legal limits are currently verified against the current official primary text."
+}
