@@ -297,7 +297,7 @@ def test_pipeline_blocks_if_any_selected_sample_has_no_intake_review():
     profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
     catalog_data = catalogue()
     intake_records = [lot_intake_record_for(catalog_data, "corn")]
-    with pytest.raises(FormulationPipelineError, match="lack matching records"):
+    with pytest.raises(FormulationPipelineError, match="lack matching intake reviews"):
         run_formulation_pipeline(
             profile_id=profile_id,
             phase_id="starter",
