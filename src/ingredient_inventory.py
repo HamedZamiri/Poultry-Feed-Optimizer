@@ -314,6 +314,8 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             status = "expired"
         elif balance <= 0:
             status = "depleted"
+        elif unreserved_balance <= 0:
+            status = "fully_reserved"
         else:
             status = "available"
         lot_reports.append({
@@ -376,6 +378,7 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
         "quarantined_lot_count": sum(1 for item in lot_reports if item["inventory_status"] == "quarantined_pending_human_disposition"),
         "blocked_or_expired_lot_count": sum(1 for item in lot_reports if item["inventory_status"] in {"blocked_by_human_disposition", "expired"}),
         "depleted_lot_count": sum(1 for item in lot_reports if item["inventory_status"] == "depleted"),
+        "fully_reserved_lot_count": sum(1 for item in lot_reports if item["inventory_status"] == "fully_reserved"),
         "available_by_ingredient_kg": {key: float(value) for key, value in sorted(by_ingredient.items())},
         "lots": lot_reports,
         "notice": (
