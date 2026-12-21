@@ -17,7 +17,7 @@ Balances are calculated from the events; the caller does not submit a trusted st
 - The receipt's ingredient, lot, receipt ID, supplier ID and calendar date must match the dossier and intake review embedded in the disposition event.
 - The human disposition must match the same ingredient, lot, sample and receipt. Its timestamp must follow receipt and recorded checklist evidence.
 - Every issue references the same ingredient and lot, occurs after the human decision, and includes an actor and production/order reference.
-- An optional expiry date is explicit. No shelf life is inferred. A lot is treated as expired after that date; issues after expiry are rejected.
+- An optional expiry date is explicit. No shelf life is inferred. A lot is treated as expired after that date; issues after expiry are rejected. A fully issued lot is reported as `depleted`, not `available`.
 
 Returns, transfers, adjustments, multiple receipts for one lot, partial disposition reversals, reservations, FEFO picking, and multi-location transfers are deliberately outside schema version 1. Do not edit historical events to correct a record; a future version must introduce explicit correction/reversal events.
 
