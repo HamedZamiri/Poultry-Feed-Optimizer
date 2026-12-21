@@ -99,6 +99,8 @@ def build_lot_intake_review(dossier: Any, intake_review: Any) -> dict[str, Any]:
             verified_at = _aware_timestamp(document.get("verified_at"), f"{label}.verified_at")
             if verified_at > received_at:
                 raise IngredientIntakeError(f"{label}.verified_at cannot be after received_at.")
+            if verified_at.date() < date.fromisoformat(entry["issued_at"]):
+                raise IngredientIntakeError(f"{label}.verified_at cannot precede issued_at.")
             entry["verified_at"] = verified_at.isoformat()
         provided[kind] = entry
 
@@ -183,6 +185,12 @@ def build_lot_intake_review(dossier: Any, intake_review: Any) -> dict[str, Any]:
             "requirement_reference": requirement_reference,
             "result": result,
         }
+        if result in {"pass", "fail"}:
+            entry["checked_by"] = _text(inspection, "checked_by", label)
+            checked_at = _aware_timestamp(inspection.get("checked_at"), f"{label}.checked_at")
+            if checked_at > received_at:
+                raise IngredientIntakeError(f"{label}.checked_at cannot be after received_at.")
+            entry["checked_at"] = checked_at.isoformat()
         for key in ("observed_value", "unit", "notes"):
             if key in inspection:
                 entry[key] = inspection[key]
@@ -208,8 +216,11 @@ def build_lot_intake_review(dossier: Any, intake_review: Any) -> dict[str, Any]:
     if validated["warnings"]:
         flags.append("The lot dossier contains traceability or laboratory provenance warnings.")
 
+    checklist_configured = bool(required_doc_map or required_metric_map or inspection_results)
+    if not checklist_configured:
+        flags.append("No receipt checklist requirements or physical inspections were configured.")
     blockers = bool(
-        missing_documents or unverified_documents or missing_metrics
+        not checklist_configured or missing_documents or unverified_documents or missing_metrics
         or non_measured_metrics or failed_checks or unchecked_checks
     )
     status = "hold_for_human_review" if blockers else "complete_for_authorized_human_decision"
@@ -242,6 +253,7 @@ def build_lot_intake_review(dossier: Any, intake_review: Any) -> dict[str, Any]:
             "items": inspection_results,
         },
         "review_status": status,
+        "checklist_configuration_status": "configured" if checklist_configured else "not_configured",
         "safety_status": "not_assessed",
         "regulatory_compliance_status": "not_assessed",
         "release_status": "not_authorized_by_software",
