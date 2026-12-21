@@ -294,6 +294,6 @@ def propose_batch_dispatch(
         "product_code": _text({"value": batch.get("product_code")}, "batch.product_code"),
         "location": _text({"value": location}, "value"),
         "dispatch_reference": _text({"value": dispatch_reference}, "value"),
-        "reference": _text({"value": reference}, "value),
+        "reference": _text({"value": reference}, "value"),
     }
     return {"schema_version": 1, "status": "proposed_pending_ledger_commit", "event": event, "inventory_mutated": False}
