@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-2026-001",
+  "ingredient_id": "corn",
+  "lot_id": "SUPPLIER-LOT-001",
+  "sample_id": "LAB-SAMPLE-001",
+  "receipt_id": "RECEIPT-2026-001",
+  "decision": "accepted_for_use",
+  "decided_by": "نام و شناسه مسئول تصمیم‌گیرنده",
+  "authority_role": "سمت سازمانی",
+  "authorization_reference": "ارجاع به ماتریس اختیارات داخلی",
+  "decided_at": "2026-12-01T12:00:00+03:30",
+  "reason": "شرح مستند دلیل تصمیم",
+  "evidence_references": [
+    {
+      "reference_type": "laboratory_report",
+      "reference": "شناسه گزارش آزمایشگاه"
+    },
+    {
+      "reference_type": "site_procedure",
+      "reference": "شناسه روش اجرایی پذیرش"
+    }
+  ]
+}
