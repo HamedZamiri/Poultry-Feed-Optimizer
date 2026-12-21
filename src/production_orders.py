@@ -35,6 +35,18 @@ def _positive(value: Any, label: str) -> Decimal:
     return result
 
 
+def _nonnegative(value: Any, label: str) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        raise ProductionOrderError(f"{label} must be a finite non-negative number.")
+    try:
+        result = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ProductionOrderError(f"{label} must be a finite non-negative number.") from exc
+    if not result.is_finite() or result < 0:
+        raise ProductionOrderError(f"{label} must be a finite non-negative number.")
+    return result
+
+
 def _aware(value: Any, label: str) -> datetime:
     if not isinstance(value, str):
         raise ProductionOrderError(f"{label} must be a timezone-aware ISO-8601 timestamp.")
@@ -105,7 +117,7 @@ def build_production_order_plan(
         name = names.get(ingredient_id)
         if name is None or name not in quantities:
             raise ProductionOrderError(f"Formulation quantity for catalogue ingredient {ingredient_id} is missing.")
-        base_quantity = _positive(quantities[name], f"quantities_kg.{name}")
+        base_quantity = _nonnegative(quantities[name], f"quantities_kg.{name}")
         required = base_quantity * scale
         if not required.is_finite():
             raise ProductionOrderError(f"Scaled demand for {ingredient_id} is not finite.")
