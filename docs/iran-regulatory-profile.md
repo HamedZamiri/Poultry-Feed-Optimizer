@@ -49,7 +49,9 @@ This software is decision support only. Final legal interpretation and lot relea
 
 A 2011 peer-reviewed review identifies **INSO 5925, first edition (2001)** as the source for a historical table of Iranian aflatoxin limits. Its table distinguishes feed materials, supplements and complete feed, and separates B1 from total B1+B2+G1+G2. It reports the concentrations in ng/g (numerically equivalent to µg/kg). This is valuable evidence about the structure of the earlier standard, but it does not establish that the 2001 edition remains current or mandatory.
 
-A 2015 IITA/ILRI technical policy paper independently reproduces Iranian feed limits in ppb and also differentiates maize, oilseed meals, premixes, complete feed and animal groups. This is secondary historical evidence, not the current legal text.
+A 2015 IITA/ILRI technical policy paper independently reproduces Iranian feed limits in ppb and also differentiates maize, oilseed meals, premixes, complete feed and animal groups. This is secondary historical evidence, not the current legal text. The extracted source-specific rows are preserved separately in `data/historical/iran-aflatoxin-5925-secondary-evidence.json`; they are marked `legal_effect: none` and are tested to ensure they cannot become active rules accidentally.
+
+The 2011 review reports 30 ng/g for total aflatoxins in corn, while the 2015 technical paper reports 20 ppb for maize (numerically comparable units). This is a second discrepancy beyond the 2020 ppm/ppb issue and may reflect a revision, matrix differences or secondary-source transcription. It remains unresolved.
 
 The 2 July 1399 report from the Ministry of Agriculture-Jahad announcement, republished by Tasnim, says 5 and 20 **ppm** for two broad groups. Compared with the historical tables that report values in ng/g or ppb, this is a 1,000-fold unit discrepancy if the same numerical values were intended. We cannot silently change ppm to ppb, nor conclude that the report is definitely a typo. It requires the official committee resolution and the current INSO 5925 text.
 
