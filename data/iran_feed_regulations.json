@@ -72,7 +72,17 @@
           "description": "Referenced as an Iranian national test method in INSO 127, 7th revision."
         }
       ],
-      "notes": "Method standard, not a tolerance limit."
+      "notes": "Method standard, not a tolerance limit. A reproduced copy identifies Amendment No. 1 dated October 2013; verify current consolidated edition and official status through INSO before relying on method details.",
+      "amendments": [
+        {
+          "number": 1,
+          "publication_year": 2013,
+          "approval_date": "1392-07",
+          "status": "candidate_pending_primary_verification",
+          "evidence_url": "https://www.scribd.com/document/933789371/a-6872",
+          "description": "Reproduced cover identifies Amendment No. 1, October 2013 (Mehr 1392)."
+        }
+      ]
     },
     {
       "document_id": "iran_standard_9338",
