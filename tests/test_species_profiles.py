@@ -159,3 +159,20 @@ def test_layer_economical_performance_phase_ranges_match_december_2025_guide():
         validate_phase_observation(layer3, {"hen_day_production_pct": 87})
     with pytest.raises(ProfileCatalogError, match="outside"):
         validate_phase_observation(layer4, {"hen_day_production_pct": 82})
+
+
+def test_pre_lay_phase_enforces_minimum_age_and_first_egg_restriction():
+    phase = get_phase("layer_hyline_brown_conventional_2025", "pre_lay")
+    validate_phase_observation(
+        phase, {"body_weight_g": 1400, "age_weeks": 16, "first_egg_occurred": False}
+    )
+    with pytest.raises(ProfileCatalogError, match="before 15 weeks"):
+        validate_phase_observation(
+            phase, {"body_weight_g": 1400, "age_weeks": 14, "first_egg_occurred": False}
+        )
+    with pytest.raises(ProfileCatalogError, match="after the first egg"):
+        validate_phase_observation(
+            phase, {"body_weight_g": 1400, "age_weeks": 16, "first_egg_occurred": True}
+        )
+    with pytest.raises(ProfileCatalogError, match="explicitly true or false"):
+        validate_phase_observation(phase, {"body_weight_g": 1400, "age_weeks": 16})
