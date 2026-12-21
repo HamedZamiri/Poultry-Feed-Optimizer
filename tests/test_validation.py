@@ -148,13 +148,13 @@ def test_qc_rejects_invalid_formulation_structure(good, bad_form):
 
 def test_qc_rejects_invalid_nutrient_bounds(good):
     ingredients, formulation, q = good
-    formulation["nutrients"]["protein"] = {"min": .3, "max": .2}
+    formulation["nutrients"]["protein"] = {"min": .3, "max": .2, "unit": "fraction", "basis": "as_fed"}
     with pytest.raises(QualityControlError, match="min cannot exceed max"):
         validate_formulation(ingredients, formulation, q)
-    formulation["nutrients"]["protein"] = {"min": -.1}
+    formulation["nutrients"]["protein"] = {"min": -.1, "unit": "fraction", "basis": "as_fed"}
     with pytest.raises(QualityControlError, match="negative"):
         validate_formulation(ingredients, formulation, q)
-    formulation["nutrients"]["protein"] = {"min": 18, "unit": "fraction"}
+    formulation["nutrients"]["protein"] = {"min": 18, "unit": "fraction", "basis": "as_fed"}
     with pytest.raises(QualityControlError, match="fraction"):
         validate_formulation(ingredients, formulation, q)
 
