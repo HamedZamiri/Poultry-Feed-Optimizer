@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "receipt_id": "RECEIPT-EXAMPLE-001",
+  "received_at": "2026-10-07T10:00:00+03:30",
+  "reviewer": "REPLACE_WITH_REVIEWER",
+  "required_documents": [
+    {
+      "document_type": "delivery_note",
+      "requirement_reference": "REPLACE_WITH_SITE_OR_CUSTOMER_REQUIREMENT"
+    },
+    {
+      "document_type": "weighbridge_ticket",
+      "requirement_reference": "REPLACE_WITH_SITE_OR_CUSTOMER_REQUIREMENT"
+    }
+  ],
+  "documents": [
+    {
+      "document_type": "delivery_note",
+      "document_reference": "REPLACE_WITH_DOCUMENT_ID",
+      "status": "provided_unverified",
+      "issuer": "REPLACE_WITH_ISSUER",
+      "issued_at": "2026-10-07"
+    },
+    {
+      "document_type": "weighbridge_ticket",
+      "document_reference": "REPLACE_WITH_DOCUMENT_ID",
+      "status": "provided_unverified",
+      "issuer": "REPLACE_WITH_ISSUER",
+      "issued_at": "2026-10-07"
+    }
+  ],
+  "required_quality_metrics": [
+    {
+      "metric_id": "aflatoxin_b1",
+      "requirement_reference": "REPLACE_WITH_VERIFIED_SPEC_OR_SITE_REQUIREMENT"
+    }
+  ],
+  "physical_inspections": [
+    {
+      "check_id": "packaging_integrity",
+      "requirement_reference": "REPLACE_WITH_SITE_PROCEDURE",
+      "result": "not_checked",
+      "notes": "Complete during physical receipt inspection."
+    }
+  ]
+}
