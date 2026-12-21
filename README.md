@@ -10,6 +10,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Ingredient inclusion bounds and fixed batch mass.
 - Traceable ingredient sample ingestion with laboratory report IDs, analysis dates, nutrient-specific methods, result origin, and a JSON Schema template.
 - Separate, report-linked ingredient safety/quality indicators (mycotoxins, soybean heat-processing markers, and lipid quality) with exact-unit and ingredient-class validation; indicators never enter the LP matrix.
+- Lot-level traceability dossiers linking supplier, receipt, sample, laboratory report, analytical results, accreditation evidence and timezone-aware chain-of-custody events; dossier validation never certifies safety or feeds the LP.
 - Iran-first regulatory source register and a jurisdiction-aware compliance engine that activates only rules verified against current official primary texts; unverified limits remain inactive and report as not assessed.
 - Separate literature-source registry and regional/product-specific ingredient composition statistics with mean, SD, min/max and sample counts; literature values cannot masquerade as supplier-lot laboratory analyses.
 - Strict input validation: NaN, Infinity, booleans, strings and missing values are rejected with explicit errors.
@@ -24,7 +25,7 @@ Python 3.10+ and the dependencies in requirements.txt.
 Install dependencies with: python -m pip install -r requirements.txt
 Run the legacy educational demo with: `python -m src.main`
 Run an integrated species-aware formulation from a JSON request with: `python -m src.profile_main path/to/request.json --output path/to/report.json` (omit `requirements` to load source-backed phase requirements; supply `feed_intake` for layer daily-intake data and `allow_provisional_reference_basis: true` to acknowledge the provisional Ross basis)
-Run tests with: `pytest -q`
+Validate an ingredient-lot dossier with: `python -m src.ingredient_lot_cli path/to/lot-dossier.json --output path/to/lot-review.json` (a valid report remains `not_assessed` for safety and requires human review).\nRun tests with: `pytest -q`
 
 ## Error handling
 - `InvalidInputError` (optimizer) and `InvalidQCInputError` (QC; also a `ValueError`) signal malformed input.
