@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/finished-goods-ledger.schema.json",
+  "title": "Finished feed warehouse and dispatch event ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "event_type",
+          "occurred_at",
+          "actor",
+          "batch_id"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event_type": {
+            "enum": [
+              "production_receipt",
+              "dispatch",
+              "hold",
+              "hold_release"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "batch_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "order_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "execution_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "package_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "package_size_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "production_execution_report": {
+            "type": "object"
+          },
+          "quality_report": {
+            "type": "object"
+          },
+          "human_disposition": {
+            "type": "object"
+          },
+          "customer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "customer_order_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dispatch_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "approved_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authorization_reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
