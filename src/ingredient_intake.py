@@ -61,6 +61,8 @@ def build_lot_intake_review(dossier: Any, intake_review: Any) -> dict[str, Any]:
     receipt_id = _text(intake_review, "receipt_id", "intake_review")
     received_at = _aware_timestamp(intake_review.get("received_at"), "received_at")
     reviewer = _text(intake_review, "reviewer", "intake_review")
+    if received_at.date() != date.fromisoformat(validated["receipt_date"]):
+        raise IngredientIntakeError("received_at calendar date must match dossier.receipt_date.")
 
     required_documents = intake_review.get("required_documents", [])
     documents = intake_review.get("documents", [])
