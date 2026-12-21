@@ -43,3 +43,14 @@ The Iran profile currently has an intentionally empty `rules` array. Consequentl
 - 2026 customs-regulatory document references INSO 5925 for mycotoxin testing: https://tsesco.com/fa/wp-content/uploads/2026/11/regulations-auto/customs-auto-39793-e8588d7634be09326ba63b46b717d5492e2f518d4b9cd0e8b1ce74a3b8322127.pdf
 
 This software is decision support only. Final legal interpretation and lot release remain with the competent authority and qualified responsible personnel.
+
+
+## Historical 5925 evidence reviewed (not enforceable)
+
+A 2011 peer-reviewed review identifies **INSO 5925, first edition (2001)** as the source for a historical table of Iranian aflatoxin limits. Its table distinguishes feed materials, supplements and complete feed, and separates B1 from total B1+B2+G1+G2. It reports the concentrations in ng/g (numerically equivalent to µg/kg). This is valuable evidence about the structure of the earlier standard, but it does not establish that the 2001 edition remains current or mandatory.
+
+A 2015 IITA/ILRI technical policy paper independently reproduces Iranian feed limits in ppb and also differentiates maize, oilseed meals, premixes, complete feed and animal groups. This is secondary historical evidence, not the current legal text.
+
+The 2 July 1399 report from the Ministry of Agriculture-Jahad announcement, republished by Tasnim, says 5 and 20 **ppm** for two broad groups. Compared with the historical tables that report values in ng/g or ppb, this is a 1,000-fold unit discrepancy if the same numerical values were intended. We cannot silently change ppm to ppb, nor conclude that the report is definitely a typo. It requires the official committee resolution and the current INSO 5925 text.
+
+**Implementation decision:** all of the above are stored as historical evidence and conflicts only. `rules` remains empty; no legal thresholds are activated. The next required primary evidence is the official current INSO 5925 PDF/record including revision, approval and effective dates, complete tables, footnotes and any corrigenda or binding circulars.
