@@ -58,3 +58,14 @@ The example values above are interface illustrations, not poultry feeding recomm
 ## Tests
 
 `tests/test_formulation_pipeline.py` exercises a synthetic broiler formulation end-to-end, explicit layer daily-intake conversion, the required feed-intake gate, phase-observation validation, QC, and all nine simulated manufacturing stages. Test data are synthetic and are not feeding recommendations.
+
+
+## Command-line execution
+
+The same pipeline can be run from a JSON request file:
+
+```powershell
+python -m src.profile_main .\\examples\\my-formulation.json --output .\\reports\\my-formulation-report.json
+```
+
+The JSON object uses the same keyword fields as `run_formulation_pipeline`: `profile_id`, `phase_id`, `phase_observation`, `requirements`, `ingredient_catalog`, `sample_selection`, and `batch_weight_kg`; `feed_intake` is optional and required when any requirement is daily intake. The CLI writes a machine-readable report and exits with code 1 on invalid input or a failed pipeline. Keep actual laboratory data, price quotes, and selected requirement sources in the request file; do not treat synthetic test fixtures as feeding recommendations.
