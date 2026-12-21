@@ -119,6 +119,7 @@ def test_no_configured_requirements_holds_instead_of_implying_completeness():
 
 @pytest.mark.parametrize("mutate,match", [
     (lambda x: x.update(received_at="2026-10-07T10:00:00"), "timezone-aware"),
+    (lambda x: x.update(received_at="2026-10-08T10:00:00+03:30"), "must match dossier.receipt_date"),
     (lambda x: x["documents"][0].update(status="approved"), "provided_unverified or verified"),
     (lambda x: x["documents"][0].update(verified_at="2026-10-08T10:00:00+03:30"), "cannot be after received_at"),
     (lambda x: x["documents"][0].update(verified_at="2026-09-30T10:00:00+03:30"), "cannot precede issued_at"),
