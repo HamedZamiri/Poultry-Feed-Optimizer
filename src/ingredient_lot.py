@@ -83,8 +83,6 @@ def validate_ingredient_lot_dossier(dossier: Any) -> dict[str, Any]:
         raise IngredientLotError("dossier.sample must be an object.")
     sample_id = _required_text(sample, "sample_id", "sample")
     sampled_at = _iso_date(sample.get("sampled_at"), "sample.sampled_at")
-    if sampled_at < receipt_date:
-        raise IngredientLotError("sample.sampled_at cannot precede receipt_date.")
     sample_clean = {
         "sample_id": sample_id,
         "sampled_at": sampled_at.isoformat(),
