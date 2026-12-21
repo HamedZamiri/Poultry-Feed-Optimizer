@@ -165,21 +165,27 @@ def build_product_batch_quality_report(
     proposed_events = production_execution_report.get("proposed_inventory_events")
     if not isinstance(proposed_events, list):
         raise ProductBatchQualityError("production_execution_report.proposed_inventory_events must be a list.")
-    consumed_lots = []
-    seen_lots = set()
+    consumed_lot_totals: dict[tuple[str, str, str], float] = {}
+    seen_issue_ids: set[str] = set()
     for event in proposed_events:
         if not isinstance(event, Mapping) or event.get("event_type") != "issue":
             continue
         key = (event.get("ingredient_id"), event.get("lot_id"), event.get("reservation_id"))
         if not all(isinstance(part, str) and part for part in key):
             raise ProductBatchQualityError("Production execution contains an issue event with incomplete lot traceability.")
-        if key not in seen_lots:
-            seen_lots.add(key)
-            consumed_lots.append({
-                "ingredient_id": key[0],
-                "lot_id": key[1],
-                "reservation_id": key[2],
-            })
+        event_id = _text(event, "event_id", "production issue event")
+        if event_id in seen_issue_ids:
+            raise ProductBatchQualityError(f"Duplicate production issue event_id '{event_id}'.")
+        seen_issue_ids.add(event_id)
+        reference = _text(event, "reference", "production issue event")
+        if f"production_execution:{execution_id};batch:{batch_id};" not in reference:
+            raise ProductBatchQualityError("Production issue event reference does not identify this exact execution and batch.")
+        quantity = _positive_number(event.get("quantity_kg"), "production issue event.quantity_kg")
+        consumed_lot_totals[key] = consumed_lot_totals.get(key, 0.0) + quantity
+    consumed_lots = [
+        {"ingredient_id": key[0], "lot_id": key[1], "reservation_id": key[2], "issued_quantity_kg": round(quantity, 9)}
+        for key, quantity in sorted(consumed_lot_totals.items())
+    ]
     if not consumed_lots:
         raise ProductBatchQualityError("Production execution contains no traceable ingredient issue events.")
     report_status = "evidence_complete_for_human_decision" if not issues else "incomplete_hold_for_human_review"
@@ -228,8 +234,11 @@ def build_product_batch_disposition(
         raise ProductBatchQualityError("Product cannot be recorded as released while required quality evidence is incomplete.")
     decided_at = _aware(disposition.get("decided_at"), "disposition.decided_at")
     sampled_at = _date(quality_report.get("sampled_at"), "quality_report.sampled_at")
+    report_date = _date(quality_report.get("laboratory_report", {}).get("report_date"), "quality_report.laboratory_report.report_date")
     if decided_at.date() < sampled_at:
         raise ProductBatchQualityError("disposition.decided_at cannot precede quality sample date.")
+    if decided_at.date() < report_date:
+        raise ProductBatchQualityError("disposition.decided_at cannot precede the laboratory report date.")
     evidence_refs = disposition.get("evidence_references")
     if not isinstance(evidence_refs, list) or not evidence_refs:
         raise ProductBatchQualityError("disposition.evidence_references must be a non-empty list.")
