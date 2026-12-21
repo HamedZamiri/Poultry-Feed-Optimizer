@@ -60,7 +60,8 @@ def catalog():
                 "name": "Corn",
                 "price_per_kg": 0.30,
                 "price_currency": "USD",
-                "price_source": {"publisher": "Example market quote"},
+                "price_as_of": "2026-12-01",
+                "price_source": {"provider": "Example supplier", "reference": "Quote Q-001", "retrieved_at": "2026-12-02T10:00:00Z"},
                 "inclusion_bounds_kg": {"min": 0, "max": 60},
                 "samples": [sample("corn-2026-10", 2.1), sample("corn-2026-11", 2.2, "2026-11-01")],
             },
@@ -130,6 +131,26 @@ def test_catalog_rejects_duplicate_ingredient_and_sample_ids():
     with pytest.raises(IngredientCatalogError, match="duplicate sample_id"):
         validate_catalog(data)
 
+
+
+def test_catalog_rejects_mixed_price_currencies():
+    data = catalog()
+    data["ingredients"][1]["price_currency"] = "EUR"
+    with pytest.raises(IngredientCatalogError, match="same currency"):
+        build_selected_ingredient_matrix(
+            data, {"corn": "corn-2026-10", "soybean_meal": "sbm-2026-10"}, REQUIREMENTS
+        )
+
+
+def test_catalog_requires_traceable_price_date_and_source():
+    data = catalog()
+    del data["ingredients"][0]["price_source"]["reference"]
+    with pytest.raises(IngredientCatalogError, match="price_source.reference"):
+        validate_catalog(data)
+    data = catalog()
+    data["ingredients"][0]["price_as_of"] = "not-a-date"
+    with pytest.raises(IngredientCatalogError, match="price_as_of"):
+        validate_catalog(data)
 
 def test_catalog_rejects_missing_analysis_provenance_or_wrong_requirement():
     data = catalog()
