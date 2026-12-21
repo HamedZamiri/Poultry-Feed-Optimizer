@@ -60,10 +60,10 @@ def lot_events(lot_id, receipt_id, supplier_id, quantity, expiry):
 
 
 def sample_ledger():
-    events = []
-    events += lot_events("LOT-LATE", "REC-LATE", "SUP-LATE", 150, "2027-05-01")
-    events += lot_events("LOT-EARLY", "REC-EARLY", "SUP-EARLY", 100, "2027-02-01")
-    return {"schema_version": 1, "events": events}
+    late = lot_events("LOT-LATE", "REC-LATE", "SUP-LATE", 150, "2027-05-01")
+    early = lot_events("LOT-EARLY", "REC-EARLY", "SUP-EARLY", 100, "2027-02-01")
+    # Keep the append-only ledger globally chronological across both lots.
+    return {"schema_version": 1, "events": [late[0], early[0], late[1], early[1]]}
 
 
 def formulation():
