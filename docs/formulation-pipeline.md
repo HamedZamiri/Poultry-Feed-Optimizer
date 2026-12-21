@@ -192,3 +192,8 @@ Every successful run also includes a `formulation_analysis` section with ingredi
 ## Optional what-if scenarios
 
 Pass `what_if_scenarios` to `run_formulation_pipeline` to attach `scenario_analysis` to the normal result. Each scenario may adjust selected ingredient prices using `price_multipliers` or `price_overrides`, and/or reduce selected `max_inclusion_kg` caps. The baseline is always included. See [formulation-scenarios.md](formulation-scenarios.md) for the input shape, outputs, and limitations. Scenarios are not run unless this argument is supplied.
+
+
+### JSON request example
+
+The optional argument is named `what_if_scenarios` and must be placed at the top level of the same JSON request passed to `src.profile_main`. It is not a separate command-line argument. Copy the property from [the ready-to-copy example](../examples/formulation-scenarios.example.json) into the existing request object; do not replace the rest of the formulation input. See [formulation-scenarios.md](formulation-scenarios.md).
