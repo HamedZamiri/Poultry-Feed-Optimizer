@@ -142,6 +142,24 @@ def evaluate_finished_goods_ledger(ledger: Any, *, as_of_date: str) -> dict[str,
                 expiry = _date(expiry, f"{label}.expiry_date")
                 if expiry < occurred_at.date():
                     raise FinishedGoodsError(f"{label}.expiry_date cannot precede finished-goods receipt.")
+            consumed_lots = quality.get("consumed_ingredient_lots")
+            if not isinstance(consumed_lots, list) or not consumed_lots:
+                raise FinishedGoodsError(f"{label}.quality_report must include consumed ingredient-lot genealogy.")
+            normalized_lots = []
+            seen_lots = set()
+            for lot_index, lot_item in enumerate(consumed_lots):
+                lot_label = f"{label}.quality_report.consumed_ingredient_lots[{lot_index}]"
+                if not isinstance(lot_item, Mapping):
+                    raise FinishedGoodsError(f"{lot_label} must be an object.")
+                ingredient_id = _text(lot_item, "ingredient_id", lot_label)
+                lot_id = _text(lot_item, "lot_id", lot_label)
+                reservation_id = _text(lot_item, "reservation_id", lot_label)
+                issued_quantity = _qty(lot_item.get("issued_quantity_kg"), f"{lot_label}.issued_quantity_kg")
+                lot_key = (ingredient_id, lot_id, reservation_id)
+                if lot_key in seen_lots:
+                    raise FinishedGoodsError(f"{lot_label} duplicates a consumed ingredient-lot reservation.")
+                seen_lots.add(lot_key)
+                normalized_lots.append({"ingredient_id": ingredient_id, "lot_id": lot_id, "reservation_id": reservation_id, "issued_quantity_kg": issued_quantity})
             if occurred_at < _timestamp(execution.get("ended_at"), f"{label}.production_execution_report.ended_at"):
                 raise FinishedGoodsError(f"{label}.occurred_at cannot precede production execution end.")
             if occurred_at.date() < _date(disposition.get("decided_at")[:10], f"{label}.human_disposition.decided_at"):
@@ -149,6 +167,7 @@ def evaluate_finished_goods_ledger(ledger: Any, *, as_of_date: str) -> dict[str,
             batches[batch_id] = {
                 "batch_id": batch_id, "order_id": order_id, "execution_id": execution_id,
                 "sample_id": quality.get("sample_id"), "product_code": product_code,
+                "ingredient_lot_genealogy": normalized_lots,
                 "location_balances": {location: quantity}, "package_size_kg": package_size,
                 "package_count_received": package_count, "package_count_remaining": package_count,
                 "received_quantity_kg": quantity, "dispatched_quantity_kg": Decimal("0"),
@@ -235,6 +254,7 @@ def evaluate_finished_goods_ledger(ledger: Any, *, as_of_date: str) -> dict[str,
             "batch_id": batch["batch_id"], "order_id": batch["order_id"],
             "execution_id": batch["execution_id"], "sample_id": batch["sample_id"],
             "product_code": batch["product_code"], "inventory_status": status,
+            "ingredient_lot_genealogy": [{**item, "issued_quantity_kg": float(item["issued_quantity_kg"])} for item in batch["ingredient_lot_genealogy"]],
             "is_on_hold": batch["is_on_hold"], "expiry_date": batch["expiry_date"].isoformat() if batch["expiry_date"] else None,
             "received_quantity_kg": float(batch["received_quantity_kg"]),
             "dispatched_quantity_kg": float(batch["dispatched_quantity_kg"]),
