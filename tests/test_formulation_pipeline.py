@@ -246,6 +246,12 @@ def _source_backed_catalog(profile_id, phase_id, *, age_weeks=None, allow_provis
                 "sampled_at": "2026-11-01",
                 "moisture_fraction": 0.12,
                 "laboratory": "Synthetic test laboratory",
+                "analysis_report": {
+                    "report_id": f"SYNTHETIC-{ingredient_id}-001",
+                    "analysis_date": "2026-11-05",
+                    "report_reference": f"Synthetic test report for {ingredient_id}",
+                    "report_uri": None,
+                },
                 "supplier": "Synthetic test supplier",
                 "lot_id": f"LOT-{ingredient_id}",
                 "nutrient_analyses": copy.deepcopy(nutrient_analyses),
