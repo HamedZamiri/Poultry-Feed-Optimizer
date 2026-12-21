@@ -178,3 +178,66 @@ def convert_daily_intake_to_concentration(
         "feed_intake_kg_per_bird_day": feed_kg_per_bird_day,
     }
     return validate_requirement(converted)
+
+
+def build_optimizer_constraints(
+    requirements: list[Mapping[str, Any]],
+    *,
+    profile_id: str,
+    phase_id: str,
+) -> dict[str, dict[str, Any]]:
+    """Build optimizer-ready constraints for one explicitly selected profile phase.
+
+    Each requirement must carry the same profile_id and phase_id. Daily-intake
+    requirements are rejected until converted with an explicit feed-intake
+    assumption. Semantic nutrient IDs become optimizer nutrient keys, while
+    provenance and analytical metadata remain attached to each constraint.
+    """
+    if not isinstance(requirements, list) or not requirements:
+        raise NutrientRequirementError("requirements must be a non-empty list.")
+    if not isinstance(profile_id, str) or not profile_id.strip():
+        raise NutrientRequirementError("profile_id must be a non-empty string.")
+    if not isinstance(phase_id, str) or not phase_id.strip():
+        raise NutrientRequirementError("phase_id must be a non-empty string.")
+
+    # Resolve the pair together so a phase from another species/profile cannot
+    # be accidentally attached to this requirement set.
+    from src.species_profiles import ProfileCatalogError, get_phase
+    try:
+        get_phase(profile_id, phase_id)
+    except ProfileCatalogError as exc:
+        raise NutrientRequirementError(
+            f"Unknown profile/phase selection '{profile_id}' / '{phase_id}'."
+        ) from exc
+
+    constraints: dict[str, dict[str, Any]] = {}
+    for index, raw in enumerate(requirements):
+        clean = validate_requirement(raw)
+        if clean.get("profile_id") != profile_id:
+            raise NutrientRequirementError(
+                f"Requirement {index} profile_id does not match selected profile '{profile_id}'."
+            )
+        if clean.get("phase_id") != phase_id:
+            raise NutrientRequirementError(
+                f"Requirement {index} phase_id does not match selected phase '{phase_id}'."
+            )
+        if clean["measurement_basis"] != "diet_concentration":
+            raise NutrientRequirementError(
+                f"Requirement '{clean['nutrient_id']}' is a daily intake; convert it using explicit feed intake first."
+            )
+        nutrient_id = clean["nutrient_id"]
+        if nutrient_id in constraints:
+            raise NutrientRequirementError(f"Duplicate nutrient requirement '{nutrient_id}'.")
+        constraints[nutrient_id] = {
+            "min": clean["min"],
+            "max": clean["max"],
+            "unit": clean["unit"],
+            "basis": clean["basis"],
+            "analytical_form": clean["analytical_form"],
+            "digestibility_method": clean.get("digestibility_method"),
+            "energy_system": clean.get("energy_system"),
+            "profile_id": profile_id,
+            "phase_id": phase_id,
+            "source": deepcopy(clean["source"]),
+        }
+    return constraints
