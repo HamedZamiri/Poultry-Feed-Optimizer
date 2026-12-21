@@ -7,6 +7,7 @@ from typing import Any, Mapping
 
 from src.ingredient_catalog import build_selected_ingredient_matrix
 from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
+from src.ingredient_intake import IngredientIntakeError, build_lot_intake_review
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.manufacturing import simulate_manufacturing
@@ -41,6 +42,8 @@ def run_formulation_pipeline(
     compliance_evaluation_date: str | None = None,
     lot_dossiers: list[Mapping[str, Any]] | None = None,
     require_lot_dossiers: bool = False,
+    lot_intake_reviews: list[Mapping[str, Any]] | None = None,
+    require_lot_intake_reviews: bool = False,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -50,6 +53,12 @@ def run_formulation_pipeline(
     try:
         if not isinstance(require_lot_dossiers, bool):
             raise FormulationPipelineError("require_lot_dossiers must be a boolean.")
+        if not isinstance(require_lot_intake_reviews, bool):
+            raise FormulationPipelineError("require_lot_intake_reviews must be a boolean.")
+        if require_lot_intake_reviews and require_lot_dossiers:
+            raise FormulationPipelineError(
+                "Use require_lot_intake_reviews without require_lot_dossiers; intake review records contain their dossiers."
+            )
         profile = get_profile(profile_id)
         phase = get_phase(profile_id, phase_id)
         validate_phase_observation(phase, phase_observation)
@@ -94,20 +103,56 @@ def run_formulation_pipeline(
         matrix, selected_samples = build_selected_ingredient_matrix(
             ingredient_catalog, sample_selection, constraints_with_metadata
         )
+        lot_gate_enabled = require_lot_dossiers or require_lot_intake_reviews
         lot_traceability = {
-            "enabled": bool(require_lot_dossiers),
+            "enabled": lot_gate_enabled,
             "status": "not_required",
             "linked_selected_sample_count": 0,
             "links": [],
-            "notice": "Lot dossier checks are optional and do not assess safety or approve lot release.",
+            "human_disposition_required": True,
+            "release_status": "not_authorized_by_software",
+            "notice": "Lot traceability and intake evidence checks do not assess safety or approve lot release.",
         }
-        if require_lot_dossiers:
-            if not isinstance(lot_dossiers, list) or not lot_dossiers:
-                raise FormulationPipelineError(
-                    "require_lot_dossiers is true; a non-empty lot_dossiers list is required."
-                )
+        if lot_gate_enabled:
+            intake_reports_by_sample: dict[tuple[str, str], dict[str, Any]] = {}
+            if require_lot_intake_reviews:
+                if not isinstance(lot_intake_reviews, list) or not lot_intake_reviews:
+                    raise FormulationPipelineError(
+                        "require_lot_intake_reviews is true; a non-empty lot_intake_reviews list is required."
+                    )
+                dossier_records = []
+                for index, record in enumerate(lot_intake_reviews):
+                    if not isinstance(record, Mapping):
+                        raise FormulationPipelineError(f"lot_intake_reviews[{index}] must be an object.")
+                    dossier = record.get("dossier")
+                    intake_review = record.get("intake_review")
+                    if not isinstance(dossier, Mapping) or not isinstance(intake_review, Mapping):
+                        raise FormulationPipelineError(
+                            f"lot_intake_reviews[{index}] must contain dossier and intake_review objects."
+                        )
+                    try:
+                        intake_report = build_lot_intake_review(dossier, intake_review)
+                    except IngredientIntakeError as exc:
+                        raise FormulationPipelineError(
+                            f"Lot intake review validation failed at lot_intake_reviews[{index}]: {exc}"
+                        ) from exc
+                    key = (intake_report["ingredient_id"], dossier.get("sample", {}).get("sample_id"))
+                    if key in intake_reports_by_sample:
+                        raise FormulationPipelineError(
+                            f"Duplicate lot intake review for sample {key[0]}/{key[1]}."
+                        )
+                    intake_reports_by_sample[key] = intake_report
+                    dossier_records.append(dossier)
+                dossiers_for_linking = dossier_records
+            else:
+                if not isinstance(lot_dossiers, list) or not lot_dossiers:
+                    raise FormulationPipelineError(
+                        "require_lot_dossiers is true; a non-empty lot_dossiers list is required."
+                    )
+                dossiers_for_linking = lot_dossiers
+
             try:
-                link_report = validate_catalog_lot_links(ingredient_catalog, lot_dossiers)
+                link_report = validate_catalog_lot_links(ingredient_catalog, dossiers_for_linking)
             except CatalogLotLinkError as exc:
                 raise FormulationPipelineError(f"Lot traceability gate failed: {exc}") from exc
             linked = {
@@ -120,24 +165,47 @@ def run_formulation_pipeline(
                 if (ingredient_id, sample_info["sample_id"]) not in linked
             ]
             if missing_selected:
+                gate_name = "lot intake review" if require_lot_intake_reviews else "lot dossier"
                 raise FormulationPipelineError(
-                    "Lot traceability gate failed; selected samples lack matching dossiers: "
+                    f"Lot {gate_name} gate failed; selected samples lack matching records: "
                     + ", ".join(sorted(missing_selected))
                 )
-            selected_links = [
-                linked[(ingredient_id, sample_info["sample_id"])]
-                for ingredient_id, sample_info in selected_samples.items()
-            ]
+            selected_links = []
+            for ingredient_id, sample_info in selected_samples.items():
+                key = (ingredient_id, sample_info["sample_id"])
+                link = dict(linked[key])
+                if require_lot_intake_reviews:
+                    intake_report = intake_reports_by_sample.get(key)
+                    if intake_report is None:
+                        raise FormulationPipelineError(
+                            "Lot intake review gate failed; selected samples lack intake reviews: "
+                            + f"{ingredient_id}/{sample_info['sample_id']}"
+                        )
+                    if intake_report["review_status"] != "complete_for_authorized_human_decision":
+                        raise FormulationPipelineError(
+                            "Lot intake review gate failed; selected sample is on hold for human review: "
+                            + f"{ingredient_id}/{sample_info['sample_id']} "
+                            + f"(status={intake_report['review_status']})."
+                        )
+                    link["intake_review"] = {
+                        "receipt_id": intake_report["receipt_id"],
+                        "review_status": intake_report["review_status"],
+                        "checklist_configuration_status": intake_report["checklist_configuration_status"],
+                        "reviewer": intake_report["reviewer"],
+                        "safety_status": intake_report["safety_status"],
+                        "regulatory_compliance_status": intake_report["regulatory_compliance_status"],
+                        "release_status": intake_report["release_status"],
+                    }
+                selected_links.append(link)
             lot_traceability = {
                 "enabled": True,
-                "status": "all_selected_samples_linked",
+                "status": "all_selected_samples_linked_and_intake_complete" if require_lot_intake_reviews else "all_selected_samples_linked",
                 "linked_selected_sample_count": len(selected_links),
                 "links": selected_links,
                 "unlinked_catalog_samples": link_report["unlinked_catalog_samples"],
-                "notice": (
-                    "Selected sample identity and provenance matched a structurally valid dossier. "
-                    "This is not a safety, legal compliance, acceptance, or lot-release decision."
-                ),
+                "human_disposition_required": True,
+                "release_status": "not_authorized_by_software",
+                "notice": "All selected samples have matching lot dossiers and, where required, a complete operator-configured intake checklist. Complete means ready for an authorized human decision only; it is not acceptance, safety certification, legal conformity, or release.",
             }
         optimizer_ingredients, optimizer_constraints = prepare_optimizer_inputs(
             matrix, constraints_with_metadata
@@ -207,6 +275,7 @@ def run_formulation_pipeline(
                 "Ingredient quality indicators are traceability/review evidence only; they are not optimizer inputs or feed-safety certification.",
                 "Iranian regulatory compliance is source-gated; no unverified legal thresholds are activated, and not_assessed is not a pass.",
                 "Optional lot traceability verifies sample/lot/report identity only; it does not assess safety or authorize lot release.",
+                "Optional lot intake review requires the configured checklist to be complete before optimization; final acceptance and release remain human decisions.",
             ],
         }
     except FormulationPipelineError:
