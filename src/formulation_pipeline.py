@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import date
 from typing import Any, Mapping
 
 from src.ingredient_catalog import build_selected_ingredient_matrix
+from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.manufacturing import simulate_manufacturing
 from src.nutrient_requirements import (
@@ -35,6 +37,7 @@ def run_formulation_pipeline(
     batch_weight_kg: float,
     feed_intake: Mapping[str, Any] | None = None,
     allow_provisional_reference_basis: bool = False,
+    compliance_evaluation_date: str | None = None,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -98,6 +101,17 @@ def run_formulation_pipeline(
             optimizer_ingredients, formulation, optimized.quantities
         )
         manufacturing = simulate_manufacturing(optimized.quantities, qc)
+        compliance_date = compliance_evaluation_date or date.today().isoformat()
+        animal_category = "broiler" if profile["species"] == "broiler" else "layer"
+        compliance_reports = {}
+        for ingredient_id, sample_info in selected_samples.items():
+            compliance_reports[ingredient_id] = evaluate_ingredient_compliance(
+                indicators=sample_info["quality_indicators"],
+                ingredient_class=sample_info.get("ingredient_class") or "unspecified",
+                animal_category=animal_category,
+                feed_type="ingredient",
+                evaluation_date=compliance_date,
+            )
 
         return {
             "status": "success",
@@ -123,6 +137,12 @@ def run_formulation_pipeline(
             "quantities_kg": deepcopy(optimized.quantities),
             "nutrients": deepcopy(optimized.nutrient_values),
             "selected_ingredient_samples": deepcopy(selected_samples),
+            "regulatory_compliance": {
+                "jurisdiction": "IR",
+                "evaluation_date": compliance_date,
+                "ingredient_results": compliance_reports,
+                "notice": "No verified active Iranian legal rules are currently loaded; not_assessed is not a pass or safety certification.",
+            },
             "requirements": deepcopy(normalized_requirements),
             "quality_control": deepcopy(qc),
             "manufacturing": deepcopy(manufacturing),
@@ -134,6 +154,7 @@ def run_formulation_pipeline(
                 "Manufacturing stages are software simulations, not physical equipment control.",
                 "Ingredient cost excludes manufacturing, transport, storage, and other operating costs.",
                 "Ingredient quality indicators are traceability/review evidence only; they are not optimizer inputs or feed-safety certification.",
+                "Iranian regulatory compliance is source-gated; no unverified legal thresholds are activated, and not_assessed is not a pass.",
             ],
         }
     except FormulationPipelineError:
