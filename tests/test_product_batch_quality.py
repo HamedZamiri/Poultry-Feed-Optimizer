@@ -172,3 +172,26 @@ def test_non_completed_execution_cannot_be_sampled_as_finished_product():
     execution_report["execution_status"] = "aborted"
     with pytest.raises(ProductBatchQualityError, match="completed production execution"):
         build_product_batch_quality_report(sample_record(plan, execution_report), execution_report, plan)
+
+
+
+def test_consumed_lot_genealogy_sums_actual_issued_quantity_per_reservation():
+    plan, execution_report = prepared_reports()
+    report = build_product_batch_quality_report(sample_record(plan, execution_report), execution_report, plan)
+    assert sum(item["issued_quantity_kg"] for item in report["consumed_ingredient_lots"]) == 180
+
+
+def test_issue_event_must_identify_exact_execution_and_batch():
+    plan, execution_report = prepared_reports()
+    execution_report["proposed_inventory_events"][0]["reference"] = "production_execution:OTHER;batch:OTHER;scale_ticket:X"
+    with pytest.raises(ProductBatchQualityError, match="does not identify this exact execution and batch"):
+        build_product_batch_quality_report(sample_record(plan, execution_report), execution_report, plan)
+
+
+def test_disposition_cannot_precede_laboratory_report_date():
+    plan, execution_report = prepared_reports()
+    quality_report = build_product_batch_quality_report(sample_record(plan, execution_report), execution_report, plan)
+    record = disposition(quality_report)
+    record["decided_at"] = "2026-12-04T09:00:00+03:30"
+    with pytest.raises(ProductBatchQualityError, match="cannot precede the laboratory report date"):
+        build_product_batch_disposition(quality_report, record)
