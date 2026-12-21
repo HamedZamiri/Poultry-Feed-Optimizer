@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "FG-RECEIPT-001",
+      "event_type": "production_receipt",
+      "occurred_at": "2026-12-06T10:00:00+03:30",
+      "actor": "Finished goods warehouse operator",
+      "batch_id": "BATCH-2026-001",
+      "order_id": "PO-2026-001",
+      "execution_id": "EXEC-2026-001",
+      "product_code": "BROILER-STARTER-01",
+      "quantity_kg": 170,
+      "package_count": 17,
+      "package_size_kg": 10,
+      "location": "Finished Goods A",
+      "expiry_date": "2027-06-06",
+      "production_execution_report": {},
+      "quality_report": {},
+      "human_disposition": {}
+    }
+  ]
+}
