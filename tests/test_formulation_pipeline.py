@@ -109,6 +109,8 @@ def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
     assert report["selected_ingredient_samples"]["corn"]["sample_id"] == "corn-sample-1"
     assert report["selected_ingredient_samples"]["corn"]["quality_indicators"] == []
     assert any("not evidence that the lot is safe" in warning for warning in report["selected_ingredient_samples"]["corn"]["quality_indicator_warnings"])
+    assert report["regulatory_compliance"]["jurisdiction"] == "IR"
+    assert report["regulatory_compliance"]["ingredient_results"]["corn"]["overall_status"] == "not_assessed"
     assert report["nutrients"]["lysine_sid"] == pytest.approx(10.0)
     assert sum(report["quantities_kg"].values()) == pytest.approx(100.0)
 
