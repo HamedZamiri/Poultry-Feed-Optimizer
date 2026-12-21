@@ -1,0 +1,111 @@
+"""Tests for lot-level traceability dossier validation."""
+import copy
+import pytest
+
+from src.ingredient_lot import IngredientLotError, validate_ingredient_lot_dossier
+
+
+def dossier():
+    return {
+        "schema_version": 1,
+        "jurisdiction": "IR",
+        "ingredient_id": "corn",
+        "ingredient_class": "cereal_grain",
+        "lot_id": "CORN-LOT-2026-001",
+        "supplier": {"supplier_id": "SUP-01", "name": "Example supplier", "country": "IR"},
+        "receipt_date": "2026-10-01",
+        "sample": {
+            "sample_id": "SAMPLE-001", "sampled_at": "2026-10-02",
+            "sampling_method": "Composite sampling per documented plan",
+            "sampler": "Quality technician",
+            "sampling_plan_reference": "SOP-SAMPLING-01",
+        },
+        "laboratory_report": {
+            "report_id": "LAB-001", "lab_name": "Example laboratory",
+            "report_date": "2026-10-06", "report_reference": "Report page 1",
+            "report_uri": "https://example.org/report.pdf",
+            "accreditation": {"status": "claimed", "body": "Example accreditation body"},
+        },
+        "results": [{
+            "metric_id": "aflatoxin_b1", "value": 2.5, "unit": "ug/kg",
+            "analysis_method": "Validated LC-MS/MS method", "result_type": "measured",
+            "tested_at": "2026-10-05", "report_id": "LAB-001",
+            "sample_id": "SAMPLE-001", "basis": "as_received",
+        }],
+        "chain_of_custody": [
+            {"event_type": "sampled", "occurred_at": "2026-10-02T09:00:00+03:30",
+             "actor": "Quality technician", "location": "Supplier warehouse", "seal_id": "SEAL-01"},
+            {"event_type": "received_by_lab", "occurred_at": "2026-10-03T11:30:00+03:30",
+             "actor": "Lab intake", "location": "Example laboratory", "seal_id": "SEAL-01"},
+        ],
+    }
+
+
+def test_valid_lot_dossier_preserves_traceability_and_never_certifies_safety():
+    result = validate_ingredient_lot_dossier(dossier())
+    assert result["lot_id"] == "CORN-LOT-2026-001"
+    assert result["results"][0]["sample_id"] == "SAMPLE-001"
+    assert result["results"][0]["basis"] == "as_received"
+    assert result["review_status"] == "ready_for_human_review"
+    assert result["safety_status"] == "not_assessed"
+    assert any("not been independently verified" in warning for warning in result["warnings"])
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda x: x.update(schema_version=2), "schema_version 1"),
+    (lambda x: x.update(jurisdiction="EU"), "must be IR"),
+    (lambda x: x["sample"].update(sampled_at="2026-09-30"), "cannot precede receipt_date"),
+    (lambda x: x["laboratory_report"].update(report_date="2026-10-01"), "cannot precede sample"),
+    (lambda x: x["results"][0].update(sample_id="OTHER"), "sample_id must match"),
+    (lambda x: x["results"][0].update(report_id="OTHER"), "report_id must match"),
+    (lambda x: x["results"][0].update(basis="as_fed"), "basis must be"),
+    (lambda x: x["chain_of_custody"].reverse(), "chronological"),
+    (lambda x: x["laboratory_report"]["accreditation"].update(status="verified"), "accreditation.status"),
+])
+def test_invalid_lot_dossier_is_rejected(mutate, match):
+    data = dossier()
+    mutate(data)
+    with pytest.raises(IngredientLotError, match=match):
+        validate_ingredient_lot_dossier(data)
+
+
+def test_independent_accreditation_verification_requires_audit_fields():
+    data = dossier()
+    data["laboratory_report"]["accreditation"] = {"status": "independently_verified"}
+    with pytest.raises(IngredientLotError, match="verified_by"):
+        validate_ingredient_lot_dossier(data)
+    data["laboratory_report"]["accreditation"].update({
+        "verified_by": "Reviewer", "verification_reference": "Registry lookup",
+        "verified_on": "2026-10-07",
+    })
+    result = validate_ingredient_lot_dossier(data)
+    assert result["laboratory_report"]["accreditation"]["status"] == "independently_verified"
+
+
+def test_empty_results_and_custody_are_warnings_not_passes():
+    data = dossier()
+    data["results"] = []
+    data["chain_of_custody"] = []
+    result = validate_ingredient_lot_dossier(data)
+    assert result["safety_status"] == "not_assessed"
+    assert any("not assessed for safety" in warning for warning in result["warnings"])
+    assert any("No chain-of-custody" in warning for warning in result["warnings"])
+
+
+def test_result_unit_and_ingredient_class_are_checked_against_registry():
+    data = dossier()
+    data["results"][0]["unit"] = "mg/kg"
+    with pytest.raises(IngredientLotError, match="exactly 'ug/kg'"):
+        validate_ingredient_lot_dossier(data)
+    data = dossier()
+    data["ingredient_class"] = "added_fat_oil"
+    with pytest.raises(IngredientLotError, match="not registered"):
+        validate_ingredient_lot_dossier(data)
+
+
+def test_accreditation_claim_is_not_mistaken_for_verification():
+    data = dossier()
+    data["laboratory_report"]["accreditation"] = {"status": "claimed"}
+    result = validate_ingredient_lot_dossier(data)
+    assert result["laboratory_report"]["accreditation"]["status"] == "claimed"
+    assert result["safety_status"] == "not_assessed"
