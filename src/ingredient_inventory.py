@@ -209,6 +209,8 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             status = "blocked_by_human_disposition"
         elif expired:
             status = "expired"
+        elif balance <= 0:
+            status = "depleted"
         else:
             status = "available"
         balance = lot["receipt_quantity"] - lot["issued_quantity"]
@@ -263,6 +265,7 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
         "available_lot_count": sum(1 for item in lot_reports if item["inventory_status"] == "available"),
         "quarantined_lot_count": sum(1 for item in lot_reports if item["inventory_status"] == "quarantined_pending_human_disposition"),
         "blocked_or_expired_lot_count": sum(1 for item in lot_reports if item["inventory_status"] in {"blocked_by_human_disposition", "expired"}),
+        "depleted_lot_count": sum(1 for item in lot_reports if item["inventory_status"] == "depleted"),
         "available_by_ingredient_kg": {key: float(value) for key, value in sorted(by_ingredient.items())},
         "lots": lot_reports,
         "notice": (
