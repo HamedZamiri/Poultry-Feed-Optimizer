@@ -25,8 +25,17 @@ A `hold` event requires a reason, approver, authorization reference and evidence
 ## CLI
 
 ```powershell
+# Evaluate stock
 python -m src.finished_goods_cli path/to/finished-goods-ledger.json --as-of-date 2026-12-31 --output path/to/finished-goods-stock-report.json
+
+# Propose allocation of 50 kg (5 x 10 kg bags) to a customer order
+python -m src.finished_goods_cli path/to/finished-goods-ledger.json --as-of-date 2026-12-31 --propose-reservation --batch-id BATCH-001 --customer-id CUSTOMER-001 --customer-order-id SO-001 --reservation-id RES-SO-001 --quantity-kg 50 --occurred-at 2026-12-31T09:00:00+03:30 --actor "Sales planner" --location "Finished Goods A" --output path/to/sales-reservation-proposal.json
+
+# Propose dispatch against the exact persisted reservation
+python -m src.finished_goods_cli path/to/finished-goods-ledger.json --as-of-date 2026-12-31 --propose-dispatch --batch-id BATCH-001 --customer-id CUSTOMER-001 --customer-order-id SO-001 --reservation-id RES-SO-001 --quantity-kg 20 --occurred-at 2026-12-31T14:00:00+03:30 --actor "Dispatch operator" --location "Finished Goods A" --dispatch-reference DN-001 --reference SO-001 --output path/to/dispatch-proposal.json
 ```
+
+Reservation and dispatch commands produce proposed events only. Append each reviewed event to the authoritative ledger in chronological order through a transaction-safe process, then re-evaluate the ledger. A dispatch proposal requires the reservation event to have already been persisted.
 
 The schema supports `sales_order_reservation` and `sales_order_release` events in addition to receipts, dispatches and quality holds. The schema is `schemas/finished-goods-ledger.schema.json`; `examples/finished-goods-ledger.template.json` is illustrative and its embedded report objects must be replaced with actual validated records.
 
