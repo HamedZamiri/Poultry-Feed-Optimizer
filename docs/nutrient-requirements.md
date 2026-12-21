@@ -85,3 +85,12 @@ Illustrative data shape (not a composition recommendation):
   }
 }
 ```
+
+
+## Versioned ingredient catalogue and sample selection
+
+`src/ingredient_catalog.py` provides a versioned catalogue contract for ingredient identity, current price, inclusion bounds, and multiple analytical samples per ingredient. Each sample records its own sample ID, sampling date, moisture fraction, laboratory, optional supplier and lot ID, and nutrient analysis records. Price currency is explicit; price-source metadata can be retained alongside the ingredient.
+
+Use `validate_catalog(catalog)` to validate catalogue structure, then `build_selected_ingredient_matrix(catalog, sample_selection, requirements)` to select exactly one named sample for every ingredient and validate its nutrient analyses against the selected requirement map. The caller must choose sample IDs explicitly. The code never silently selects the newest sample, substitutes missing nutrient values, or converts dry matter to as-fed using moisture data. Moisture is retained as metadata for a future explicit conversion step, not applied automatically.
+
+This supports different lab results and supplier lots without overwriting history. The selected sample metadata is returned separately so the final formulation report can identify which sample and lot supported each ingredient analysis. No real ingredient composition or market price values are bundled as recommendations.
