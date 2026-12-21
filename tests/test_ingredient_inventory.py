@@ -209,8 +209,11 @@ def test_decision_event_cannot_precede_recorded_human_decision():
 
 
 def test_ledger_events_must_be_chronological():
+    late_receipt = receipt()
+    early_decision = disposition_event()
+    early_decision["occurred_at"] = "2026-10-01T09:59:00+03:30"
     with pytest.raises(IngredientInventoryError, match="chronological"):
-        evaluate_inventory_ledger(ledger(disposition_event(), receipt()), as_of_date="2026-10-01")
+        evaluate_inventory_ledger(ledger(late_receipt, early_decision), as_of_date="2026-10-01")
 
 
 @pytest.mark.parametrize("value", [0, -1, True, float("inf"), float("nan"), "100"])
