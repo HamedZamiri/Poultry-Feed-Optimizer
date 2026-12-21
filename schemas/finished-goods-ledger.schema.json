@@ -32,6 +32,8 @@
           "event_type": {
             "enum": [
               "production_receipt",
+              "sales_order_reservation",
+              "sales_order_release",
               "dispatch",
               "hold",
               "hold_release"
@@ -118,6 +120,10 @@
             "minLength": 1
           },
           "authorization_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reservation_id": {
             "type": "string",
             "minLength": 1
           }
