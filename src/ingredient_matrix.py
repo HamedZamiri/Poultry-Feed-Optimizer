@@ -35,6 +35,13 @@ def _metadata_matches(record: Mapping[str, Any], requirement: Mapping[str, Any],
             )
 
 
+def _validate_analysis_source(source: Any, label: str) -> dict[str, Any]:
+    try:
+        return _validate_source(source)
+    except NutrientRequirementError as exc:
+        raise IngredientMatrixError(f"{label} has invalid source provenance: {exc}") from exc
+
+
 def validate_ingredient_matrix(
     ingredients: Any,
     requirements: Mapping[str, Mapping[str, Any]],
@@ -94,7 +101,7 @@ def validate_ingredient_matrix(
                 "analytical_form": requirement["analytical_form"],
                 "digestibility_method": requirement.get("digestibility_method"),
                 "energy_system": requirement.get("energy_system"),
-                "source": _validate_source(raw.get("source")),
+                "source": _validate_analysis_source(raw.get("source"), label),
             }
         result.append({
             "name": name,
