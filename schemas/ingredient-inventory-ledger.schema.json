@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/ingredient-inventory-ledger.schema.json",
+  "title": "Ingredient lot inventory event ledger",
+  "description": "Append-ordered book inventory events. Receipt starts in quarantine; only a validated human acceptance permits issue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "title": "Receipt event",
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "receipt_id",
+              "supplier_id",
+              "quantity_kg",
+              "location"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "receipt"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "receipt_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "supplier_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expiry_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            }
+          },
+          {
+            "title": "Human disposition event",
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "dossier",
+              "intake_review",
+              "disposition"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "disposition"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dossier": {
+                "type": "object"
+              },
+              "intake_review": {
+                "type": "object"
+              },
+              "disposition": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "title": "Issue event",
+            "type": "object",
+            "required": [
+              "event_id",
+              "event_type",
+              "occurred_at",
+              "actor",
+              "ingredient_id",
+              "lot_id",
+              "quantity_kg",
+              "reference"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event_type": {
+                "const": "issue"
+              },
+              "occurred_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ingredient_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity_kg": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
