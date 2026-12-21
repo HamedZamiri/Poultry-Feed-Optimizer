@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/ingredient-lot-intake-review.schema.json",
+  "title": "Operator-configurable ingredient lot intake review",
+  "description": "Checklist schema only. Requirement references are supplied by the operator; no legal checklist or limits are inferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "received_at",
+    "reviewer",
+    "required_documents",
+    "documents",
+    "required_quality_metrics",
+    "physical_inspections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "document_type",
+          "requirement_reference"
+        ],
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirement_reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "document_type",
+          "document_reference",
+          "status",
+          "issuer",
+          "issued_at"
+        ],
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "document_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "provided_unverified",
+              "verified"
+            ]
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "verified_by": {
+            "type": "string"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required_quality_metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric_id",
+          "requirement_reference"
+        ],
+        "properties": {
+          "metric_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirement_reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "physical_inspections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "requirement_reference",
+          "result"
+        ],
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requirement_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "not_checked"
+            ]
+          },
+          "observed_value": {},
+          "unit": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
