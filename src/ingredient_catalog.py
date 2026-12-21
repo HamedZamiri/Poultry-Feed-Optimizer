@@ -153,7 +153,7 @@ def build_selected_ingredient_matrix(
             "price_source": item["price_source"],
         }
     try:
-        matrix, constraints = validate_ingredient_matrix(selected_rows, requirements), None
+        matrix = validate_ingredient_matrix(selected_rows, requirements)
     except IngredientMatrixError as exc:
         raise IngredientCatalogError(f"Selected ingredient analyses are incompatible: {exc}") from exc
     return matrix, sample_metadata
