@@ -49,6 +49,8 @@ def test_released_batch_enters_finished_goods_stock_with_packaging_and_traceabil
     assert batch["package_count_remaining"] == 17
     assert batch["human_decision_id"] == "FG-DISP-001"
     assert batch["quality_evidence_status"] == "evidence_complete_for_human_decision"
+    assert len(batch["ingredient_lot_genealogy"]) == 2
+    assert sum(item["issued_quantity_kg"] for item in batch["ingredient_lot_genealogy"]) == 180
 
 
 def test_incomplete_quality_evidence_cannot_enter_finished_goods_inventory():
@@ -191,3 +193,11 @@ def test_ledger_requires_unique_event_ids_and_chronological_events():
     earlier["occurred_at"] = "2026-12-05T10:00:00+03:30"
     with pytest.raises(FinishedGoodsError, match="chronological"):
         evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, earlier]}, as_of_date="2026-12-06")
+
+
+
+def test_batch_receipt_requires_complete_consumed_ingredient_lot_genealogy():
+    receipt, *_ = released_batch()
+    receipt["quality_report"]["consumed_ingredient_lots"] = []
+    with pytest.raises(FinishedGoodsError, match="ingredient-lot genealogy"):
+        evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt]}, as_of_date="2026-12-06")
