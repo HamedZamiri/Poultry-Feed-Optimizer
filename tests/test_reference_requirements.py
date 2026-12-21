@@ -112,3 +112,26 @@ def test_ross_crude_protein_is_reference_only_not_a_constraint():
         "broiler_ross_as_hatched_2_0_3_5kg", "starter", allow_provisional_basis=True
     )}
     assert "crude_protein" not in ids
+
+
+@pytest.mark.parametrize("phase,lysine", [
+    ("starter_1", 0.0107),
+    ("starter_2", 0.0092),
+    ("grower", 0.0082),
+    ("developer", 0.0060),
+    ("pre_lay", 0.0072),
+])
+def test_layer_rearing_phase_requirements_are_source_backed_and_basis_gated(phase, lysine):
+    with pytest.raises(ReferenceRequirementCatalogError, match="basis is provisional"):
+        get_reference_requirements(LAYER, phase)
+    requirements = get_reference_requirements(LAYER, phase, allow_provisional_basis=True)
+    by_id = {item["nutrient_id"]: item for item in requirements}
+    assert by_id["lysine_sid"]["min"] == pytest.approx(lysine)
+    assert by_id["lysine_sid"]["digestibility_method"] == "SID"
+    assert by_id["metabolizable_energy_me"]["unit"] == "kcal/kg"
+    assert "crude_protein" not in by_id
+
+
+def test_layer_rearing_crude_protein_is_reference_only():
+    profile = next(p for p in load_reference_catalog()["profiles"] if p["profile_id"] == LAYER)
+    assert profile["reference_only_by_phase"]["starter_1"]["crude_protein_fraction"] == pytest.approx(0.20)
