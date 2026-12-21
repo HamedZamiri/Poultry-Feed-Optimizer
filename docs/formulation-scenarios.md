@@ -21,3 +21,8 @@ All scenarios preserve the baseline nutrient constraints, nutrient metadata, ana
 ## Interpretation and limitations
 
 Scenarios are deterministic mathematical what-if analyses, not supplier-price forecasts or verified availability. The user must supply realistic prices and stock caps in the same currency and per-kg basis as the baseline. This module does not compare different currencies, dates, nutrient targets, ingredient samples, or biological outcomes. It does not certify safety, Iranian legal compliance, lot release, or bird performance.
+
+
+## JSON files
+
+The optional pipeline argument can be supplied directly in the same JSON request accepted by `src/profile_main.py`. A reusable input shape is documented in [the scenario schema](../schemas/formulation-scenarios.schema.json), with illustrative ingredient names and values in [the example](../examples/formulation-scenarios.example.json). Replace all illustrative values with the selected catalogue names and current, source-attributed prices/availability before use.
