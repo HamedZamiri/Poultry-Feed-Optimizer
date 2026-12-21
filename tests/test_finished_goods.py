@@ -192,7 +192,7 @@ def test_expired_finished_goods_are_not_dispatchable():
     assert report["batches"][0]["inventory_status"] == "expired"
     with pytest.raises(FinishedGoodsError, match="not available"):
         propose_batch_dispatch(
-            report, batch_id="BATCH-001", customer_id="CUSTOMER-01",
+            report, batch_id="BATCH-001", reservation_id="MISSING", customer_id="CUSTOMER-01",
             customer_order_id="SO-001", quantity_kg=10, dispatch_reference="DN-002",
             occurred_at="2026-12-07T08:00:00+03:30", actor="Dispatch operator",
             location="Finished Goods A", reference="SO-001",
