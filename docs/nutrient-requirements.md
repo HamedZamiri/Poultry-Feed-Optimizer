@@ -50,3 +50,38 @@ Every item in a requirement set must:
 The adapter returns a dictionary keyed by semantic nutrient ID. Each value contains the optimizer's `min`, `max`, `unit`, and `basis` fields, plus analytical identity and source provenance. The existing optimizer and independent QC can ignore the additional metadata while still validating the numeric constraint.
 
 Daily-intake requirements are deliberately rejected by this adapter. They must first pass through `convert_daily_intake_to_concentration` with an explicit feed-intake value, unit, and basis. The adapter does not create ingredient nutrient analyses or automatically connect any reference values to the LP. Ingredient matrices must use the same semantic nutrient IDs, analytical forms, units, and basis before a species-specific optimization can safely run.
+
+
+## Ingredient nutrient analysis matrix
+
+The module `src/ingredient_matrix.py` defines a source-attributed ingredient analysis contract. Each ingredient stores `nutrient_analyses`, keyed by semantic nutrient ID (for example `lysine_sid` or `metabolizable_energy_amen`). Each analysis stores its numeric `value`, `unit`, analytical `basis`, `analytical_form`, any applicable digestibility method or energy system, and its own source provenance.
+
+`validate_ingredient_matrix(ingredients, requirements)` rejects missing or extra nutrient IDs, mismatched units or analytical meaning, invalid values, duplicate ingredient names, and missing/invalid provenance. It does not infer digestible values from total amino-acid values, available phosphorus from total phosphorus, or one energy system from another.
+
+`prepare_optimizer_inputs(ingredients, requirements)` is a guarded adapter to the existing generic LP input format. It preserves semantic nutrient IDs as optimizer keys and carries the matching unit and basis metadata. The current optimizer contract supports one analytical basis per formulation, so mixed as-fed and dry-matter requirements are rejected rather than silently combined. The adapter does not invent ingredient composition values and no species-specific feed optimization is enabled until suitable analysis data and source references are supplied.
+
+Illustrative data shape (not a composition recommendation):
+
+```json
+{
+  "name": "Example ingredient",
+  "price_per_kg": 0.30,
+  "nutrient_analyses": {
+    "lysine_sid": {
+      "value": 2.1,
+      "unit": "g/kg",
+      "basis": "as_fed",
+      "analytical_form": "digestible",
+      "digestibility_method": "SID",
+      "source": {
+        "publisher": "Laboratory or authoritative database",
+        "document_title": "Actual analysis report",
+        "edition": "Actual edition/date",
+        "page_or_table": "Actual page/table",
+        "url": "https://example.org/report.pdf",
+        "retrieved_date": "2026-12-21"
+      }
+    }
+  }
+}
+```
