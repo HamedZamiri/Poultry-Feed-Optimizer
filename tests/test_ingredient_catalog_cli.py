@@ -27,6 +27,7 @@ def catalogue():
                 "reference": "Quote-001",
                 "retrieved_at": "2026-12-02T10:00:00Z",
             },
+            "ingredient_class": "cereal_grain",
             "inclusion_bounds_kg": {"min": 0, "max": 100},
             "samples": [{
                 "sample_id": "corn-lot-001",
@@ -41,6 +42,15 @@ def catalogue():
                 },
                 "supplier": "Synthetic supplier",
                 "lot_id": "LOT-001",
+                "quality_indicators": [{
+                    "metric_id": "aflatoxin_b1",
+                    "value": 2.5,
+                    "unit": "ug/kg",
+                    "analysis_method": "Validated LC-MS/MS laboratory method",
+                    "result_type": "measured",
+                    "tested_at": "2026-11-05",
+                    "report_id": "LAB-001",
+                }],
                 "nutrient_analyses": {
                     "lysine_sid": {
                         "value": 2.1,
@@ -66,12 +76,13 @@ def test_catalogue_report_validates_sample_methods_and_counts():
         "ingredient_count": 1,
         "sample_count": 1,
         "nutrient_analysis_count": 1,
-        "quality_indicator_count": 0,
-        "quality_review_warning_count": 1,
+        "quality_indicator_count": 1,
+        "quality_review_warning_count": 0,
         "price_currencies": ["EUR"],
     }
     assert report["ingredients"][0]["samples"][0]["analysis_report_id"] == "LAB-001"
-    assert report["ingredients"][0]["samples"][0]["quality_indicator_warnings"]
+    assert report["ingredients"][0]["samples"][0]["quality_indicator_count"] == 1
+    assert report["ingredients"][0]["samples"][0]["quality_indicators"][0]["metric_id"] == "aflatoxin_b1"
 
 
 def test_catalogue_report_rejects_missing_nutrient_method():
