@@ -182,9 +182,18 @@ def validate_phase_observation(phase: Mapping[str, Any], observation: Mapping[st
         if not 0 <= value <= 100:
             raise ProfileCatalogError("hen_day_production_pct must be in [0, 100].")
         limits = phase["hen_day_production_pct"]
-        if limits["min"] is not None and value < limits["min"]:
-            raise ProfileCatalogError(f"hen_day_production_pct is below the selected phase '{phase['phase_id']}'.")
-        if limits["max"] is not None and value > limits["max"]:
-            raise ProfileCatalogError(f"hen_day_production_pct is above the selected phase '{phase['phase_id']}'.")
+        if phase["phase_id"] in ("peaking", "layer_2"):
+            peak = _finite_number(observation.get("peak_hen_day_production_pct"), "peak_hen_day_production_pct")
+            if not 0 <= peak <= 100 or value > peak:
+                raise ProfileCatalogError("peak_hen_day_production_pct must be in [0, 100] and not below current production.")
+            if phase["phase_id"] == "peaking" and value < peak - 2:
+                raise ProfileCatalogError("Current production is more than 2 percentage points below peak; peaking phase has ended.")
+            if phase["phase_id"] == "layer_2" and (value < 92 or value > peak - 2):
+                raise ProfileCatalogError("Production is outside Layer 2: from 2 percentage points below peak down to 92%.")
+        else:
+            if limits["min"] is not None and value < limits["min"]:
+                raise ProfileCatalogError(f"hen_day_production_pct is below the selected phase '{phase['phase_id']}'.")
+            if limits["max"] is not None and value > limits["max"]:
+                raise ProfileCatalogError(f"hen_day_production_pct is above the selected phase '{phase['phase_id']}'.")
     else:
         raise ProfileCatalogError(f"Unsupported selection_basis '{basis}'.")
