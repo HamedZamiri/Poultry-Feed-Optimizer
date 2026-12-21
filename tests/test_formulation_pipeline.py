@@ -49,6 +49,7 @@ def ingredient(ingredient_id, name, price, value, unit="g/kg"):
     return {
         "ingredient_id": ingredient_id,
         "name": name,
+        "ingredient_class": "feed_material",
         "price_per_kg": price,
         "price_currency": "USD",
         "price_as_of": "2026-12-01",
@@ -90,6 +91,45 @@ def selection():
     return {"corn": "corn-sample-1", "soy": "soy-sample-1"}
 
 
+def lot_dossier_for(catalog_data, ingredient_id):
+    ingredient_record = next(
+        item for item in catalog_data["ingredients"]
+        if item["ingredient_id"] == ingredient_id
+    )
+    sample = ingredient_record["samples"][0]
+    report = sample["analysis_report"]
+    return {
+        "schema_version": 1,
+        "jurisdiction": "IR",
+        "ingredient_id": ingredient_id,
+        "ingredient_class": ingredient_record["ingredient_class"],
+        "lot_id": sample["lot_id"],
+        "supplier": {
+            "supplier_id": f"SUP-{ingredient_id}",
+            "name": sample["supplier"],
+            "country": "IR",
+        },
+        "receipt_date": sample["sampled_at"],
+        "sample": {
+            "sample_id": sample["sample_id"],
+            "sampled_at": sample["sampled_at"],
+            "sampling_method": "Documented composite sampling",
+            "sampler": "Synthetic test sampler",
+            "sampling_plan_reference": "TEST-SAMPLING-SOP",
+        },
+        "laboratory_report": {
+            "report_id": report["report_id"],
+            "lab_name": sample["laboratory"],
+            "report_date": report["analysis_date"],
+            "report_reference": report["report_reference"],
+            "report_uri": report["report_uri"],
+            "accreditation": {"status": "not_provided"},
+        },
+        "results": [],
+        "chain_of_custody": [],
+    }
+
+
 def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
     profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
     report = run_formulation_pipeline(
@@ -113,6 +153,102 @@ def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
     assert report["regulatory_compliance"]["ingredient_results"]["corn"]["overall_status"] == "not_assessed"
     assert report["nutrients"]["lysine_sid"] == pytest.approx(10.0)
     assert sum(report["quantities_kg"].values()) == pytest.approx(100.0)
+
+
+def test_pipeline_reports_lot_gate_disabled_by_default():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        requirements=[requirement(profile_id, "starter")],
+        ingredient_catalog=catalogue(),
+        sample_selection=selection(),
+        batch_weight_kg=100,
+    )
+    assert report["lot_traceability"]["enabled"] is False
+    assert report["lot_traceability"]["status"] == "not_required"
+
+
+def test_pipeline_requires_dossiers_when_lot_gate_is_enabled():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="non-empty lot_dossiers"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            require_lot_dossiers=True,
+        )
+
+
+def test_pipeline_blocks_optimization_until_every_selected_sample_has_a_dossier():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    dossiers = [lot_dossier_for(catalog_data, "corn")]
+    with pytest.raises(FormulationPipelineError, match="selected samples lack matching dossiers"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_dossiers=dossiers,
+            require_lot_dossiers=True,
+        )
+
+
+def test_pipeline_runs_with_all_selected_samples_linked_to_dossiers():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    dossiers = [
+        lot_dossier_for(catalog_data, "corn"),
+        lot_dossier_for(catalog_data, "soy"),
+    ]
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        requirements=[requirement(profile_id, "starter")],
+        ingredient_catalog=catalog_data,
+        sample_selection=selection(),
+        batch_weight_kg=100,
+        lot_dossiers=dossiers,
+        require_lot_dossiers=True,
+    )
+    assert report["status"] == "success"
+    assert report["lot_traceability"]["enabled"] is True
+    assert report["lot_traceability"]["status"] == "all_selected_samples_linked"
+    assert report["lot_traceability"]["linked_selected_sample_count"] == 2
+    assert {item["ingredient_id"] for item in report["lot_traceability"]["links"]} == {"corn", "soy"}
+    assert all(item["safety_status"] == "not_assessed" for item in report["lot_traceability"]["links"])
+
+
+def test_pipeline_rejects_lot_mismatch_before_optimization():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    dossiers = [
+        lot_dossier_for(catalog_data, "corn"),
+        lot_dossier_for(catalog_data, "soy"),
+    ]
+    dossiers[0]["lot_id"] = "UNRELATED-LOT"
+    with pytest.raises(FormulationPipelineError, match="lot_id does not match"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_dossiers=dossiers,
+            require_lot_dossiers=True,
+        )
 
 
 def test_layer_daily_intake_requires_explicit_feed_intake():
