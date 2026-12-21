@@ -158,12 +158,14 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
                 raise IngredientInventoryError(f"{label} human disposition validation failed: {exc}") from exc
             supplier = dossier.get("supplier", {})
             dossier_receipt_date = _iso_date(dossier.get("receipt_date"), f"{label}.dossier.receipt_date")
+            intake_received_at = _timestamp(intake_report["received_at"], f"{label}.intake_review.received_at")
             if (
                 disposition_report["ingredient_id"] != lot["ingredient_id"]
                 or disposition_report["lot_id"] != lot_id
                 or intake_report["receipt_id"] != lot["receipt_id"]
                 or supplier.get("supplier_id") != lot["supplier_id"]
                 or dossier_receipt_date != lot["received_at"].date()
+                or intake_received_at != lot["received_at"]
             ):
                 raise IngredientInventoryError(f"{label} dossier/intake/disposition identity does not match inventory receipt.")
             if occurred_at < _timestamp(disposition_report["decided_at"], f"{label}.disposition.decided_at"):
