@@ -48,6 +48,8 @@ def run_formulation_pipeline(
     explicit feed_intake object with value, unit, and analytical basis.
     """
     try:
+        if not isinstance(require_lot_dossiers, bool):
+            raise FormulationPipelineError("require_lot_dossiers must be a boolean.")
         profile = get_profile(profile_id)
         phase = get_phase(profile_id, phase_id)
         validate_phase_observation(phase, phase_observation)
