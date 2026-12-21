@@ -522,3 +522,10 @@ def test_qc_rejects_unsupported_basis(good):
     formulation["nutrients"]["protein"]["basis"] = "wet_basis"
     with pytest.raises(InvalidQCInputError, match="basis"):
         validate_formulation(ingredients, formulation, q)
+
+
+def test_qc_rejects_non_string_basis_without_type_error(good):
+    ingredients, formulation, q = good
+    formulation["nutrients"]["protein"]["basis"] = ["as_fed"]
+    with pytest.raises(InvalidQCInputError, match="basis"):
+        validate_formulation(ingredients, formulation, q)
