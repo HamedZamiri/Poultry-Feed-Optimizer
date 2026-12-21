@@ -794,3 +794,114 @@ def test_source_backed_hyline_rearing_profile_runs_with_explicit_basis_acknowled
     assert len(report["requirements"]) == 16
     assert report["quality_control"]["passed"] is True
     assert len(report["manufacturing"]) == 9
+
+
+def inventory_ledger_for(catalog_data, decisions=("accepted_for_use", "accepted_for_use"), quantities=(1, 1000)):
+    records = [
+        add_synthetic_human_acceptance(lot_intake_record_for(catalog_data, ingredient_id))
+        for ingredient_id in ("corn", "soy")
+    ]
+    for record, decision in zip(records, decisions):
+        record["disposition"]["decision"] = decision
+    events = []
+    for record, quantity in zip(records, quantities):
+        dossier = record["dossier"]
+        ingredient_id = dossier["ingredient_id"]
+        events.append({
+            "event_id": f"RECEIPT-EVENT-{ingredient_id}",
+            "event_type": "receipt",
+            "occurred_at": f"{dossier['receipt_date']}T10:00:00+03:30",
+            "actor": "Synthetic warehouse operator",
+            "ingredient_id": ingredient_id,
+            "lot_id": dossier["lot_id"],
+            "receipt_id": record["intake_review"]["receipt_id"],
+            "supplier_id": dossier["supplier"]["supplier_id"],
+            "quantity_kg": quantity,
+            "location": "Synthetic silo",
+            "expiry_date": "2027-03-31",
+        })
+    for record in records:
+        dossier = record["dossier"]
+        ingredient_id = dossier["ingredient_id"]
+        events.append({
+            "event_id": f"DISPOSITION-EVENT-{ingredient_id}",
+            "event_type": "disposition",
+            "occurred_at": f"{dossier['receipt_date']}T12:01:00+03:30",
+            "actor": "Synthetic QA manager",
+            "ingredient_id": ingredient_id,
+            "lot_id": dossier["lot_id"],
+            "dossier": dossier,
+            "intake_review": record["intake_review"],
+            "disposition": record["disposition"],
+        })
+    return {"schema_version": 1, "events": events}
+
+
+def test_inventory_gate_caps_optimizer_to_selected_lot_book_stock():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        requirements=[requirement(profile_id, "starter")],
+        ingredient_catalog=catalog_data,
+        sample_selection=selection(),
+        batch_weight_kg=100,
+        inventory_ledger=inventory_ledger_for(catalog_data, quantities=(1, 1000)),
+        inventory_as_of_date="2026-12-01",
+        require_inventory_availability=True,
+    )
+    assert report["status"] == "success"
+    assert report["inventory_control"]["status"] == "selected_samples_have_available_human_accepted_stock"
+    assert report["inventory_control"]["ingredient_stock_caps_kg"]["corn"] == 1
+    assert report["quantities_kg"]["corn"] <= 1
+    assert report["inventory_control"]["lots"][0]["sample_id"] == "corn-sample-1"
+
+
+def test_inventory_gate_blocks_held_lot_before_optimizer():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    with pytest.raises(FormulationPipelineError, match="blocked corn/LOT-corn"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            inventory_ledger=inventory_ledger_for(catalog_data, decisions=("hold", "accepted_for_use")),
+            inventory_as_of_date="2026-12-01",
+            require_inventory_availability=True,
+        )
+
+
+def test_inventory_gate_requires_explicit_ledger_and_as_of_date():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="inventory_ledger object is required"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            require_inventory_availability=True,
+        )
+
+
+def test_inventory_data_cannot_be_silently_supplied_when_gate_is_disabled():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="require_inventory_availability=true"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            inventory_ledger={"schema_version": 1, "events": []},
+        )
