@@ -479,3 +479,46 @@ def test_manufacturing_quantity_comparison_tolerance(qc_ok, delta, accepted):
     else:
         with pytest.raises(ManufacturingError, match="differ from the QC-approved"):
             simulate_manufacturing(changed, qc)
+
+
+# --------------------------------------------------- Nutrient metadata contract
+def test_qc_rejects_missing_nutrient_unit(good):
+    ingredients, formulation, q = good
+    del ingredients[0]["nutrient_units"]["protein"]
+    with pytest.raises(InvalidQCInputError, match="unit"):
+        validate_formulation(ingredients, formulation, q)
+
+
+def test_qc_rejects_missing_formulation_basis(good):
+    ingredients, formulation, q = good
+    del formulation["nutrients"]["protein"]["basis"]
+    with pytest.raises(InvalidQCInputError, match="basis"):
+        validate_formulation(ingredients, formulation, q)
+
+
+def test_qc_rejects_unit_mismatch(good):
+    ingredients, formulation, q = good
+    ingredients[0]["nutrient_units"]["energy"] = "MJ/kg"
+    with pytest.raises(InvalidQCInputError, match="unit does not match"):
+        validate_formulation(ingredients, formulation, q)
+
+
+def test_qc_rejects_as_fed_dry_matter_mismatch(good):
+    ingredients, formulation, q = good
+    ingredients[0]["nutrient_basis"] = "dry_matter"
+    with pytest.raises(InvalidQCInputError, match="basis does not match"):
+        validate_formulation(ingredients, formulation, q)
+
+
+def test_qc_rejects_fraction_above_one(good):
+    ingredients, formulation, q = good
+    ingredients[0]["nutrients"]["protein"] = 1.01
+    with pytest.raises(InvalidQCInputError, match="valid range"):
+        validate_formulation(ingredients, formulation, q)
+
+
+def test_qc_rejects_unsupported_basis(good):
+    ingredients, formulation, q = good
+    formulation["nutrients"]["protein"]["basis"] = "wet_basis"
+    with pytest.raises(InvalidQCInputError, match="basis"):
+        validate_formulation(ingredients, formulation, q)
