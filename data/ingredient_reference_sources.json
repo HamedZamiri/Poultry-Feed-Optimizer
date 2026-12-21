@@ -3,38 +3,6 @@
   "description": "Reference-source registry only. It intentionally contains no ingredient nutrient values. Reference composition must never be treated as a measured lot analysis or silently passed into the optimizer.",
   "sources": [
     {
-      "source_id": "feedipedia_maize_grain",
-      "publisher": "Feedipedia",
-      "document_title": "Maize grain",
-      "url": "https://www.feedipedia.org/Node/556",
-      "retrieved_date": "2026-12-21",
-      "coverage": [
-        "dry matter",
-        "crude protein",
-        "ether extract",
-        "starch",
-        "minerals",
-        "amino acid composition",
-        "poultry AMEn"
-      ],
-      "applicability_note": "The page includes distinct maize data sets, including high-oil maize. Select the correct product class and table before transcribing any numerical value; do not treat high-oil maize data as ordinary yellow maize."
-    },
-    {
-      "source_id": "feedipedia_soybean_meal",
-      "publisher": "Feedipedia",
-      "document_title": "Soybean meal",
-      "url": "https://www.feedipedia.org/node/674",
-      "retrieved_date": "2026-12-21",
-      "coverage": [
-        "crude protein",
-        "amino acids",
-        "processing quality",
-        "anti-nutritional factors",
-        "poultry feeding value"
-      ],
-      "applicability_note": "Composition and digestibility depend on soybean origin and processing, including heat treatment. Distinguish solvent-extracted, dehulled, expeller and other products."
-    },
-    {
       "source_id": "purdue_as585w",
       "publisher": "Purdue University Extension",
       "document_title": "AS-585-W Variation in Nutrient Utilization by Poultry and Ingredient Composition",
@@ -64,6 +32,70 @@
         "poultry ME"
       ],
       "applicability_note": "Published reference table, not a laboratory certificate for a specific supplier or lot. Confirm ingredient identity, units, energy system, basis and table footnotes before using as reference values."
+    },
+    {
+      "source_id": "feedipedia_maize_europe",
+      "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+      "document_title": "Maize grain, Europe",
+      "url": "https://www.feedipedia.org/node/11660",
+      "retrieved_date": "2026-12-21",
+      "source_last_updated": "2012-10-24",
+      "coverage": [
+        "dry matter",
+        "crude protein",
+        "crude fibre",
+        "NDF",
+        "ADF",
+        "ether extract",
+        "ash",
+        "starch",
+        "calcium",
+        "total phosphorus",
+        "poultry AMEn"
+      ],
+      "applicability_note": "Regional compiled statistics; AMEn broiler data are equation-derived and have only two observations. Not a lot analysis."
+    },
+    {
+      "source_id": "feedipedia_maize_north_africa_middle_east",
+      "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+      "document_title": "Maize grain, North Africa and Middle-east",
+      "url": "https://www.feedipedia.org/node/11661",
+      "retrieved_date": "2026-12-21",
+      "source_last_updated": "2012-10-24",
+      "coverage": [
+        "dry matter",
+        "crude protein",
+        "crude fibre",
+        "NDF",
+        "ADF",
+        "ether extract",
+        "ash",
+        "starch",
+        "calcium",
+        "total phosphorus"
+      ],
+      "applicability_note": "Regional compiled statistics. Several metrics have small sample counts; no poultry AMEn is supplied."
+    },
+    {
+      "source_id": "feedipedia_soybean_meal",
+      "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+      "document_title": "Soybean meal",
+      "url": "https://www.feedipedia.org/node/674",
+      "retrieved_date": "2026-12-21",
+      "source_last_updated": "2026-10-30",
+      "coverage": [
+        "type 48",
+        "type 50",
+        "type 44-46",
+        "crude protein",
+        "fibre",
+        "ether extract",
+        "ash",
+        "total amino acids",
+        "minerals",
+        "poultry AMEn"
+      ],
+      "applicability_note": "Keep protein classes and extraction/processing methods separate. Total amino acids in g/16 g N are not SID; gross energy is not AMEn."
     }
   ]
 }
