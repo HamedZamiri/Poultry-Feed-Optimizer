@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "batch_id": "BATCH-2026-001",
+  "order_id": "PO-2026-001",
+  "execution_id": "EXEC-2026-001",
+  "sample_id": "FG-SAMPLE-001",
+  "sampled_at": "2026-12-23",
+  "sampler": "Quality technician",
+  "sampling_method": "Site-approved sampling procedure",
+  "sampling_plan_reference": "SAMPLING-PLAN-001",
+  "specification_reference": "CUSTOMER-SPEC-001",
+  "required_test_ids": [
+    "moisture",
+    "crude_protein",
+    "salmonella"
+  ],
+  "laboratory_report": {
+    "report_id": "FG-LAB-001",
+    "lab_name": "Laboratory name",
+    "report_date": "2026-12-25"
+  },
+  "results": [
+    {
+      "test_id": "moisture",
+      "value": 11.5,
+      "unit": "%",
+      "analysis_method": "Declared method",
+      "result_type": "measured",
+      "tested_at": "2026-12-24",
+      "report_id": "FG-LAB-001"
+    },
+    {
+      "test_id": "crude_protein",
+      "value": 18.2,
+      "unit": "%",
+      "analysis_method": "Declared method",
+      "result_type": "measured",
+      "tested_at": "2026-12-24",
+      "report_id": "FG-LAB-001"
+    },
+    {
+      "test_id": "salmonella",
+      "value": "not detected",
+      "unit": "qualitative",
+      "analysis_method": "Declared method",
+      "result_type": "measured",
+      "tested_at": "2026-12-25",
+      "report_id": "FG-LAB-001"
+    }
+  ]
+}
