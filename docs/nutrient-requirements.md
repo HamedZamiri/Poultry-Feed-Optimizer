@@ -49,7 +49,7 @@ Every item in a requirement set must:
 
 The adapter returns a dictionary keyed by semantic nutrient ID. Each value contains the optimizer's `min`, `max`, `unit`, and `basis` fields, plus analytical identity and source provenance. The existing optimizer and independent QC can ignore the additional metadata while still validating the numeric constraint.
 
-Daily-intake requirements are deliberately rejected by this adapter. They must first pass through `convert_daily_intake_to_concentration` with an explicit feed-intake value, unit, and basis. The adapter does not create ingredient nutrient analyses or automatically connect any reference values to the LP. Ingredient matrices must use the same semantic nutrient IDs, analytical forms, units, and basis before a species-specific optimization can safely run.
+Daily-intake requirements are deliberately rejected by this adapter. They must first pass through `convert_daily_intake_to_concentration` with an explicit feed-intake value, unit, and basis. The adapter does not create ingredient nutrient analyses. The reference loader supplies source-attributed requirements to the integrated pipeline, but ingredient matrices must still use the same semantic nutrient IDs, analytical forms, units, and basis before a species-specific optimization can safely run.
 
 
 ## Ingredient nutrient analysis matrix
