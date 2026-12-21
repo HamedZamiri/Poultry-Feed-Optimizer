@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "jurisdiction": "IR",
+  "status": "edition_specific_research_evidence_not_verified_current",
+  "legal_effect": "none",
+  "policy": "This evidence records edition metadata and scope clues from reproduced texts and cross-references. It is not proof of current validity or mandatory status. No numerical contaminant limits are transcribed into active rules. Verify official INSO text, exact table values, basis, exceptions, sampling and effective status before use.",
+  "records": [
+    {
+      "standard_number": "5925",
+      "title": "Food and feed — Maximum tolerated levels of mycotoxins",
+      "revision": "1st revision",
+      "year": 2020,
+      "source_url": "https://www.scribd.com/document/781923478/5925-1399-3",
+      "source_quality": "third-party reproduced Persian text; cover identifies INSO 5925, first revision, 1399/2020; not official portal hosting",
+      "scope_evidence": [
+        {
+          "topic": "commodity coverage",
+          "observation": "Extracted table includes distinct commodity categories for maize and barley and associated products, alongside other food/feed categories."
+        },
+        {
+          "topic": "analyte coverage",
+          "observation": "Table headings include aflatoxin B1 and total aflatoxins (B1+B2+G1+G2), ochratoxin A, zearalenone, deoxynivalenol, patulin and fumonisins."
+        },
+        {
+          "topic": "method references",
+          "observation": "The reproduced table references Iranian methods including 6872 for aflatoxins and other numbered methods for additional mycotoxins."
+        }
+      ],
+      "unresolved": [
+        "Exact numeric table cells intentionally not transcribed because the retrieved OCR has complex right-to-left column order and unit alignment.",
+        "Current official status, mandatory applicability, exact approval date and whether later amendments/revisions exist are unverified."
+      ]
+    },
+    {
+      "standard_number": "12968",
+      "title": "Food and feed — Maximum limit of heavy metals and test methods",
+      "revision": "1st revision",
+      "year": 2021,
+      "source_url": "https://www.scribd.com/document/670708023/12968-1400-1",
+      "source_quality": "third-party reproduced Persian text; cover identifies first revision, year 1400/2021; not official portal hosting",
+      "scope_evidence": [
+        {
+          "topic": "feed scope",
+          "observation": "Definitions include feed and feed materials; the reproduced tables contain categories for feed and feed ingredients of plant, animal and mineral origin."
+        },
+        {
+          "topic": "analytes",
+          "observation": "Tables cover arsenic, cadmium, lead and mercury."
+        },
+        {
+          "topic": "basis",
+          "observation": "The reproduced feed table labels maximum levels with a 12% moisture reference. This basis must be visually checked in the official Persian text before implementation."
+        },
+        {
+          "topic": "sampling",
+          "observation": "The reproduced text points to a separate Iranian national sampling standard for heavy-metal testing; OCR extraction of the number is not reliable enough to encode."
+        }
+      ],
+      "unresolved": [
+        "Current official status and mandatory applicability by product/category are unverified.",
+        "Numeric table values and exceptions have not been transcribed due OCR/table-layout risk.",
+        "Exact sampling-standard number and edition require visual confirmation."
+      ]
+    },
+    {
+      "standard_number": "6872",
+      "title": "Food and feed — Determination of aflatoxins B and G by HPLC with immunoaffinity cleanup",
+      "amendment": 1,
+      "year": 2013,
+      "source_url": "https://www.scribd.com/document/933789371/a-6872",
+      "source_quality": "third-party reproduced cover identifies Amendment No. 1, October 2013 (Mehr 1392)",
+      "scope_evidence": [
+        {
+          "topic": "method identity",
+          "observation": "Analytical test method for aflatoxins B and G using HPLC and immunoaffinity-column cleanup; this is a method, not a maximum-tolerance rule."
+        },
+        {
+          "topic": "cross_reference",
+          "observation": "INSO 127, 7th revision (1399/2020) lists INSO 6872 among referenced methods."
+        }
+      ],
+      "unresolved": [
+        "Confirm consolidated current edition and subsequent amendments through official INSO portal."
+      ]
+    }
+  ],
+  "active_legal_rules_created": 0
+}
