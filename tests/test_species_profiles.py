@@ -113,9 +113,20 @@ def test_layer_production_phase_observation_validation():
 
 def test_layer_peaking_phase_requires_only_percentage_range_validation():
     phase = get_phase("layer_hyline_brown_conventional_2025", "peaking")
-    validate_phase_observation(phase, {"hen_day_production_pct": 97})
+    validate_phase_observation(phase, {"hen_day_production_pct": 97, "peak_hen_day_production_pct": 98})
+    with pytest.raises(ProfileCatalogError, match="2 percentage points"):
+        validate_phase_observation(phase, {"hen_day_production_pct": 95, "peak_hen_day_production_pct": 98})
     with pytest.raises(ProfileCatalogError, match="must be in"):
-        validate_phase_observation(phase, {"hen_day_production_pct": 101})
+        validate_phase_observation(phase, {"hen_day_production_pct": 101, "peak_hen_day_production_pct": 98})
+
+
+def test_layer_2_phase_uses_peak_relative_upper_threshold():
+    phase = get_phase("layer_hyline_brown_conventional_2025", "layer_2")
+    validate_phase_observation(phase, {"hen_day_production_pct": 94, "peak_hen_day_production_pct": 98})
+    with pytest.raises(ProfileCatalogError, match="outside Layer 2"):
+        validate_phase_observation(phase, {"hen_day_production_pct": 97, "peak_hen_day_production_pct": 98})
+    with pytest.raises(ProfileCatalogError, match="outside Layer 2"):
+        validate_phase_observation(phase, {"hen_day_production_pct": 90, "peak_hen_day_production_pct": 98})
 
 
 def test_profile_and_catalog_returns_are_defensive_copies():
