@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "notice": "Definitions and units only. No universal legal limits, acceptance thresholds, or automatic pass/fail rules are defined.",
+  "indicators": [
+    {
+      "metric_id": "aflatoxin_b1",
+      "label": "Aflatoxin B1",
+      "category": "mycotoxin",
+      "unit": "ug/kg",
+      "applicable_ingredient_classes": [
+        "cereal_grain",
+        "oilseed_meal",
+        "protein_meal",
+        "other"
+      ],
+      "interpretation": "Mycotoxin result; interpret against current jurisdiction-, material-, species- and feed-type-specific rules."
+    },
+    {
+      "metric_id": "deoxynivalenol_don",
+      "label": "Deoxynivalenol (DON)",
+      "category": "mycotoxin",
+      "unit": "mg/kg",
+      "applicable_ingredient_classes": [
+        "cereal_grain",
+        "cereal_byproduct",
+        "oilseed_meal",
+        "protein_meal",
+        "other"
+      ],
+      "interpretation": "Consider co-occurrence with other Fusarium toxins and the specific feed material."
+    },
+    {
+      "metric_id": "zearalenone",
+      "label": "Zearalenone (ZEN)",
+      "category": "mycotoxin",
+      "unit": "mg/kg",
+      "applicable_ingredient_classes": [
+        "cereal_grain",
+        "cereal_byproduct",
+        "oilseed_meal",
+        "protein_meal",
+        "other"
+      ],
+      "interpretation": "Interpret with commodity identity, species/category and current guidance."
+    },
+    {
+      "metric_id": "ochratoxin_a",
+      "label": "Ochratoxin A (OTA)",
+      "category": "mycotoxin",
+      "unit": "mg/kg",
+      "applicable_ingredient_classes": [
+        "cereal_grain",
+        "cereal_byproduct",
+        "oilseed_meal",
+        "protein_meal",
+        "other"
+      ],
+      "interpretation": "Interpret with material, storage history and applicable feed guidance."
+    },
+    {
+      "metric_id": "fumonisins_b1_b2",
+      "label": "Fumonisins B1 + B2",
+      "category": "mycotoxin",
+      "unit": "mg/kg",
+      "applicable_ingredient_classes": [
+        "cereal_grain",
+        "cereal_byproduct",
+        "other"
+      ],
+      "interpretation": "Report the sum only when the laboratory method/report explicitly defines it as B1+B2."
+    },
+    {
+      "metric_id": "t2_ht2_sum",
+      "label": "T-2 + HT-2 toxins",
+      "category": "mycotoxin",
+      "unit": "ug/kg",
+      "applicable_ingredient_classes": [
+        "cereal_grain",
+        "cereal_byproduct",
+        "oilseed_meal",
+        "protein_meal",
+        "other"
+      ],
+      "interpretation": "Report the sum only when the laboratory method/report explicitly defines it as T-2 plus HT-2."
+    },
+    {
+      "metric_id": "urease_delta_ph",
+      "label": "Urease activity (pH rise)",
+      "category": "soy_processing",
+      "unit": "delta_pH",
+      "applicable_ingredient_classes": [
+        "soybean_meal",
+        "full_fat_soy"
+      ],
+      "interpretation": "Indirect heat-processing marker; more useful for underprocessing than for detecting overprocessing."
+    },
+    {
+      "metric_id": "koh_protein_solubility_pct",
+      "label": "Protein solubility in KOH",
+      "category": "soy_processing",
+      "unit": "%",
+      "applicable_ingredient_classes": [
+        "soybean_meal",
+        "full_fat_soy"
+      ],
+      "interpretation": "Heat-treatment indicator; method concentration and protocol must be recorded in analysis_method."
+    },
+    {
+      "metric_id": "protein_dispersibility_index_pct",
+      "label": "Protein dispersibility index (PDI)",
+      "category": "soy_processing",
+      "unit": "%",
+      "applicable_ingredient_classes": [
+        "soybean_meal",
+        "full_fat_soy"
+      ],
+      "interpretation": "Soy processing indicator; interpret jointly with urease and KOH solubility."
+    },
+    {
+      "metric_id": "trypsin_inhibitor_activity",
+      "label": "Trypsin inhibitor activity",
+      "category": "soy_processing",
+      "unit": "TIU/mg",
+      "applicable_ingredient_classes": [
+        "soybean_meal",
+        "full_fat_soy"
+      ],
+      "interpretation": "Direct antinutritional-factor assay; unit and assay method must match the laboratory report."
+    },
+    {
+      "metric_id": "peroxide_value",
+      "label": "Peroxide value",
+      "category": "lipid_oxidation",
+      "unit": "meq_O2/kg",
+      "applicable_ingredient_classes": [
+        "added_fat_oil",
+        "full_fat_soy",
+        "oilseed_meal"
+      ],
+      "interpretation": "Primary oxidation marker; a single value may not describe advanced oxidation."
+    },
+    {
+      "metric_id": "free_fatty_acids_pct",
+      "label": "Free fatty acids",
+      "category": "lipid_quality",
+      "unit": "%",
+      "applicable_ingredient_classes": [
+        "added_fat_oil",
+        "full_fat_soy",
+        "oilseed_meal"
+      ],
+      "interpretation": "Specify reporting convention (for example, as oleic acid) in analysis_method."
+    },
+    {
+      "metric_id": "acid_value",
+      "label": "Acid value",
+      "category": "lipid_quality",
+      "unit": "mg_KOH/g",
+      "applicable_ingredient_classes": [
+        "added_fat_oil",
+        "full_fat_soy",
+        "oilseed_meal"
+      ],
+      "interpretation": "Acid value is not interchangeable with free-fatty-acid percentage without a defined conversion."
+    }
+  ]
+}
