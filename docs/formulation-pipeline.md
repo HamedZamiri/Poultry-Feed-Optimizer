@@ -116,6 +116,49 @@ report = run_formulation_pipeline(
 
 The same keys can be supplied in the JSON request used by `src.profile_main`. See [ingredient-lot-intake-review.md](ingredient-lot-intake-review.md) for the checklist fields and [catalogue-to-lot-traceability.md](catalogue-to-lot-traceability.md) for identity matching.
 
+
+## Optional human lot disposition gate
+
+For a final explicit human decision before formulation, set both \`require_lot_intake_reviews: true\` and \`require_lot_dispositions: true\`. Each item in \`lot_intake_reviews\` must then contain three objects: \`dossier\`, \`intake_review\`, and \`disposition\`.
+
+The disposition must identify the exact ingredient, lot, sample and receipt; include a decision ID, decision maker, authority role, internal authorization reference, timezone-aware timestamp, reason and at least one evidence reference. Accepted decisions use \`accepted_for_use\`; \`rejected\` and \`hold\` are valid recorded outcomes but block the selected sample from formulation. Acceptance is invalid if the linked intake review is not complete. Missing or mismatched decisions stop the pipeline before optimization.
+
+The software records the authorization reference as supplied; it does not authenticate the person or independently verify their authority. Even when the human disposition is \`accepted_for_use\`, safety and regulatory compliance remain \`not_assessed\`, and software release remains \`not_authorized_by_software\`. The gate records the human's decision; it does not make that decision or certify the lot.
+
+Example JSON fragment:
+
+\`\`\`json
+{
+  "require_lot_intake_reviews": true,
+  "require_lot_dispositions": true,
+  "lot_intake_reviews": [
+    {
+      "dossier": {},
+      "intake_review": {},
+      "disposition": {
+        "schema_version": 1,
+        "decision_id": "DECISION-001",
+        "ingredient_id": "corn",
+        "lot_id": "LOT-001",
+        "sample_id": "SAMPLE-001",
+        "receipt_id": "RECEIPT-001",
+        "decision": "accepted_for_use",
+        "decided_by": "Authorized QA manager",
+        "authority_role": "QA manager",
+        "authorization_reference": "INTERNAL-AUTHORITY-MATRIX-REF",
+        "decided_at": "2026-12-01T12:00:00+03:30",
+        "reason": "Decision rationale recorded by the responsible person.",
+        "evidence_references": [
+          {"reference_type": "laboratory_report", "reference": "LAB-REPORT-001"}
+        ]
+      }
+    }
+  ]
+}
+\`\`\`
+
+The empty dossier and checklist objects above are placeholders, not valid production records. See [ingredient-lot-intake-review.md](ingredient-lot-intake-review.md) and [ingredient-lot-disposition.schema.json](../schemas/ingredient-lot-disposition.schema.json) for the full contracts.
+
 ## Source-backed reference requirement catalogue
 
 The integrated pipeline can load reference requirements directly by profile and phase when `requirements` is omitted. The current catalogue includes Hy-Line Brown production-phase daily nutrient intakes from the December 2025 guide (Economical Performance, page 14), plus age-banded calcium and phosphorus intakes. For this layer path, include `age_weeks` in `phase_observation`; those age-based mineral requirements are added automatically. An explicit feed-intake value, unit, and basis is still mandatory to convert daily requirements to diet concentrations.
