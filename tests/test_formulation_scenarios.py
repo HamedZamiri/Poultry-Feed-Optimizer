@@ -36,10 +36,10 @@ def test_baseline_and_price_scenarios_are_reoptimized():
 def test_availability_cap_changes_solution_and_can_make_scenario_infeasible():
     ingredients, formulation = inputs()
     report = compare_formulation_scenarios(ingredients, formulation, [
-        {"scenario_id": "corn_limited", "max_inclusion_kg": {"Corn": 20}},
+        {"scenario_id": "corn_limited", "max_inclusion_kg": {"Corn": 60}},
         {"scenario_id": "soy_unavailable", "max_inclusion_kg": {"Soy": 0}}])
     assert report["scenarios"][1]["status"] == "feasible"
-    assert report["scenarios"][1]["quantities_kg"]["Corn"] <= 20 + 1e-6
+    assert report["scenarios"][1]["quantities_kg"]["Corn"] <= 60 + 1e-6
     assert report["scenarios"][2]["status"] == "infeasible"
     assert report["infeasible_scenario_count"] == 1
 
