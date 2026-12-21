@@ -71,6 +71,9 @@ def build_production_execution_report(
     ended = _time(execution.get("ended_at"), "execution.ended_at")
     if ended < started:
         raise ProductionExecutionError("execution.ended_at cannot precede started_at.")
+    planned_at = _time(order_plan.get("planned_at"), "order_plan.planned_at")
+    if started < planned_at:
+        raise ProductionExecutionError("execution.started_at cannot precede order_plan.planned_at.")
     if execution.get("status") not in {"completed", "aborted"}:
         raise ProductionExecutionError("execution.status must be completed or aborted.")
     weighments = execution.get("weighments")
@@ -161,10 +164,24 @@ def build_production_execution_report(
                 "reference": f"production_execution:{execution_id};unused_reservation_release",
             })
 
-    proposed.sort(key=lambda event: event["occurred_at"])
+    proposed.sort(key=lambda event: _time(event["occurred_at"], "proposed event occurred_at").timestamp())
     base_events = inventory_ledger.get("events") if isinstance(inventory_ledger, Mapping) else None
     if not isinstance(base_events, list):
         raise ProductionExecutionError("inventory_ledger.events must be a list.")
+    persisted_reservations = {
+        event.get("reservation_id"): event
+        for event in base_events
+        if isinstance(event, Mapping) and event.get("event_type") == "reservation"
+    }
+    for reservation_id, planned_reservation in reservations.items():
+        persisted = persisted_reservations.get(reservation_id)
+        if not isinstance(persisted, Mapping):
+            raise ProductionExecutionError(f"Reservation '{reservation_id}' is not persisted in the supplied inventory ledger.")
+        for field in ("ingredient_id", "lot_id", "location", "order_reference", "quantity_kg"):
+            if persisted.get(field) != planned_reservation.get(field):
+                raise ProductionExecutionError(
+                    f"Persisted reservation '{reservation_id}' does not match the production order plan ({field})."
+                )
     try:
         inventory_after = evaluate_inventory_ledger(
             {"schema_version": inventory_ledger.get("schema_version"), "events": base_events + proposed},
