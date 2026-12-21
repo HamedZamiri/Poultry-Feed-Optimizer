@@ -134,5 +134,22 @@ def test_aborted_execution_without_weighments_releases_all_reservations():
 def test_execution_requires_the_order_reservations_to_exist_in_inventory_ledger():
     plan, ledger = prepared()
     ledger["events"] = [event for event in ledger["events"] if event["event_type"] != "reservation"]
-    with pytest.raises(ProductionExecutionError, match="invalid"):
+    with pytest.raises(ProductionExecutionError, match="not persisted"):
         build_production_execution_report(execution(plan), plan, ledger)
+
+
+
+def test_execution_rejects_reservation_persisted_for_a_different_order():
+    plan, ledger = prepared()
+    reservation = next(event for event in ledger["events"] if event.get("event_type") == "reservation")
+    reservation["order_reference"] = "PO-OTHER"
+    with pytest.raises(ProductionExecutionError, match="does not match"):
+        build_production_execution_report(execution(plan), plan, ledger)
+
+
+def test_execution_cannot_start_before_order_plan():
+    plan, ledger = prepared()
+    record = execution(plan)
+    record["started_at"] = "2026-12-01T08:00:00+03:30"
+    with pytest.raises(ProductionExecutionError, match="cannot precede"):
+        build_production_execution_report(record, plan, ledger)
