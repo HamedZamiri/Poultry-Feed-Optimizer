@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HamedZamiri/Poultry-Feed-Optimizer/blob/feature/initial-implementation/schemas/iran-feed-regulations.schema.json",
+  "title": "Iran Feed Regulatory Profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "jurisdiction",
+    "policy",
+    "documents",
+    "rules",
+    "rules_notice"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "jurisdiction": {
+      "type": "object",
+      "required": [
+        "country_code",
+        "country_name",
+        "profile_id",
+        "profile_status"
+      ],
+      "properties": {
+        "country_code": {
+          "const": "IR"
+        },
+        "country_name": {
+          "const": "Iran"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_status": {
+          "enum": [
+            "research_in_progress",
+            "verified"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "primary_authority",
+        "rule_activation_policy",
+        "no_inference",
+        "unverified_values_are_not_enforced"
+      ],
+      "properties": {
+        "primary_authority": {
+          "type": "string"
+        },
+        "rule_activation_policy": {
+          "type": "string"
+        },
+        "no_inference": {
+          "const": true
+        },
+        "unverified_values_are_not_enforced": {
+          "const": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "document_id",
+          "standard_number",
+          "title_fa",
+          "document_type",
+          "status",
+          "primary_portal_url"
+        ],
+        "properties": {
+          "document_id": {
+            "type": "string"
+          },
+          "standard_number": {
+            "type": "string"
+          },
+          "title_fa": {
+            "type": "string"
+          },
+          "document_type": {
+            "enum": [
+              "product_or_feed_limit_standard",
+              "test_method",
+              "code_of_practice",
+              "sampling_method",
+              "commodity_specification"
+            ]
+          },
+          "status": {
+            "enum": [
+              "candidate_pending_primary_verification",
+              "verified_current",
+              "withdrawn",
+              "superseded"
+            ]
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publication_year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effective_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "primary_portal_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "discovery_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "url",
+                "description"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule_id",
+          "metric_id",
+          "operator",
+          "unit",
+          "ingredient_classes",
+          "animal_categories",
+          "feed_types",
+          "source_document_id",
+          "source_url",
+          "source_type",
+          "verification_status",
+          "source_revision",
+          "source_clause",
+          "verified_on",
+          "verified_by",
+          "effective_from"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "metric_id": {
+            "type": "string"
+          },
+          "operator": {
+            "enum": [
+              "max",
+              "min",
+              "range"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "lower_limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "upper_limit": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string"
+          },
+          "ingredient_classes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "animal_categories": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "feed_types": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_document_id": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_type": {
+            "const": "official_primary"
+          },
+          "verification_status": {
+            "const": "verified_active"
+          },
+          "source_revision": {
+            "type": "string"
+          },
+          "source_clause": {
+            "type": "string"
+          },
+          "verified_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "verified_by": {
+            "type": "string"
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "known_conflicts": {
+      "type": "array"
+    },
+    "rules_notice": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
