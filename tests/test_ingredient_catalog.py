@@ -1,0 +1,140 @@
+"""Tests for versioned ingredient catalogue and explicit sample selection."""
+import copy
+import pytest
+
+from src.ingredient_catalog import (
+    IngredientCatalogError,
+    build_selected_ingredient_matrix,
+    validate_catalog,
+)
+
+SOURCE = {
+    "publisher": "Example laboratory",
+    "document_title": "Example feed analysis report",
+    "edition": "2026",
+    "page_or_table": "Table 1",
+    "url": "https://example.org/report.pdf",
+    "retrieved_date": "2026-12-21",
+}
+REQUIREMENTS = {
+    "lysine_sid": {
+        "min": 8.0,
+        "max": None,
+        "unit": "g/kg",
+        "basis": "as_fed",
+        "analytical_form": "digestible",
+        "digestibility_method": "SID",
+        "energy_system": None,
+    }
+}
+
+
+def sample(sample_id, value, sampled_at="2026-10-01"):
+    return {
+        "sample_id": sample_id,
+        "sampled_at": sampled_at,
+        "moisture_fraction": 0.125,
+        "laboratory": "Example laboratory",
+        "supplier": "Example supplier",
+        "lot_id": "LOT-001",
+        "nutrient_analyses": {
+            "lysine_sid": {
+                "value": value,
+                "unit": "g/kg",
+                "basis": "as_fed",
+                "analytical_form": "digestible",
+                "digestibility_method": "SID",
+                "energy_system": None,
+                "source": copy.deepcopy(SOURCE),
+            }
+        },
+    }
+
+
+def catalog():
+    return {
+        "schema_version": 1,
+        "ingredients": [
+            {
+                "ingredient_id": "corn",
+                "name": "Corn",
+                "price_per_kg": 0.30,
+                "price_currency": "USD",
+                "price_source": {"publisher": "Example market quote"},
+                "inclusion_bounds_kg": {"min": 0, "max": 60},
+                "samples": [sample("corn-2026-10", 2.1), sample("corn-2026-11", 2.2, "2026-11-01")],
+            },
+            {
+                "ingredient_id": "soybean_meal",
+                "name": "Soybean Meal",
+                "price_per_kg": 0.55,
+                "price_currency": "USD",
+                "price_source": {"publisher": "Example market quote"},
+                "inclusion_bounds_kg": {"min": 10, "max": 40},
+                "samples": [sample("sbm-2026-10", 27.0)],
+            },
+        ],
+    }
+
+
+def test_catalog_validates_and_preserves_multiple_samples():
+    clean = validate_catalog(catalog())
+    assert len(clean["ingredients"][0]["samples"]) == 2
+    assert clean["ingredients"][0]["samples"][1]["sample_id"] == "corn-2026-11"
+
+
+def test_explicit_sample_selection_builds_ingredient_matrix():
+    matrix, metadata = build_selected_ingredient_matrix(
+        catalog(),
+        {"corn": "corn-2026-11", "soybean_meal": "sbm-2026-10"},
+        REQUIREMENTS,
+    )
+    assert matrix[0]["nutrient_analyses"]["lysine_sid"]["value"] == 2.2
+    assert metadata["corn"]["sample_id"] == "corn-2026-11"
+    assert metadata["corn"]["moisture_fraction"] == 0.125
+    assert metadata["soybean_meal"]["lot_id"] == "LOT-001"
+
+
+def test_sample_selection_never_implicitly_chooses_latest():
+    with pytest.raises(IngredientCatalogError, match="exactly one sample"):
+        build_selected_ingredient_matrix(catalog(), {"soybean_meal": "sbm-2026-10"}, REQUIREMENTS)
+
+
+def test_sample_selection_rejects_unknown_sample():
+    with pytest.raises(IngredientCatalogError, match="Unknown sample_id"):
+        build_selected_ingredient_matrix(
+            catalog(), {"corn": "not-a-sample", "soybean_meal": "sbm-2026-10"}, REQUIREMENTS
+        )
+
+
+@pytest.mark.parametrize("field,value", [
+    ("sampled_at", "01/11/2026"),
+    ("moisture_fraction", 1.0),
+    ("moisture_fraction", -0.01),
+    ("laboratory", ""),
+])
+def test_catalog_rejects_invalid_sample_metadata(field, value):
+    data = catalog()
+    data["ingredients"][0]["samples"][0][field] = value
+    with pytest.raises(IngredientCatalogError):
+        validate_catalog(data)
+
+
+def test_catalog_rejects_duplicate_ingredient_and_sample_ids():
+    data = catalog()
+    data["ingredients"][1]["ingredient_id"] = "corn"
+    with pytest.raises(IngredientCatalogError, match="duplicate ingredient_id"):
+        validate_catalog(data)
+    data = catalog()
+    data["ingredients"][0]["samples"].append(copy.deepcopy(data["ingredients"][0]["samples"][0]))
+    with pytest.raises(IngredientCatalogError, match="duplicate sample_id"):
+        validate_catalog(data)
+
+
+def test_catalog_rejects_missing_analysis_provenance_or_wrong_requirement():
+    data = catalog()
+    del data["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_sid"]["source"]["publisher"]
+    with pytest.raises(IngredientCatalogError, match="publisher"):
+        build_selected_ingredient_matrix(
+            data, {"corn": "corn-2026-10", "soybean_meal": "sbm-2026-10"}, REQUIREMENTS
+        )
