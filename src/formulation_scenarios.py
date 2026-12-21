@@ -42,6 +42,9 @@ def compare_formulation_scenarios(ingredients, formulation, scenarios):
     for index, raw in enumerate(scenarios):
         if not isinstance(raw, Mapping):
             raise FormulationScenarioError(f"scenarios[{index}] must be an object.")
+        unexpected = set(raw) - {"scenario_id", "price_multipliers", "price_overrides", "max_inclusion_kg"}
+        if unexpected:
+            raise FormulationScenarioError(f"scenarios[{index}] has unsupported fields: {sorted(unexpected)}.")
         scenario_id = raw.get("scenario_id")
         if not isinstance(scenario_id, str) or not scenario_id.strip() or scenario_id in seen_ids:
             raise FormulationScenarioError(f"scenarios[{index}] has a missing or duplicate scenario_id.")
@@ -50,6 +53,8 @@ def compare_formulation_scenarios(ingredients, formulation, scenarios):
         for field, mapping in (("price_multipliers", multipliers), ("price_overrides", overrides), ("max_inclusion_kg", caps)):
             if not isinstance(mapping, Mapping):
                 raise FormulationScenarioError(f"{scenario_id}.{field} must be an object.")
+            if any(not isinstance(key, str) or not key.strip() for key in mapping):
+                raise FormulationScenarioError(f"{scenario_id}.{field} ingredient names must be non-empty strings.")
             unknown = set(mapping) - name_set
             if unknown:
                 raise FormulationScenarioError(f"{scenario_id}.{field} contains unknown ingredients: {sorted(unknown)}.")
