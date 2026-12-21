@@ -60,7 +60,7 @@ def _validate_inputs(ingredients: Any, formulation: Any, quantities: Any) -> tup
         unit, basis = spec.get("unit"), spec.get("basis")
         if not isinstance(unit, str) or not unit.strip():
             raise InvalidQCInputError(f"Nutrient '{nutrient}'.unit must be a non-empty string.")
-        if basis not in {"as_fed", "dry_matter"}:
+        if basis not in ("as_fed", "dry_matter"):
             raise InvalidQCInputError(f"Nutrient '{nutrient}'.basis must be 'as_fed' or 'dry_matter'.")
         if unit == "fraction" and any(v is not None and v > 1 for v in (low, high)):
             raise InvalidQCInputError(f"Nutrient '{nutrient}' is a fraction; limits must be within [0, 1].")
@@ -87,7 +87,7 @@ def _validate_inputs(ingredients: Any, formulation: Any, quantities: Any) -> tup
             raise InvalidQCInputError(f"{name}.nutrients must be an object.")
         if not isinstance(units, Mapping):
             raise InvalidQCInputError(f"{name}.nutrient_units must be an object.")
-        if basis not in {"as_fed", "dry_matter"}:
+        if basis not in ("as_fed", "dry_matter"):
             raise InvalidQCInputError(f"{name}.nutrient_basis must be 'as_fed' or 'dry_matter'.")
         values = {}
         for nutrient, spec in clean_specs.items():
