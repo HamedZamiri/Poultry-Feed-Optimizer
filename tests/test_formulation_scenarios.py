@@ -14,7 +14,7 @@ def inputs():
     ]
     formulation = {"batch_weight_kg": 100, "nutrients": {
         "protein": {"min": 0.2, "max": None, "unit": "fraction", "basis": "as_fed"},
-        "energy": {"min": 3000, "max": None, "unit": "kcal/kg", "basis": "as_fed"}}}
+        "energy": {"min": 2900, "max": None, "unit": "kcal/kg", "basis": "as_fed"}}}
     return ingredients, formulation
 
 
