@@ -84,11 +84,11 @@ def test_exact_catalogue_sample_lot_supplier_and_report_link():
 
 @pytest.mark.parametrize("mutate,match", [
     (lambda c, d: d.update(ingredient_id="unknown"), "unknown ingredient_id"),
-    (lambda c, d: d["sample"].update(sample_id="OTHER"), "not present in the catalogue"),
+    (lambda c, d: c["ingredients"][0]["samples"][0].update(sample_id="OTHER"), "not present in the catalogue"),
     (lambda c, d: d.update(lot_id="OTHER-LOT"), "lot_id does not match"),
     (lambda c, d: d["supplier"].update(supplier_id="OTHER"), "supplier_id does not match"),
     (lambda c, d: d["supplier"].update(name="Other supplier"), "supplier name does not match"),
-    (lambda c, d: d["laboratory_report"].update(report_id="OTHER"), "report_id does not match"),
+    (lambda c, d: c["ingredients"][0]["samples"][0]["analysis_report"].update(report_id="OTHER"), "report_id does not match"),
     (lambda c, d: d["laboratory_report"].update(report_date="2026-10-07"), "analysis_date does not match"),
     (lambda c, d: d["laboratory_report"].update(report_reference="Other report"), "report_reference does not match"),
     (lambda c, d: d["laboratory_report"].update(lab_name="Other laboratory"), "laboratory name does not match"),
