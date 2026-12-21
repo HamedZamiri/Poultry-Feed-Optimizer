@@ -119,15 +119,15 @@ The same keys can be supplied in the JSON request used by `src.profile_main`. Se
 
 ## Optional human lot disposition gate
 
-For a final explicit human decision before formulation, set both \`require_lot_intake_reviews: true\` and \`require_lot_dispositions: true\`. Each item in \`lot_intake_reviews\` must then contain three objects: \`dossier\`, \`intake_review\`, and \`disposition\`.
+For a final explicit human decision before formulation, set both `require_lot_intake_reviews: true` and `require_lot_dispositions: true`. Each item in `lot_intake_reviews` must then contain three objects: `dossier`, `intake_review`, and `disposition`.
 
-The disposition must identify the exact ingredient, lot, sample and receipt; include a decision ID, decision maker, authority role, internal authorization reference, timezone-aware timestamp, reason and at least one evidence reference. Accepted decisions use \`accepted_for_use\`; \`rejected\` and \`hold\` are valid recorded outcomes but block the selected sample from formulation. Acceptance is invalid if the linked intake review is not complete. Missing or mismatched decisions stop the pipeline before optimization.
+The disposition must identify the exact ingredient, lot, sample and receipt; include a decision ID, decision maker, authority role, internal authorization reference, timezone-aware timestamp, reason and at least one evidence reference. Accepted decisions use `accepted_for_use`; `rejected` and `hold` are valid recorded outcomes but block the selected sample from formulation. Acceptance is invalid if the linked intake review is not complete. Missing or mismatched decisions stop the pipeline before optimization.
 
-The software records the authorization reference as supplied; it does not authenticate the person or independently verify their authority. Even when the human disposition is \`accepted_for_use\`, safety and regulatory compliance remain \`not_assessed\`, and software release remains \`not_authorized_by_software\`. The gate records the human's decision; it does not make that decision or certify the lot.
+The software records the authorization reference as supplied; it does not authenticate the person or independently verify their authority. Even when the human disposition is `accepted_for_use`, safety and regulatory compliance remain `not_assessed`, and software release remains `not_authorized_by_software`. The gate records the human's decision; it does not make that decision or certify the lot.
 
 Example JSON fragment:
 
-\`\`\`json
+```json
 {
   "require_lot_intake_reviews": true,
   "require_lot_dispositions": true,
@@ -155,7 +155,7 @@ Example JSON fragment:
     }
   ]
 }
-\`\`\`
+```
 
 The empty dossier and checklist objects above are placeholders, not valid production records. See [ingredient-lot-intake-review.md](ingredient-lot-intake-review.md) and [ingredient-lot-disposition.schema.json](../schemas/ingredient-lot-disposition.schema.json) for the full contracts.
 
@@ -177,7 +177,7 @@ The Pre-Lay phase requires both a body-weight observation and explicit `age_week
 
 ## Optional inventory availability gate
 
-The pipeline can use an event-derived inventory report to constrain formulation to the exact selected ingredient lot and laboratory sample. Enable it with \`require_inventory_availability: true\`, provide \`inventory_ledger\`, and set an explicit \`inventory_as_of_date\` (ISO date). The ledger contains receipt, disposition and issue events; receipt stock starts quarantined, and the disposition event embeds the dossier, configured intake checklist and human decision for revalidation.
+The pipeline can use an event-derived inventory report to constrain formulation to the exact selected ingredient lot and laboratory sample. Enable it with `require_inventory_availability: true`, provide `inventory_ledger`, and set an explicit `inventory_as_of_date` (ISO date). The ledger contains receipt, disposition and issue events; receipt stock starts quarantined, and the disposition event embeds the dossier, configured intake checklist and human decision for revalidation.
 
 The pipeline matches ingredient ID, lot ID and sample ID for every selected catalogue sample. It blocks if a match is missing, the lot is quarantined/held/rejected/expired, or available book stock is below the ingredient's minimum inclusion. Otherwise it caps the LP maximum inclusion at the remaining available kg for that lot. This cap is applied before optimization, so the solver cannot allocate more than the ledger's available book quantity.
 
