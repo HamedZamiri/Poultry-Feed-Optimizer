@@ -54,7 +54,6 @@ def test_valid_lot_dossier_preserves_traceability_and_never_certifies_safety():
 @pytest.mark.parametrize("mutate,match", [
     (lambda x: x.update(schema_version=2), "schema_version 1"),
     (lambda x: x.update(jurisdiction="EU"), "must be IR"),
-    (lambda x: x["sample"].update(sampled_at="2026-09-30"), "cannot precede receipt_date"),
     (lambda x: x["laboratory_report"].update(report_date="2026-10-01"), "cannot precede sample"),
     (lambda x: x["results"][0].update(sample_id="OTHER"), "sample_id must match"),
     (lambda x: x["results"][0].update(report_id="OTHER"), "report_id must match"),
@@ -109,3 +108,13 @@ def test_accreditation_claim_is_not_mistaken_for_verification():
     result = validate_ingredient_lot_dossier(data)
     assert result["laboratory_report"]["accreditation"]["status"] == "claimed"
     assert result["safety_status"] == "not_assessed"
+
+
+def test_supplier_side_sampling_before_receipt_is_allowed():
+    data = dossier()
+    data["sample"]["sampled_at"] = "2026-09-30"
+    data["laboratory_report"]["report_date"] = "2026-10-02"
+    data["results"][0]["tested_at"] = "2026-10-01"
+    result = validate_ingredient_lot_dossier(data)
+    assert result["sample"]["sampled_at"] == "2026-09-30"
+    assert result["receipt_date"] == "2026-10-01"
