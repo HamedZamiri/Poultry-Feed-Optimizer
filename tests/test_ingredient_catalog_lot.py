@@ -4,7 +4,40 @@ import copy
 import pytest
 
 from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
-from tests.test_ingredient_lot import dossier
+def dossier():
+    return {
+        "schema_version": 1,
+        "jurisdiction": "IR",
+        "ingredient_id": "corn",
+        "ingredient_class": "cereal_grain",
+        "lot_id": "CORN-LOT-2026-001",
+        "supplier": {"supplier_id": "SUP-01", "name": "Example supplier", "country": "IR"},
+        "receipt_date": "2026-10-01",
+        "sample": {
+            "sample_id": "SAMPLE-001", "sampled_at": "2026-10-02",
+            "sampling_method": "Composite sampling per documented plan",
+            "sampler": "Quality technician",
+            "sampling_plan_reference": "SOP-SAMPLING-01",
+        },
+        "laboratory_report": {
+            "report_id": "LAB-001", "lab_name": "Example laboratory",
+            "report_date": "2026-10-06", "report_reference": "Report page 1",
+            "report_uri": "https://example.org/report.pdf",
+            "accreditation": {"status": "claimed", "body": "Example accreditation body"},
+        },
+        "results": [{
+            "metric_id": "aflatoxin_b1", "value": 2.5, "unit": "ug/kg",
+            "analysis_method": "Validated LC-MS/MS method", "result_type": "measured",
+            "tested_at": "2026-10-05", "report_id": "LAB-001",
+            "sample_id": "SAMPLE-001", "basis": "as_received",
+        }],
+        "chain_of_custody": [
+            {"event_type": "sampled", "occurred_at": "2026-10-02T09:00:00+03:30",
+             "actor": "Quality technician", "location": "Supplier warehouse", "seal_id": "SEAL-01"},
+            {"event_type": "received_by_lab", "occurred_at": "2026-10-03T11:30:00+03:30",
+             "actor": "Lab intake", "location": "Example laboratory", "seal_id": "SEAL-01"},
+        ],
+    }
 
 
 def catalog():
