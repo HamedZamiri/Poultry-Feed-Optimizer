@@ -292,3 +292,24 @@ def test_source_backed_hyline_layer_profile_runs_with_explicit_intake_and_age():
     assert len(report["requirements"]) == 16
     assert any(item["nutrient_id"] == "calcium_total" for item in report["requirements"])
     assert any(item["nutrient_id"] == "phosphorus_digestible" for item in report["requirements"])
+
+
+def test_source_backed_hyline_rearing_profile_runs_with_explicit_basis_acknowledgement():
+    profile_id = "layer_hyline_brown_conventional_2025"
+    catalog, samples = _source_backed_catalog(
+        profile_id, "starter_1", allow_provisional=True
+    )
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter_1",
+        phase_observation={"body_weight_g": 190},
+        ingredient_catalog=catalog,
+        sample_selection=samples,
+        batch_weight_kg=100,
+        allow_provisional_reference_basis=True,
+    )
+    assert report["status"] == "success"
+    assert report["profile"]["species"] == "layer"
+    assert len(report["requirements"]) == 16
+    assert report["quality_control"]["passed"] is True
+    assert len(report["manufacturing"]) == 9
