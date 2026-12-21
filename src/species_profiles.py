@@ -192,8 +192,8 @@ def validate_phase_observation(phase: Mapping[str, Any], observation: Mapping[st
                 raise ProfileCatalogError("Production is outside Layer 2: from 2 percentage points below peak down to 92%.")
         else:
             if limits["min"] is not None and value < limits["min"]:
-                raise ProfileCatalogError(f"hen_day_production_pct is below the selected phase '{phase['phase_id']}'.")
+                raise ProfileCatalogError(f"hen_day_production_pct is outside the selected phase '{phase['phase_id']}'.")
             if limits["max"] is not None and value > limits["max"]:
-                raise ProfileCatalogError(f"hen_day_production_pct is above the selected phase '{phase['phase_id']}'.")
+                raise ProfileCatalogError(f"hen_day_production_pct is outside the selected phase '{phase['phase_id']}'.")
     else:
         raise ProfileCatalogError(f"Unsupported selection_basis '{basis}'.")
