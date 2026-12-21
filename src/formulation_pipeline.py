@@ -8,6 +8,7 @@ from typing import Any, Mapping
 from src.ingredient_catalog import build_selected_ingredient_matrix
 from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
 from src.ingredient_intake import IngredientIntakeError, build_lot_intake_review
+from src.ingredient_disposition import IngredientDispositionError, build_lot_disposition
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.manufacturing import simulate_manufacturing
@@ -44,6 +45,7 @@ def run_formulation_pipeline(
     require_lot_dossiers: bool = False,
     lot_intake_reviews: list[Mapping[str, Any]] | None = None,
     require_lot_intake_reviews: bool = False,
+    require_lot_dispositions: bool = False,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -55,6 +57,12 @@ def run_formulation_pipeline(
             raise FormulationPipelineError("require_lot_dossiers must be a boolean.")
         if not isinstance(require_lot_intake_reviews, bool):
             raise FormulationPipelineError("require_lot_intake_reviews must be a boolean.")
+        if not isinstance(require_lot_dispositions, bool):
+            raise FormulationPipelineError("require_lot_dispositions must be a boolean.")
+        if require_lot_dispositions and not require_lot_intake_reviews:
+            raise FormulationPipelineError(
+                "require_lot_dispositions requires require_lot_intake_reviews; decision records are linked to intake reviews."
+            )
         if require_lot_intake_reviews and require_lot_dossiers:
             raise FormulationPipelineError(
                 "Use require_lot_intake_reviews without require_lot_dossiers; intake review records contain their dossiers."
@@ -119,6 +127,7 @@ def run_formulation_pipeline(
         }
         if lot_gate_enabled:
             intake_reports_by_sample: dict[tuple[str, str], dict[str, Any]] = {}
+            dispositions_by_sample: dict[tuple[str, str], dict[str, Any]] = {}
             if require_lot_intake_reviews:
                 if not isinstance(lot_intake_reviews, list) or not lot_intake_reviews:
                     raise FormulationPipelineError(
@@ -146,6 +155,26 @@ def run_formulation_pipeline(
                             f"Duplicate lot intake review for sample {key[0]}/{key[1]}."
                         )
                     intake_reports_by_sample[key] = intake_report
+                    if require_lot_dispositions:
+                        raw_disposition = record.get("disposition")
+                        if not isinstance(raw_disposition, Mapping):
+                            raise FormulationPipelineError(
+                                f"lot_intake_reviews[{index}].disposition is required when require_lot_dispositions is true."
+                            )
+                        try:
+                            disposition_report = build_lot_disposition(
+                                dossier, intake_report, raw_disposition
+                            )
+                        except IngredientDispositionError as exc:
+                            raise FormulationPipelineError(
+                                f"Human lot disposition validation failed at lot_intake_reviews[{index}]: {exc}"
+                            ) from exc
+                        if disposition_report["decision"] != "accepted_for_use":
+                            raise FormulationPipelineError(
+                                "Human lot disposition gate blocked formulation for sample "
+                                + f"{key[0]}/{key[1]} (decision={disposition_report['decision']})."
+                            )
+                        dispositions_by_sample[key] = disposition_report
                     dossier_records.append(dossier)
                 dossiers_for_linking = dossier_records
             else:
@@ -201,16 +230,18 @@ def run_formulation_pipeline(
                         "regulatory_compliance_status": intake_report["regulatory_compliance_status"],
                         "release_status": intake_report["release_status"],
                     }
+                    if require_lot_dispositions:
+                        link["human_disposition"] = dispositions_by_sample[key]
                 selected_links.append(link)
             lot_traceability = {
                 "enabled": True,
-                "status": "all_selected_samples_linked_and_intake_complete" if require_lot_intake_reviews else "all_selected_samples_linked",
+                "status": ("all_selected_samples_linked_intake_complete_and_human_accepted" if require_lot_dispositions else "all_selected_samples_linked_and_intake_complete") if require_lot_intake_reviews else "all_selected_samples_linked",
                 "linked_selected_sample_count": len(selected_links),
                 "links": selected_links,
                 "unlinked_catalog_samples": link_report["unlinked_catalog_samples"],
                 "human_disposition_required": True,
                 "release_status": "not_authorized_by_software",
-                "notice": "All selected samples have matching lot dossiers and, where required, a complete operator-configured intake checklist. Complete means ready for an authorized human decision only; it is not acceptance, safety certification, legal conformity, or release.",
+                "notice": "All selected samples have matching lot dossiers and, where required, complete intake evidence. Human acceptance is separately recorded only when the disposition gate is enabled. Software does not authenticate authority, certify safety, establish legal conformity, or authorize release.",
             }
         optimizer_ingredients, optimizer_constraints = prepare_optimizer_inputs(
             matrix, constraints_with_metadata
