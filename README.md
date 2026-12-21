@@ -18,7 +18,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Production-order material planning that scales a QC-passed formulation, matches exact selected lab samples to accepted inventory, allocates lots by FEFO, and emits validated reservation proposals without silently mutating the inventory ledger.
 - Operator-entered production execution reconciliation with reservation-linked scale weighments, actual stock issue proposals, unused reservation releases, per-ingredient variances, and human-reviewed mass-balance reporting.
 - Finished-feed batch quality traceability linking configured laboratory tests, sampling records, exact production batches and consumed ingredient lots, with a separate auditable human disposition; no specification limits or release authority are inferred.
-- Finished-goods stock ledger with a strict human-release gate, package-level stock accounting, customer dispatch history, and append-only quality hold / hold-release controls.
+- Finished-goods stock ledger with a strict human-release gate, package-level stock accounting, customer-order reservations before dispatch, dispatch history, and append-only quality hold / hold-release controls.
 - Iran-first regulatory source register and a jurisdiction-aware compliance engine that activates only rules verified against current official primary texts; unverified limits remain inactive and report as not assessed.
 - Separate literature-source registry and regional/product-specific ingredient composition statistics with mean, SD, min/max and sample counts; literature values cannot masquerade as supplier-lot laboratory analyses.
 - Strict input validation: NaN, Infinity, booleans, strings and missing values are rejected with explicit errors.
