@@ -79,6 +79,22 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             lab = sample.get("laboratory")
             if not isinstance(lab, str) or not lab.strip():
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.laboratory is required.")
+            analysis_report = sample.get("analysis_report")
+            if not isinstance(analysis_report, Mapping):
+                raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.analysis_report is required.")
+            report_id = analysis_report.get("report_id")
+            if not isinstance(report_id, str) or not report_id.strip():
+                raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.analysis_report.report_id is required.")
+            report_date = analysis_report.get("analysis_date")
+            if not isinstance(report_date, str):
+                raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.analysis_report.analysis_date must be ISO date.")
+            try:
+                date.fromisoformat(report_date)
+            except ValueError as exc:
+                raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.analysis_report.analysis_date must be ISO date.") from exc
+            report_reference = analysis_report.get("report_reference")
+            if not isinstance(report_reference, str) or not report_reference.strip():
+                raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.analysis_report.report_reference is required.")
             analyses = sample.get("nutrient_analyses")
             if not isinstance(analyses, Mapping) or not analyses:
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.nutrient_analyses is required.")
@@ -87,6 +103,12 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 "sampled_at": sampled_at,
                 "moisture_fraction": moisture,
                 "laboratory": lab,
+                "analysis_report": {
+                    "report_id": report_id,
+                    "analysis_date": report_date,
+                    "report_reference": report_reference,
+                    "report_uri": analysis_report.get("report_uri"),
+                },
                 "supplier": sample.get("supplier"),
                 "lot_id": sample.get("lot_id"),
                 "nutrient_analyses": dict(analyses),
@@ -164,6 +186,7 @@ def build_selected_ingredient_matrix(
             "sampled_at": sample["sampled_at"],
             "moisture_fraction": sample["moisture_fraction"],
             "laboratory": sample["laboratory"],
+            "analysis_report": sample["analysis_report"],
             "supplier": sample["supplier"],
             "lot_id": sample["lot_id"],
             "price_currency": item["price_currency"],
