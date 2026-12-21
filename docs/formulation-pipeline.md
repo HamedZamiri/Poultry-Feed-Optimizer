@@ -68,7 +68,7 @@ The same pipeline can be run from a JSON request file:
 python -m src.profile_main .\\examples\\my-formulation.json --output .\\reports\\my-formulation-report.json
 ```
 
-The JSON object uses the same keyword fields as `run_formulation_pipeline`: `profile_id`, `phase_id`, `phase_observation`, `requirements`, `ingredient_catalog`, `sample_selection`, and `batch_weight_kg`; `feed_intake` is optional and required when any requirement is daily intake. The CLI writes a machine-readable report and exits with code 1 on invalid input or a failed pipeline. Keep actual laboratory data, price quotes, and selected requirement sources in the request file; do not treat synthetic test fixtures as feeding recommendations.
+The JSON object uses the same keyword fields as `run_formulation_pipeline`: `profile_id`, `phase_id`, `phase_observation`, `ingredient_catalog`, `sample_selection`, and `batch_weight_kg`. `requirements` may be omitted to load the source-backed requirements for that exact profile/phase. For a Hy-Line production phase, `phase_observation` must also include `age_weeks` so the age-banded calcium and phosphorus values are selected. `feed_intake` is required when the selected requirements include daily intake. Ross reference values require `allow_provisional_reference_basis: true` because the source does not explicitly identify as-fed versus dry-matter basis. The CLI writes a machine-readable report and exits with code 1 on invalid input or a failed pipeline. Keep actual laboratory data, price quotes, and selected requirement sources in the request file; do not treat synthetic test fixtures as feeding recommendations.
 
 
 ## Source-backed reference requirement catalogue
