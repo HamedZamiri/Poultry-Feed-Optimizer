@@ -14,7 +14,7 @@ The current target market is Iran (`IR`). The profile prioritizes the Iran Natio
 - INSO 7570: sampling of feed, poultry feed and aquaculture feed.
 - INSO 1445: feed-grade maize specifications and test methods (3rd revision, 2018 text reviewed; current status unverified).
 - INSO 800: feed-grade soybean meal specifications and test methods (3rd revision, 2015 text reviewed; current status unverified).
-- INSO 47: feed-grade barley specifications and test methods.
+- INSO 47: barley production code of practice (not a feed-grade barley specification/test method; current status unverified).
 
 This is a discovery list, not a claim that every cited edition is current, mandatory, or applicable to every feed. Revision, effective date, mandatory status, commodity scope and exact tables must be confirmed from the official primary text in the INSO portal before implementation as binding rules.
 
@@ -67,3 +67,8 @@ The available reproduced text for **INSO 800 (3rd revision, 2015)** states appro
 The extracted edition-specific observations are preserved in `data/historical/iran-commodity-standards-1445-800-evidence.json`. This is **research evidence only**: the maize copy is hosted outside INSO (gov.pl), and the soybean-meal copy is a third-party reproduction. The documents identify themselves as INSO texts, but neither hosting location establishes that the edition remains current or mandatory. Consequently, the catalogue records revision/year as discovered metadata while keeping both documents `candidate_pending_primary_verification`; no values have been added to the active compliance rules. The evidence file and tests explicitly guard this boundary.
 
 The 800 text also includes a few OCR/table-layout ambiguities; uncertain fields (for example, the fat row) were deliberately not transcribed. Before using any of these values operationally, obtain the current official INSO portal copies, visually verify the Persian tables and footnotes, check corrigenda/revisions and mandatory status, and confirm the applicable sampling and test-method editions.
+
+
+### Correction to the barley-standard candidate
+
+The earlier catalogue description of **INSO 47** as a feed-grade barley specification was incorrect. The available historical standards index identifies it as **“Cereals and their products — Barley — Code of practice for production”** (first edition; the retrieved index does not establish a publication year or current status). It is now classified as `code_of_practice`, with no claim that it defines feed-barley acceptance limits. A separate secondary customs-regulatory source says feed barley testing includes characteristics, mycotoxins and heavy metals, but does not identify INSO 47 as the source of those requirements. The third-party numeric table previously associated with “standard 47” is not imported as a legal rule. The current applicable feed-barley specification and test-method standards remain an open research item.
