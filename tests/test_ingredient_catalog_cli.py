@@ -1,0 +1,99 @@
+"""Tests for ingredient catalogue validation CLI."""
+import copy
+import json
+
+from src.ingredient_catalog_cli import build_catalogue_report, main
+
+
+def catalogue():
+    source = {
+        "publisher": "Synthetic test laboratory",
+        "document_title": "Synthetic lab report",
+        "edition": "2026",
+        "page_or_table": "Report 1",
+        "url": "https://example.org/lab-report",
+        "retrieved_date": "2026-12-21",
+    }
+    return {
+        "schema_version": 1,
+        "ingredients": [{
+            "ingredient_id": "corn",
+            "name": "Synthetic corn",
+            "price_per_kg": 0.3,
+            "price_currency": "EUR",
+            "price_as_of": "2026-12-01",
+            "price_source": {
+                "provider": "Synthetic supplier",
+                "reference": "Quote-001",
+                "retrieved_at": "2026-12-02T10:00:00Z",
+            },
+            "inclusion_bounds_kg": {"min": 0, "max": 100},
+            "samples": [{
+                "sample_id": "corn-lot-001",
+                "sampled_at": "2026-11-01",
+                "moisture_fraction": 0.12,
+                "laboratory": "Synthetic laboratory",
+                "analysis_report": {
+                    "report_id": "LAB-001",
+                    "analysis_date": "2026-11-05",
+                    "report_reference": "Synthetic report 001",
+                    "report_uri": None,
+                },
+                "supplier": "Synthetic supplier",
+                "lot_id": "LOT-001",
+                "nutrient_analyses": {
+                    "lysine_sid": {
+                        "value": 2.1,
+                        "analysis_method": "Synthetic test method",
+                        "result_type": "measured",
+                        "unit": "g/kg",
+                        "basis": "as_fed",
+                        "analytical_form": "digestible",
+                        "digestibility_method": "SID",
+                        "energy_system": None,
+                        "source": source,
+                    }
+                },
+            }],
+        }],
+    }
+
+
+def test_catalogue_report_validates_sample_methods_and_counts():
+    report = build_catalogue_report(catalogue())
+    assert report["status"] == "valid"
+    assert report["summary"] == {
+        "ingredient_count": 1,
+        "sample_count": 1,
+        "nutrient_analysis_count": 1,
+        "price_currencies": ["EUR"],
+    }
+    assert report["ingredients"][0]["samples"][0]["analysis_report_id"] == "LAB-001"
+
+
+def test_catalogue_report_rejects_missing_nutrient_method():
+    data = catalogue()
+    del data["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_sid"]["analysis_method"]
+    try:
+        build_catalogue_report(data)
+    except ValueError as exc:
+        assert "analysis_method" in str(exc)
+    else:
+        raise AssertionError("Missing analysis method should be rejected")
+
+
+def test_catalogue_cli_writes_validation_report(tmp_path):
+    source = tmp_path / "catalog.json"
+    output = tmp_path / "reports" / "validation.json"
+    source.write_text(json.dumps(catalogue()), encoding="utf-8")
+    assert main([str(source), "--output", str(output)]) == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["status"] == "valid"
+    assert report["summary"]["sample_count"] == 1
+
+
+def test_catalogue_cli_returns_nonzero_for_invalid_json(tmp_path, capsys):
+    source = tmp_path / "invalid.json"
+    source.write_text("{", encoding="utf-8")
+    assert main([str(source)]) == 1
+    assert "ERROR:" in capsys.readouterr().err
