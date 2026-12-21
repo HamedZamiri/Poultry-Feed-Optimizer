@@ -174,3 +174,121 @@ def test_source_backed_broiler_pipeline_requires_explicit_basis_confirmation():
             sample_selection={},
             batch_weight_kg=100,
         )
+
+
+def _source_backed_catalog(profile_id, phase_id, *, age_weeks=None, allow_provisional=False, feed_intake=None):
+    from src.reference_requirements import (
+        get_age_based_reference_requirements,
+        get_reference_requirements,
+    )
+    from src.nutrient_requirements import convert_daily_intake_to_concentration
+
+    requirements = get_reference_requirements(
+        profile_id, phase_id, allow_provisional_basis=allow_provisional
+    )
+    if age_weeks is not None:
+        requirements += get_age_based_reference_requirements(profile_id, phase_id, age_weeks)
+    normalized = []
+    for item in requirements:
+        if item["measurement_basis"] == "daily_intake_per_bird":
+            item = convert_daily_intake_to_concentration(
+                item,
+                feed_intake_value=feed_intake["value"],
+                feed_intake_unit=feed_intake["unit"],
+                feed_intake_basis=feed_intake["basis"],
+            )
+        normalized.append(item)
+
+    nutrient_analyses = {}
+    for item in normalized:
+        low, high = item["min"], item["max"]
+        value = (low + high) / 2 if low is not None and high is not None else (
+            low if low is not None else high
+        )
+        nutrient_analyses[item["nutrient_id"]] = {
+            "value": value,
+            "unit": item["unit"],
+            "basis": item["basis"],
+            "analytical_form": item["analytical_form"],
+            "digestibility_method": item.get("digestibility_method"),
+            "energy_system": item.get("energy_system"),
+            "source": copy.deepcopy(item["source"]),
+        }
+
+    ingredients = []
+    selection = {}
+    for ingredient_id, name, price in (("feed_a", "Synthetic Feed A", 1.0), ("feed_b", "Synthetic Feed B", 1.2)):
+        sample_id = f"{ingredient_id}-sample"
+        ingredients.append({
+            "ingredient_id": ingredient_id,
+            "name": name,
+            "price_per_kg": price,
+            "price_currency": "USD",
+            "price_as_of": "2026-12-01",
+            "price_source": {
+                "provider": "Synthetic test supplier",
+                "reference": f"Quote-{ingredient_id}",
+                "retrieved_at": "2026-12-02T10:00:00Z",
+            },
+            "inclusion_bounds_kg": {"min": 0, "max": 100},
+            "samples": [{
+                "sample_id": sample_id,
+                "sampled_at": "2026-11-01",
+                "moisture_fraction": 0.12,
+                "laboratory": "Synthetic test laboratory",
+                "supplier": "Synthetic test supplier",
+                "lot_id": f"LOT-{ingredient_id}",
+                "nutrient_analyses": copy.deepcopy(nutrient_analyses),
+            }],
+        })
+        selection[ingredient_id] = sample_id
+    return {"schema_version": 1, "ingredients": ingredients}, selection
+
+
+def test_source_backed_ross_profile_runs_when_basis_is_explicitly_acknowledged():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog, samples = _source_backed_catalog(
+        profile_id, "starter", allow_provisional=True
+    )
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        ingredient_catalog=catalog,
+        sample_selection=samples,
+        batch_weight_kg=100,
+        allow_provisional_reference_basis=True,
+    )
+    assert report["status"] == "success"
+    assert report["profile"]["species"] == "broiler"
+    assert report["quality_control"]["passed"] is True
+    assert len(report["manufacturing"]) == 9
+    assert len(report["requirements"]) == 18
+
+
+def test_source_backed_hyline_layer_profile_runs_with_explicit_intake_and_age():
+    profile_id = "layer_hyline_brown_conventional_2025"
+    feed_intake = {"value": 100, "unit": "g/bird/day", "basis": "as_fed"}
+    catalog, samples = _source_backed_catalog(
+        profile_id, "layer_3", age_weeks=40, feed_intake=feed_intake
+    )
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="layer_3",
+        phase_observation={
+            "hen_day_production_pct": 90,
+            "peak_hen_day_production_pct": 98,
+            "age_weeks": 40,
+        },
+        ingredient_catalog=catalog,
+        sample_selection=samples,
+        batch_weight_kg=100,
+        feed_intake=feed_intake,
+    )
+    assert report["status"] == "success"
+    assert report["profile"]["species"] == "layer"
+    assert report["quality_control"]["passed"] is True
+    assert len(report["manufacturing"]) == 9
+    assert len(report["requirements"]) == 16
+    assert any(item["nutrient_id"] == "calcium_total" for item in report["requirements"])
+    assert any(item["nutrient_id"] == "phosphorus_digestible" for item in report["requirements"])
