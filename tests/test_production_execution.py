@@ -34,7 +34,7 @@ def execution(plan):
                 "lot_id": item["lot_id"],
                 "location": item["location"],
                 "actual_quantity_kg": 80 if index == 1 else 100,
-                "measured_at": f"2026-12-03T0{8+index}:00:00+03:30",
+                "measured_at": f"2026-12-03T{8+index:02d}:00:00+03:30",
                 "scale_ticket_id": f"SCALE-{index}",
             }
             for index, item in enumerate(reservations, start=1)
