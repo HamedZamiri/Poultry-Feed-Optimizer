@@ -5,6 +5,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 ## Features
 - Least-cost formulation using SciPy's HiGHS linear programming solver.
 - Extensible nutrient minimum and maximum constraints.
+- Independent, source-attributed broiler and layer profile catalogue with species-specific phase selection and validation.
 - Ingredient inclusion bounds and fixed batch mass.
 - Strict input validation: NaN, Infinity, booleans, strings and missing values are rejected with explicit errors.
 - Independent quality-control recalculation (batch weight, ingredient bounds, nutrients, cost) that does not reuse optimizer code or trust its output.
@@ -28,7 +29,7 @@ Run tests with: pytest -q
 Ingredient prices, nutrient values, and formulation limits in data/ are illustrative educational values only. They are not validated poultry nutrition recommendations. Nutrient values now carry explicit units and analytical basis. The sample uses as-fed values; protein is stored as a fraction and energy in kcal/kg. The objective cost includes raw ingredients only, not industrial processing costs.
 
 ## Independent species profiles
-The project is being extended with separate broiler and commercial layer reference profiles. See [docs/species-profiles.md](docs/species-profiles.md) for the initial reference scope, phase structure, source attribution, and the required daily-feed-intake conversion for layer production diets. The existing generic sample formulation remains an educational legacy example and is not represented as a species-specific diet.
+Separate broiler and commercial layer reference profiles are available in `data/species_profiles.json`, with validation and phase-selection helpers in `src/species_profiles.py`. Broiler phases are age-based; layer rearing phases use body-weight checkpoints; layer production phases use hen-day production and peak-relative transitions. This catalogue selects reference phases only and does not yet inject nutrient constraints into the optimizer. See [docs/species-profiles.md](docs/species-profiles.md) for sources, scope, and the required daily-feed-intake conversion for layer production diets. The existing generic sample formulation remains an educational legacy example and is not represented as a species-specific diet.
 
 ## Nutrient units and analytical basis
 Every formulation nutrient must declare a non-empty `unit` and a `basis` (`as_fed` or `dry_matter`). Each ingredient must declare matching `nutrient_units` and `nutrient_basis`. Unit and basis mismatches are rejected. No automatic conversion is performed; mixing dry-matter and as-fed values requires moisture data and an explicit conversion outside this version. See [docs/nutrient-units.md](docs/nutrient-units.md).
