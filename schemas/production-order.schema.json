@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/production-order.schema.json",
+  "title": "Production order planning request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "order_id",
+    "target_batch_weight_kg",
+    "planned_at",
+    "due_date",
+    "created_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_batch_weight_kg": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "planned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
