@@ -23,8 +23,8 @@
       "title_fa": "خوراک انسان و دام — بیشینه رواداری مایکوتوکسین‌ها",
       "document_type": "product_or_feed_limit_standard",
       "scope": "Mycotoxin tolerance levels in human food and animal feed",
-      "revision": null,
-      "publication_year": null,
+      "revision": "1st revision",
+      "publication_year": 2020,
       "effective_from": null,
       "effective_to": null,
       "status": "candidate_pending_primary_verification",
@@ -45,9 +45,14 @@
         {
           "url": "https://aflasafe.com/wp-content/uploads/pdf/TPP-7-Aflatoxin-Standards-for-Feed.pdf",
           "description": "2015 IITA/ILRI technical policy paper reproduces Iran feed aflatoxin limits in ppb with ingredient and animal categories; secondary historical evidence only."
+        },
+        {
+          "url": "https://www.scribd.com/document/781923478/5925-1399-3",
+          "description": "Reproduced Persian text identifies INSO 5925, first revision, year 1399/2020; includes mycotoxin tables with commodity categories including barley and maize. Third-party host; not sufficient to establish current enforceable status."
         }
       ],
-      "notes": "No numeric limits loaded. Obtain and verify the current official text and commodity/species scope before activating any rule."
+      "notes": "A third-party reproduced copy identifies the first revision as 1399/2020. This metadata is edition evidence only; current status, approval date, mandatory applicability and official portal record remain unverified. No numeric limits are active.",
+      "approval_date": null
     },
     {
       "document_id": "iran_standard_6872",
@@ -206,6 +211,30 @@
         }
       ],
       "notes": "Corrected classification: INSO 47 is a production code of practice, not the feed-barley specification/test method. Do not attach third-party reported barley numeric limits to this standard. The current applicable barley specification and testing requirements remain to be identified from primary sources."
+    },
+    {
+      "document_id": "iran_standard_12968",
+      "standard_number": "12968",
+      "title_fa": "خوراک انسان و دام — بیشینه رواداری فلزات سنگین و روش‌های آزمون",
+      "document_type": "contaminant_limit_and_test_method",
+      "scope": "Maximum levels of heavy metals in food and feed, including feed and feed materials; test and sampling requirements are specified in the document.",
+      "revision": "1st revision",
+      "publication_year": 2021,
+      "effective_from": null,
+      "effective_to": null,
+      "status": "candidate_pending_primary_verification",
+      "primary_portal_url": "https://standard.isiri.gov.ir/",
+      "discovery_evidence": [
+        {
+          "url": "https://www.scribd.com/document/670708023/12968-1400-1",
+          "description": "Reproduced Persian text identifies INSO 12968, first revision, year 1400/2021; includes feed categories, heavy-metal maximum levels and sampling clause. Third-party host; current status and mandatory scope require official confirmation."
+        },
+        {
+          "url": "https://hoghogh.ai/circulars/c-a36a4538",
+          "description": "Reproduces a 1391/2012 government circular making INSO 12968 mandatory for imported wheat and other cereals; historical scope only and not proof of current general mandatory status."
+        }
+      ],
+      "notes": "Numeric values have not been loaded into active compliance rules. The reproduced tables include a moisture reference basis and product categories; verify Persian table layout, exact basis, exceptions, current revision and applicability from the official INSO text before operational use."
     }
   ],
   "rules": [],
