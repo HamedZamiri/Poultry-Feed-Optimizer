@@ -7,7 +7,7 @@ import numbers
 from typing import Any, Mapping
 
 from src.ingredient_matrix import IngredientMatrixError, validate_ingredient_matrix
-from src.ingredient_quality import validate_quality_indicators
+from src.ingredient_quality import IngredientQualityError, validate_quality_indicators
 
 
 class IngredientCatalogError(ValueError):
@@ -104,11 +104,14 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             analyses = sample.get("nutrient_analyses")
             if not isinstance(analyses, Mapping) or not analyses:
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.nutrient_analyses is required.")
-            quality = validate_quality_indicators(
-                sample.get("quality_indicators", []),
-                ingredient_class=ingredient_class,
-                report_id=report_id,
-            )
+            try:
+                quality = validate_quality_indicators(
+                    sample.get("quality_indicators", []),
+                    ingredient_class=ingredient_class,
+                    report_id=report_id,
+                )
+            except IngredientQualityError as exc:
+                raise IngredientCatalogError(f"{ingredient_id}.{sample_id}: {exc}") from exc
             clean_samples.append({
                 "sample_id": sample_id,
                 "sampled_at": sampled_at,
