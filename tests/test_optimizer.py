@@ -77,3 +77,31 @@ def test_manufacturing_requires_qc(sample):
     result = optimize_feed(ingredients, formulation)
     with pytest.raises(ManufacturingError):
         simulate_manufacturing(result.quantities, {"passed":False})
+
+
+def test_optimizer_rejects_missing_unit(sample):
+    ingredients, formulation = sample
+    del formulation["nutrients"]["protein"]["unit"]
+    with pytest.raises(InvalidInputError, match="unit"):
+        optimize_feed(ingredients, formulation)
+
+
+def test_optimizer_rejects_unit_mismatch(sample):
+    ingredients, formulation = sample
+    ingredients[0]["nutrient_units"]["energy"] = "MJ/kg"
+    with pytest.raises(InvalidInputError, match="unit does not match"):
+        optimize_feed(ingredients, formulation)
+
+
+def test_optimizer_rejects_basis_mismatch(sample):
+    ingredients, formulation = sample
+    ingredients[0]["nutrient_basis"] = "dry_matter"
+    with pytest.raises(InvalidInputError, match="basis does not match"):
+        optimize_feed(ingredients, formulation)
+
+
+def test_optimizer_rejects_fraction_above_one(sample):
+    ingredients, formulation = sample
+    ingredients[0]["nutrients"]["protein"] = 1.01
+    with pytest.raises(InvalidInputError, match="valid range"):
+        optimize_feed(ingredients, formulation)
