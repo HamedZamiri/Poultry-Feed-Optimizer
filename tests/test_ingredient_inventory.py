@@ -260,3 +260,178 @@ def test_inventory_receipt_timestamp_must_match_intake_receipt_timestamp():
     event["intake_review"]["received_at"] = "2026-10-01T10:01:00+03:30"
     with pytest.raises(IngredientInventoryError, match="identity does not match inventory receipt"):
         evaluate_inventory_ledger(ledger(receipt(), event), as_of_date="2026-10-01")
+
+
+def transfer_event(source="Silo A", destination="Warehouse B", quantity=400):
+    return {
+        "event_id": "EV-TRANSFER-001", "event_type": "transfer",
+        "occurred_at": "2026-10-01T11:00:00+03:30", "actor": "Warehouse operator",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "source_location": source, "destination_location": destination,
+        "quantity_kg": quantity, "reference": "TRANSFER-001",
+    }
+
+
+def reservation_event(quantity=300):
+    return {
+        "event_id": "EV-RESERVATION-001", "event_type": "reservation",
+        "occurred_at": "2026-10-01T11:00:00+03:30", "actor": "Production planner",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "reservation_id": "RES-001", "location": "Silo A",
+        "order_reference": "ORDER-001", "quantity_kg": quantity,
+    }
+
+
+def test_transfer_moves_stock_between_locations_without_changing_lot_total():
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), transfer_event()),
+        as_of_date="2026-10-01",
+    )
+    lot = report["lots"][0]
+    assert lot["location_balances_kg"] == {"Silo A": 600.0, "Warehouse B": 400.0}
+    assert lot["book_balance_kg"] == 1000
+    assert lot["available_to_issue_kg"] == 1000
+    assert len(lot["transfer_events"]) == 1
+
+
+def test_transfer_cannot_move_reserved_stock():
+    with pytest.raises(IngredientInventoryError, match="transfer exceeds unreserved stock"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(), reservation_event(700), transfer_event(quantity=400)),
+            as_of_date="2026-10-01",
+        )
+
+
+def test_reservations_reduce_unreserved_availability_but_not_book_balance():
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), reservation_event(300)),
+        as_of_date="2026-10-01",
+    )
+    lot = report["lots"][0]
+    assert lot["book_balance_kg"] == 1000
+    assert lot["reserved_quantity_kg"] == 300
+    assert lot["available_to_issue_kg"] == 700
+
+
+def test_reserved_issue_consumes_reservation_and_physical_stock():
+    reserved_issue = issue(125)
+    reserved_issue["reservation_id"] = "RES-001"
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), reservation_event(300), reserved_issue),
+        as_of_date="2026-10-02",
+    )
+    lot = report["lots"][0]
+    assert lot["book_balance_kg"] == 875
+    assert lot["reserved_quantity_kg"] == 175
+    assert lot["available_to_issue_kg"] == 700
+
+
+def test_unreserved_issue_cannot_consume_reserved_quantity():
+    with pytest.raises(IngredientInventoryError, match="Issue exceeds unreserved stock"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(), reservation_event(900), issue(200)),
+            as_of_date="2026-10-02",
+        )
+
+
+def test_reservation_release_restores_unreserved_availability():
+    release = {
+        "event_id": "EV-RELEASE-001", "event_type": "reservation_release",
+        "occurred_at": "2026-10-01T11:30:00+03:30", "actor": "Production planner",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "reservation_id": "RES-001", "quantity_kg": 100, "reference": "ORDER-CANCEL-001",
+    }
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), reservation_event(300), release),
+        as_of_date="2026-10-01",
+    )
+    assert report["lots"][0]["reserved_quantity_kg"] == 200
+    assert report["lots"][0]["available_to_issue_kg"] == 800
+
+
+def test_return_reverses_only_unreturned_quantity_of_original_issue():
+    return_event = {
+        "event_id": "EV-RETURN-001", "event_type": "return",
+        "occurred_at": "2026-10-02T09:00:00+03:30", "actor": "Production operator",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "issue_event_id": "EV-ISSUE-001", "quantity_kg": 25,
+        "location": "Silo A", "reference": "PRODUCTION-RETURN-001",
+    }
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), issue(125), return_event),
+        as_of_date="2026-10-02",
+    )
+    lot = report["lots"][0]
+    assert lot["book_balance_kg"] == 900
+    assert lot["issued_quantity_kg"] == 125
+    assert lot["available_to_issue_kg"] == 900
+    assert lot["issue_events"][0]["returnable_kg"] == 100
+
+
+def test_return_cannot_exceed_original_issue_remaining_quantity():
+    return_event = {
+        "event_id": "EV-RETURN-001", "event_type": "return",
+        "occurred_at": "2026-10-02T09:00:00+03:30", "actor": "Production operator",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "issue_event_id": "EV-ISSUE-001", "quantity_kg": 126,
+        "location": "Silo A", "reference": "PRODUCTION-RETURN-001",
+    }
+    with pytest.raises(IngredientInventoryError, match="return exceeds"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(), issue(125), return_event),
+            as_of_date="2026-10-02",
+        )
+
+
+def test_adjustment_requires_auditable_approval_fields_and_changes_book_balance():
+    adjustment = {
+        "event_id": "EV-ADJUSTMENT-001", "event_type": "adjustment",
+        "occurred_at": "2026-10-01T11:00:00+03:30", "actor": "Inventory controller",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "direction": "increase", "quantity_kg": 50, "location": "Silo A",
+        "reason": "Approved reconciliation after independent count",
+        "approved_by": "Warehouse manager", "authorization_reference": "AUTH-INV-01",
+        "source_reference": "COUNT-SHEET-001",
+    }
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), adjustment),
+        as_of_date="2026-10-01",
+    )
+    assert report["lots"][0]["book_balance_kg"] == 1050
+    assert report["lots"][0]["available_to_issue_kg"] == 1050
+    assert report["lots"][0]["adjustment_events"][0]["approved_by"] == "Warehouse manager"
+
+
+def test_adjustment_cannot_reduce_reserved_stock():
+    adjustment = {
+        "event_id": "EV-ADJUSTMENT-001", "event_type": "adjustment",
+        "occurred_at": "2026-10-01T11:30:00+03:30", "actor": "Inventory controller",
+        "ingredient_id": "corn", "lot_id": "CORN-LOT-2026-001",
+        "direction": "decrease", "quantity_kg": 800, "location": "Silo A",
+        "reason": "Approved loss", "approved_by": "Warehouse manager",
+        "authorization_reference": "AUTH-INV-01", "source_reference": "COUNT-SHEET-001",
+    }
+    with pytest.raises(IngredientInventoryError, match="reserved or unavailable"):
+        evaluate_inventory_ledger(
+            ledger(receipt(), disposition_event(), reservation_event(300), adjustment),
+            as_of_date="2026-10-01",
+        )
+
+
+def test_fefo_planner_prioritizes_earliest_expiry_and_reports_shortfall():
+    from src.ingredient_inventory import plan_fefo_allocations
+
+    report = {
+        "lots": [
+            {"ingredient_id": "corn", "lot_id": "LATE", "sample_id": "S2", "inventory_status": "available", "available_to_issue_kg": 500, "expiry_date": "2027-06-30", "receipt_date": "2026-10-01"},
+            {"ingredient_id": "corn", "lot_id": "EARLY", "sample_id": "S1", "inventory_status": "available", "available_to_issue_kg": 200, "expiry_date": "2027-01-31", "receipt_date": "2026-10-15"},
+            {"ingredient_id": "corn", "lot_id": "BLOCKED", "sample_id": "S3", "inventory_status": "blocked_by_human_disposition", "available_to_issue_kg": 1000, "expiry_date": "2026-12-31", "receipt_date": "2026-09-01"},
+        ]
+    }
+    plan = plan_fefo_allocations(report, ingredient_id="corn", required_kg=300)
+    assert [item["lot_id"] for item in plan["allocations"]] == ["EARLY", "LATE"]
+    assert [item["quantity_kg"] for item in plan["allocations"]] == [200, 100]
+    assert plan["fully_allocated"] is True
+    short = plan_fefo_allocations(report, ingredient_id="corn", required_kg=900)
+    assert short["shortfall_kg"] == 200
+    assert short["fully_allocated"] is False
