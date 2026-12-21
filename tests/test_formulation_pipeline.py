@@ -311,6 +311,22 @@ def test_pipeline_blocks_if_any_selected_sample_has_no_intake_review():
         )
 
 
+def test_pipeline_rejects_separate_dossiers_when_intake_records_are_required():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="Do not pass lot_dossiers"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_dossiers=[],
+            require_lot_intake_reviews=True,
+        )
+
+
 def test_pipeline_rejects_conflicting_lot_gate_flags():
     profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
     with pytest.raises(FormulationPipelineError, match="without require_lot_dossiers"):
