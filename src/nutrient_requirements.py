@@ -42,6 +42,8 @@ NUTRIENT_DEFINITIONS: dict[str, dict[str, str]] = {
     "sodium_total": {"family": "mineral", "analytical_form": "total"},
     "chloride_total": {"family": "mineral", "analytical_form": "total"},
     "potassium_total": {"family": "mineral", "analytical_form": "total"},
+    "linoleic_acid_total": {"family": "fatty_acid", "analytical_form": "total"},
+    "choline_total": {"family": "other", "analytical_form": "total"},
     "metabolizable_energy_me": {"family": "energy", "analytical_form": "metabolizable", "energy_system": "ME"},
     "metabolizable_energy_amen": {"family": "energy", "analytical_form": "metabolizable", "energy_system": "AMEn"},
 }
