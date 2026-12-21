@@ -76,7 +76,7 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
     if not isinstance(events, list) or not events:
         raise IngredientInventoryError("ledger.events must be a non-empty list.")
 
-    lots: dict[str, dict[str, Any]] = {}
+    lots: dict[tuple[str, str], dict[str, Any]] = {}
     seen_event_ids: set[str] = set()
     seen_receipt_ids: set[str] = set()
     previous_at: datetime | None = None
@@ -104,8 +104,9 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             ingredient_id = _text(event.get("ingredient_id"), f"{label}.ingredient_id")
             lot_id = _text(event.get("lot_id"), f"{label}.lot_id")
             receipt_id = _text(event.get("receipt_id"), f"{label}.receipt_id")
-            if lot_id in lots:
-                raise IngredientInventoryError(f"Lot '{lot_id}' has more than one receipt event in schema version 1.")
+            lot_key = (ingredient_id, lot_id)
+            if lot_key in lots:
+                raise IngredientInventoryError(f"Lot '{ingredient_id}/{lot_id}' has more than one receipt event in schema version 1.")
             if receipt_id in seen_receipt_ids:
                 raise IngredientInventoryError(f"Duplicate receipt_id '{receipt_id}'.")
             seen_receipt_ids.add(receipt_id)
@@ -117,7 +118,7 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
                 expiry = _iso_date(expiry, f"{label}.expiry_date")
                 if expiry < occurred_at.date():
                     raise IngredientInventoryError(f"{label}.expiry_date cannot precede receipt.")
-            lots[lot_id] = {
+            lots[lot_key] = {
                 "ingredient_id": ingredient_id,
                 "lot_id": lot_id,
                 "receipt_id": receipt_id,
@@ -134,12 +135,11 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             }
             continue
 
+        ingredient_id = _text(event.get("ingredient_id"), f"{label}.ingredient_id")
         lot_id = _text(event.get("lot_id"), f"{label}.lot_id")
-        lot = lots.get(lot_id)
+        lot = lots.get((ingredient_id, lot_id))
         if lot is None:
-            raise IngredientInventoryError(f"{label} references lot '{lot_id}' before its receipt.")
-        if event.get("ingredient_id") != lot["ingredient_id"]:
-            raise IngredientInventoryError(f"{label}.ingredient_id does not match the received lot.")
+            raise IngredientInventoryError(f"{label} references lot '{ingredient_id}/{lot_id}' before its receipt.")
         if occurred_at < lot["received_at"]:
             raise IngredientInventoryError(f"{label}.occurred_at cannot precede receipt.")
 
