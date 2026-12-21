@@ -69,3 +69,14 @@ python -m src.profile_main .\\examples\\my-formulation.json --output .\\reports\
 ```
 
 The JSON object uses the same keyword fields as `run_formulation_pipeline`: `profile_id`, `phase_id`, `phase_observation`, `requirements`, `ingredient_catalog`, `sample_selection`, and `batch_weight_kg`; `feed_intake` is optional and required when any requirement is daily intake. The CLI writes a machine-readable report and exits with code 1 on invalid input or a failed pipeline. Keep actual laboratory data, price quotes, and selected requirement sources in the request file; do not treat synthetic test fixtures as feeding recommendations.
+
+
+## Source-backed reference requirement catalogue
+
+The integrated pipeline can load reference requirements directly by profile and phase when `requirements` is omitted. The current catalogue includes Hy-Line Brown production-phase daily nutrient intakes from the December 2025 guide (Economical Performance, page 14), plus age-banded calcium and phosphorus intakes. For this layer path, include `age_weeks` in `phase_observation`; those age-based mineral requirements are added automatically. An explicit feed-intake value, unit, and basis is still mandatory to convert daily requirements to diet concentrations.
+
+Ross Table 2 (2022, page 4) has also been transcribed for the four broiler phases. Aviagen explicitly identifies its energy values as metabolizable energy and its digestible amino-acid values as SID. However, the table does not explicitly state whether the diet concentration basis is as-fed or dry matter. Those values are therefore marked provisional and the pipeline refuses to load them unless the caller explicitly sets `allow_provisional_reference_basis=true`. Confirm this interpretation with a qualified nutritionist and the applicable local formulation basis before using them. The crude-protein figures are retained as reference-only typical values because Aviagen explicitly says they are not requirements per se.
+
+The Hy-Line production phase thresholds in the profile catalogue now match the guide's Economical Performance bands: Layer 3 91–88%, Layer 4 87–83%, and Layer 5 below 83%. The source prints integer percentage bands; observations in gaps between printed bands fail closed rather than being assigned by an invented interpolation.
+
+Reference data are source-transcriptions, not universal feeding prescriptions. The guide itself calls for local and market-specific adjustments. Ingredient analyses must match the exact analytical form, units, and basis before optimization.
