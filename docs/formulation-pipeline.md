@@ -10,7 +10,7 @@
 4. Convert layer daily-intake requirements only when explicit feed intake (value, unit, and as-fed/dry-matter basis) is supplied.
 5. Select one named laboratory sample for every ingredient and validate its analytical matrix against the selected requirements.
 6. Build LP inputs, optimize the batch, independently recalculate QC, and run the nine-stage manufacturing software simulation.
-7. Return one report containing profile and phase identity, requirement sources, selected sample/lot metadata, formulation quantities, cost/currency, nutrient results, QC, and manufacturing log.
+7. Return one report containing profile and phase identity, requirement sources, selected sample/lot metadata, formulation quantities, cost/currency, nutrient results, ingredient contributions and constraint margins, QC, and manufacturing log.
 
 ## API
 
@@ -182,3 +182,8 @@ The pipeline can use an event-derived inventory report to constrain formulation 
 The pipeline matches ingredient ID, lot ID and sample ID for every selected catalogue sample. It blocks if a match is missing, the lot is quarantined/held/rejected/expired, or available book stock is below the ingredient's minimum inclusion. Otherwise it caps the LP maximum inclusion at the remaining available kg for that lot. This cap is applied before optimization, so the solver cannot allocate more than the ledger's available book quantity.
 
 This is not a physical stock check. The human authority assertion is not independently authenticated; safety and Iranian legal conformity remain separate and unassessed. The inventory report is a derived book balance and not an ERP/accounting or warehouse-control system. See [ingredient-inventory.md](ingredient-inventory.md).
+
+
+## Formulation explainability
+
+Every successful run also includes a `formulation_analysis` section with ingredient inclusion and cost shares, nutrient contribution breakdowns, margins to each minimum/maximum, near-boundary indicators, and measured/predicted/calculated input counts. It is descriptive only and does not change the optimized formula. See [formulation-analysis.md](formulation-analysis.md) for interpretation and limitations.
