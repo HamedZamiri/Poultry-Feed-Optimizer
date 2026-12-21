@@ -13,6 +13,10 @@ from src.nutrient_requirements import (
 )
 from src.optimizer import optimize_feed
 from src.quality_control import validate_formulation
+from src.reference_requirements import (
+    get_age_based_reference_requirements,
+    get_reference_requirements,
+)
 from src.species_profiles import get_phase, get_profile, validate_phase_observation
 
 
@@ -25,7 +29,7 @@ def run_formulation_pipeline(
     profile_id: str,
     phase_id: str,
     phase_observation: Mapping[str, Any],
-    requirements: list[Mapping[str, Any]],
+    requirements: list[Mapping[str, Any]] | None = None,
     ingredient_catalog: Mapping[str, Any],
     sample_selection: Mapping[str, str],
     batch_weight_kg: float,
@@ -36,12 +40,24 @@ def run_formulation_pipeline(
     Daily layer requirements are converted only when the caller supplies an
     explicit feed_intake object with value, unit, and analytical basis.
     """
-    if not isinstance(requirements, list) or not requirements:
-        raise FormulationPipelineError("requirements must be a non-empty list.")
     try:
         profile = get_profile(profile_id)
         phase = get_phase(profile_id, phase_id)
         validate_phase_observation(phase, phase_observation)
+
+        if requirements is None:
+            requirements = get_reference_requirements(profile_id, phase_id)
+            if profile["species"] == "layer" and phase["phase_type"] == "layer_production":
+                age_weeks = phase_observation.get("age_weeks")
+                if age_weeks is None:
+                    raise FormulationPipelineError(
+                        "Source-backed layer production requirements also need age_weeks for calcium and phosphorus selection."
+                    )
+                requirements = requirements + get_age_based_reference_requirements(
+                    profile_id, phase_id, age_weeks
+                )
+        if not isinstance(requirements, list) or not requirements:
+            raise FormulationPipelineError("requirements must be a non-empty list.")
 
         normalized_requirements = []
         for raw in requirements:
