@@ -34,6 +34,7 @@ def run_formulation_pipeline(
     sample_selection: Mapping[str, str],
     batch_weight_kg: float,
     feed_intake: Mapping[str, Any] | None = None,
+    allow_provisional_reference_basis: bool = False,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -46,7 +47,9 @@ def run_formulation_pipeline(
         validate_phase_observation(phase, phase_observation)
 
         if requirements is None:
-            requirements = get_reference_requirements(profile_id, phase_id)
+            requirements = get_reference_requirements(
+                profile_id, phase_id, allow_provisional_basis=allow_provisional_reference_basis
+            )
             if profile["species"] == "layer" and phase["phase_type"] == "layer_production":
                 age_weeks = phase_observation.get("age_weeks")
                 if age_weeks is None:
