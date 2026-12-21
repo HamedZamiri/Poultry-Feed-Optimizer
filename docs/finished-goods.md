@@ -6,7 +6,7 @@
 
 ## Batch receipt gate
 
-A `production_receipt` must include the exact completed production execution report, finished-product quality evidence report and human disposition report. The batch/order/execution/sample identities must match. The quality report must be `evidence_complete_for_human_decision`, and the human decision must be `released_for_intended_use`. Rejected, held, incomplete or mismatched records cannot enter finished-goods stock.
+A `production_receipt` must include the exact completed production execution report, finished-product quality evidence report and human disposition report. The batch/order/execution/sample identities must match. The quality report must also carry a non-empty, duplicate-free list of consumed ingredient lots with reservation IDs and actual issued kilograms; the derived stock report preserves this genealogy alongside every customer dispatch. The quality report must be `evidence_complete_for_human_decision`, and the human decision must be `released_for_intended_use`. Rejected, held, incomplete or mismatched records cannot enter finished-goods stock.
 
 The packed quantity must not exceed the execution's reported finished quantity. Package count multiplied by package size must equal the recorded packed kilograms. A single receipt per batch is supported in schema version 1.
 
