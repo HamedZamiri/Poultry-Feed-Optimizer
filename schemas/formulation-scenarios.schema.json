@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/formulation-scenarios.schema.json",
+  "title": "Formulation What-if Scenarios",
+  "description": "Explicit price and availability assumptions for deterministic formulation re-optimization.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["scenario_id"],
+    "properties": {
+      "scenario_id": {"type": "string", "minLength": 1},
+      "price_multipliers": {
+        "type": "object",
+        "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "price_overrides": {
+        "type": "object",
+        "additionalProperties": {"type": "number", "minimum": 0}
+      },
+      "max_inclusion_kg": {
+        "type": "object",
+        "additionalProperties": {"type": "number", "minimum": 0}
+      }
+    },
+    "allOf": [
+      {
+        "not": {
+          "required": ["price_multipliers", "price_overrides"]
+        }
+      }
+    ]
+  }
+}
