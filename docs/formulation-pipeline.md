@@ -197,3 +197,8 @@ Pass `what_if_scenarios` to `run_formulation_pipeline` to attach `scenario_analy
 ### JSON request example
 
 The optional argument is named `what_if_scenarios` and must be placed at the top level of the same JSON request passed to `src.profile_main`. It is not a separate command-line argument. Copy the property from [the ready-to-copy example](../examples/formulation-scenarios.example.json) into the existing request object; do not replace the rest of the formulation input. See [formulation-scenarios.md](formulation-scenarios.md).
+
+
+## Ingredient concentration and dependency indicators
+
+The formulation_analysis report also includes descriptive concentration indicators for total ingredient inclusion and for each nutrient's arithmetic contribution. These include the largest share, top-three share, Herfindahl index (0–10,000), and effective number of equally weighted ingredients/sources. Zero-inclusion ingredients are excluded. No default warning threshold is applied because no universal nutritional or legal threshold is assumed. The indicators can help identify formulas that depend heavily on one ingredient or one nutrient source, but they do not prove supply-chain resilience or biological robustness.
