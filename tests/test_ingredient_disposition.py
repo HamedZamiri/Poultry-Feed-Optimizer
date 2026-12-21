@@ -109,3 +109,14 @@ def test_duplicate_evidence_references_are_rejected():
     record["evidence_references"].append(copy.deepcopy(record["evidence_references"][0]))
     with pytest.raises(IngredientDispositionError, match="duplicates an evidence reference"):
         build_lot_disposition(dossier(), intake_report(), record)
+
+def test_decision_timestamp_cannot_precede_latest_recorded_receipt_evidence():
+    intake = intake_report()
+    intake["document_review"] = {
+        "items": [{
+            "status": "verified",
+            "verified_at": "2026-12-01T13:00:00+03:30",
+        }]
+    }
+    with pytest.raises(IngredientDispositionError, match="cannot precede the latest recorded"):
+        build_lot_disposition(dossier(), intake, disposition())
