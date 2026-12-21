@@ -23,6 +23,12 @@ def _text(data: Mapping[str, Any], key: str, label: str) -> str:
     return value.strip()
 
 
+def _string(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise FinishedGoodsError(f"{label} is required.")
+    return value.strip()
+
+
 def _timestamp(value: Any, label: str) -> datetime:
     if not isinstance(value, str):
         raise FinishedGoodsError(f"{label} must be a timezone-aware ISO-8601 timestamp.")
@@ -284,16 +290,16 @@ def propose_batch_dispatch(
     if package_count > batch.get("package_count_remaining", 0):
         raise FinishedGoodsError("Dispatch quantity exceeds remaining packages.")
     event = {
-        "event_id": f"EV-DISPATCH-{_text({'value': dispatch_reference}, 'value')}",
+        "event_id": f"EV-DISPATCH-{_string(dispatch_reference, "dispatch_reference")}",
         "event_type": "dispatch", "occurred_at": _timestamp(occurred_at, "occurred_at").isoformat(),
-        "actor": _text({"value": actor}, "value"), "batch_id": batch_id,
-        "order_id": _text({"value": batch.get("order_id")}, "batch.order_id"),
-        "customer_id": _text({"value": customer_id}, "value"),
-        "customer_order_id": _text({"value": customer_order_id}, "value"),
+        "actor": _string(actor, "actor"), "batch_id": batch_id,
+        "order_id": _string(batch.get("order_id"), "batch.order_id"),
+        "customer_id": _string(customer_id, "customer_id"),
+        "customer_order_id": _string(customer_order_id, "customer_order_id"),
         "quantity_kg": float(quantity), "package_count": package_count,
-        "product_code": _text({"value": batch.get("product_code")}, "batch.product_code"),
-        "location": _text({"value": location}, "value"),
-        "dispatch_reference": _text({"value": dispatch_reference}, "value"),
-        "reference": _text({"value": reference}, "value"),
+        "product_code": _string(batch.get("product_code"), "batch.product_code"),
+        "location": _string(location, "location"),
+        "dispatch_reference": _string(dispatch_reference, "dispatch_reference"),
+        "reference": _string(reference, "reference"),
     }
     return {"schema_version": 1, "status": "proposed_pending_ledger_commit", "event": event, "inventory_mutated": False}
