@@ -149,3 +149,28 @@ def test_pipeline_rejects_observation_outside_selected_phase():
             sample_selection=selection(),
             batch_weight_kg=100,
         )
+
+
+def test_source_backed_layer_pipeline_requires_age_for_calcium_and_phosphorus():
+    with pytest.raises(FormulationPipelineError, match="age_weeks"):
+        run_formulation_pipeline(
+            profile_id="layer_hyline_brown_conventional_2025",
+            phase_id="layer_3",
+            phase_observation={"hen_day_production_pct": 90, "peak_hen_day_production_pct": 98},
+            ingredient_catalog={},
+            sample_selection={},
+            batch_weight_kg=100,
+            feed_intake={"value": 110, "unit": "g/bird/day", "basis": "as_fed"},
+        )
+
+
+def test_source_backed_broiler_pipeline_requires_explicit_basis_confirmation():
+    with pytest.raises(FormulationPipelineError, match="basis is provisional"):
+        run_formulation_pipeline(
+            profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            ingredient_catalog={},
+            sample_selection={},
+            batch_weight_kg=100,
+        )
