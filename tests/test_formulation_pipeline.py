@@ -1,0 +1,151 @@
+"""End-to-end tests for profile-aware feed formulation."""
+import copy
+import pytest
+
+from src.formulation_pipeline import FormulationPipelineError, run_formulation_pipeline
+
+SOURCE = {
+    "publisher": "Example technical authority",
+    "document_title": "Example poultry nutrition specification",
+    "edition": "2026",
+    "page_or_table": "Table 1",
+    "url": "https://example.org/nutrition.pdf",
+    "retrieved_date": "2026-12-21",
+}
+
+
+def requirement(profile_id, phase_id, *, daily=False, unit="g/kg", minimum=10.0):
+    return {
+        "nutrient_id": "lysine_sid",
+        "profile_id": profile_id,
+        "phase_id": phase_id,
+        "measurement_basis": "daily_intake_per_bird" if daily else "diet_concentration",
+        "unit": "mg/bird/day" if daily else unit,
+        "basis": "per_bird_per_day" if daily else "as_fed",
+        "analytical_form": "digestible",
+        "digestibility_method": "SID",
+        "energy_system": None,
+        "min": 1000.0 if daily else minimum,
+        "max": None,
+        "source": copy.deepcopy(SOURCE),
+    }
+
+
+def analysis(value, unit="g/kg"):
+    return {
+        "value": value,
+        "unit": unit,
+        "basis": "as_fed",
+        "analytical_form": "digestible",
+        "digestibility_method": "SID",
+        "energy_system": None,
+        "source": copy.deepcopy(SOURCE),
+    }
+
+
+def ingredient(ingredient_id, name, price, value, unit="g/kg"):
+    return {
+        "ingredient_id": ingredient_id,
+        "name": name,
+        "price_per_kg": price,
+        "price_currency": "USD",
+        "price_as_of": "2026-12-01",
+        "price_source": {
+            "provider": "Example supplier",
+            "reference": f"Quote-{ingredient_id}",
+            "retrieved_at": "2026-12-02T10:00:00Z",
+        },
+        "inclusion_bounds_kg": {"min": 0, "max": 100},
+        "samples": [{
+            "sample_id": f"{ingredient_id}-sample-1",
+            "sampled_at": "2026-11-01",
+            "moisture_fraction": 0.12,
+            "laboratory": "Example lab",
+            "supplier": "Example supplier",
+            "lot_id": f"LOT-{ingredient_id}",
+            "nutrient_analyses": {"lysine_sid": analysis(value, unit)},
+        }],
+    }
+
+
+def catalogue(unit="g/kg", values=(5.0, 20.0)):
+    return {
+        "schema_version": 1,
+        "ingredients": [
+            ingredient("corn", "Corn", 1.0, values[0], unit),
+            ingredient("soy", "Soybean Meal", 2.0, values[1], unit),
+        ],
+    }
+
+
+def selection():
+    return {"corn": "corn-sample-1", "soy": "soy-sample-1"}
+
+
+def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        requirements=[requirement(profile_id, "starter")],
+        ingredient_catalog=catalogue(),
+        sample_selection=selection(),
+        batch_weight_kg=100,
+    )
+    assert report["status"] == "success"
+    assert report["profile"]["species"] == "broiler"
+    assert report["phase"]["phase_id"] == "starter"
+    assert report["quality_control"]["passed"] is True
+    assert len(report["manufacturing"]) == 9
+    assert report["selected_ingredient_samples"]["corn"]["sample_id"] == "corn-sample-1"
+    assert report["nutrients"]["lysine_sid"] == pytest.approx(10.0)
+    assert sum(report["quantities_kg"].values()) == pytest.approx(100.0)
+
+
+def test_layer_daily_intake_requires_explicit_feed_intake():
+    profile_id = "layer_hyline_brown_conventional_2025"
+    with pytest.raises(FormulationPipelineError, match="explicit feed_intake"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="layer_3",
+            phase_observation={"hen_day_production_pct": 90},
+            requirements=[requirement(profile_id, "layer_3", daily=True)],
+            ingredient_catalog=catalogue("mg/kg", (5000, 20000)),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+        )
+
+
+def test_layer_daily_intake_is_converted_using_explicit_feed_intake():
+    profile_id = "layer_hyline_brown_conventional_2025"
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="layer_3",
+        phase_observation={"hen_day_production_pct": 90},
+        requirements=[requirement(profile_id, "layer_3", daily=True)],
+        ingredient_catalog=catalogue("mg/kg", (5000, 20000)),
+        sample_selection=selection(),
+        batch_weight_kg=100,
+        feed_intake={"value": 100, "unit": "g/bird/day", "basis": "as_fed"},
+    )
+    assert report["status"] == "success"
+    assert report["profile"]["species"] == "layer"
+    assert report["requirements"][0]["measurement_basis"] == "diet_concentration"
+    assert report["requirements"][0]["unit"] == "mg/kg"
+    assert report["requirements"][0]["conversion"]["feed_intake_kg_per_bird_day"] == pytest.approx(0.1)
+    assert report["nutrients"]["lysine_sid"] == pytest.approx(10000.0)
+
+
+def test_pipeline_rejects_observation_outside_selected_phase():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="age_days"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 20},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+        )
