@@ -13,7 +13,7 @@ These are documented starting references, not universal requirements:
 | Profile ID | Bird / reference | System | Target scope |
 |---|---|---|---|
 | `broiler_ross_as_hatched_2_0_3_5kg` | Ross as-hatched broiler | Meat production | Target live weight 2.0–3.5 kg |
-| `layer_hyline_brown_conventional_economical_2025` | Hy-Line Brown commercial layer | Conventional layer | Rearing and production; economical-performance tables |
+| `layer_hyline_brown_conventional_2025` | Hy-Line Brown commercial layer | Conventional layer | Rearing and production; economical-performance tables |
 
 The Ross reference is the 2022 Ross Broiler Nutrition Specifications, Table 2. Its feeding phases are Starter (0–10 days), Grower (11–24 days), Finisher 1 (25–39 days), and Finisher 2 (40 days to market). It specifies metabolizable energy, digestible amino acids, total calcium, and available phosphorus. The guide explains that digestible amino-acid specifications are based on standardized ileal digestibility (SID). Crude-protein values are described as typical achievable levels, not requirements in themselves. The guide explicitly says that adjustments may be needed for local conditions and market requirements.
 
