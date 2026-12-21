@@ -152,6 +152,8 @@ def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
     assert report["regulatory_compliance"]["jurisdiction"] == "IR"
     assert report["regulatory_compliance"]["ingredient_results"]["corn"]["overall_status"] == "not_assessed"
     assert report["nutrients"]["lysine_sid"] == pytest.approx(10.0)
+    assert report["formulation_analysis"]["nutrients"]["lysine_sid"]["achieved"] == pytest.approx(10.0)
+    assert report["formulation_analysis"]["nutrients"]["lysine_sid"]["status"] == "within_constraints"
     assert sum(report["quantities_kg"].values()) == pytest.approx(100.0)
 
 
