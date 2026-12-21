@@ -34,6 +34,8 @@ def requirement(profile_id, phase_id, *, daily=False, unit="g/kg", minimum=10.0)
 def analysis(value, unit="g/kg"):
     return {
         "value": value,
+        "analysis_method": "Synthetic test method",
+        "result_type": "measured",
         "unit": unit,
         "basis": "as_fed",
         "analytical_form": "digestible",
@@ -61,6 +63,12 @@ def ingredient(ingredient_id, name, price, value, unit="g/kg"):
             "sampled_at": "2026-11-01",
             "moisture_fraction": 0.12,
             "laboratory": "Example lab",
+            "analysis_report": {
+                "report_id": f"LAB-{ingredient_id}-001",
+                "analysis_date": "2026-11-05",
+                "report_reference": f"Synthetic report for {ingredient_id}",
+                "report_uri": None,
+            },
             "supplier": "Example supplier",
             "lot_id": f"LOT-{ingredient_id}",
             "nutrient_analyses": {"lysine_sid": analysis(value, unit)},
@@ -207,6 +215,8 @@ def _source_backed_catalog(profile_id, phase_id, *, age_weeks=None, allow_provis
         )
         nutrient_analyses[item["nutrient_id"]] = {
             "value": value,
+            "analysis_method": "Synthetic test method",
+            "result_type": "measured",
             "unit": item["unit"],
             "basis": item["basis"],
             "analytical_form": item["analytical_form"],
