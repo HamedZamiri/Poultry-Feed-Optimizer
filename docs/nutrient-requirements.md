@@ -2,7 +2,7 @@
 
 ## Scope
 
-`src/nutrient_requirements.py` provides a validated representation of poultry nutrient requirements. It deliberately contains no numeric Ross or Hy-Line nutrient specifications yet. The sample values used in tests are synthetic and exist only to test unit handling.
+`src/nutrient_requirements.py` provides a validated representation of poultry nutrient requirements. Source-transcribed Ross and Hy-Line reference data are stored separately in `data/nutrient_requirements.json` and loaded through `src/reference_requirements.py`. Synthetic test values remain separate from the reference catalogue.
 
 ## Semantic nutrient IDs
 
@@ -34,7 +34,7 @@ Each requirement must include publisher, document title, edition, page/table, HT
 
 ## Integration boundary
 
-This module does not yet change the LP optimizer or independent quality-control module. The next step is to map validated concentration requirements into the existing optimizer contract and to keep daily-intake requirements outside that contract until an explicit feed-intake conversion has been completed.
+Validated concentration requirements are mapped to the generic LP through `build_optimizer_constraints`. Daily-intake requirements are converted only when an explicit feed-intake value, unit, and basis are provided. The integrated `src/formulation_pipeline.py` can load reference requirements by exact profile and phase, convert layer daily intakes, and connect them to the ingredient matrix, optimizer, independent QC, and manufacturing simulation.
 
 
 ## Profile-scoped optimizer adapter
@@ -97,3 +97,19 @@ This supports different lab results and supplier lots without overwriting histor
 
 
 Ingredient prices are also traceable: each ingredient must include a three-letter currency code, `price_as_of` date, and `price_source` with provider, reference, and retrieval timestamp. A selected formulation cannot combine prices in different currencies. Currency conversion is intentionally outside this module; normalize prices to one currency with an explicit, dated exchange-rate source before optimization.
+
+
+## Source-backed reference catalogue
+
+`data/nutrient_requirements.json` contains:
+- Ross Table 2 (2022) reference constraints for Starter, Grower, Finisher 1, and Finisher 2. SID amino acids, ME, total calcium, available phosphorus, electrolytes, magnesium, choline, and linoleic acid are kept as distinct semantic requirements. Crude-protein values are stored as informational typical values only, not optimizer constraints, in line with Aviagen's footnote.
+- Hy-Line Brown (December 2025) daily nutrient-intake recommendations for Peaking and Layer 2–5 under the guide's Economical Performance section. The reference set includes ME ranges, SID amino-acid minimums, sodium, chloride, linoleic acid, and choline. Crude protein is retained as a typical informational value only.
+- Hy-Line age-banded calcium, available phosphorus, and digestible phosphorus daily intakes for weeks 18–33, 34–48, 49–62, 63–76, and 77+.
+
+Use `get_reference_requirements(profile_id, phase_id)` to load phase requirements. Layer production groups are daily intakes and must be converted using explicit flock feed intake. Use `get_age_based_reference_requirements(profile_id, phase_id, age_weeks)` to add the appropriate calcium/phosphorus group.
+
+**Ross basis safeguard:** Aviagen specifies ME and SID methodology, but Table 2 does not explicitly label the dietary analytical basis as as-fed or dry matter. Its entries are marked `basis_status: provisional`. The loader refuses to return them unless `allow_provisional_basis=True` is explicitly supplied. This is an explicit acknowledgement of the provisional as-fed interpretation, not a claim that the source states it. Confirm the basis before real formulation use.
+
+**Hy-Line phase bands:** The December 2025 Economical Performance guide gives Layer 3 as 91–88%, Layer 4 as 87–83%, and Layer 5 as below 83%. The profile phase catalogue matches these printed bands. The source presents integer percentage bands; gaps between bands are not silently interpolated.
+
+The reference catalogue is not a universal prescription. It is specific to the named commercial line and cited guide edition, and local conditions, ingredient matrix, feed intake, management, and regulations still require review.
