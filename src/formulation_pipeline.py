@@ -113,7 +113,7 @@ def run_formulation_pipeline(
             "status": "not_required",
             "linked_selected_sample_count": 0,
             "links": [],
-            "human_disposition_required": True,
+            "human_disposition_required": bool(lot_gate_enabled),
             "release_status": "not_authorized_by_software",
             "notice": "Lot traceability and intake evidence checks do not assess safety or approve lot release.",
         }
