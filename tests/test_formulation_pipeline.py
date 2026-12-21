@@ -155,6 +155,179 @@ def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
     assert sum(report["quantities_kg"].values()) == pytest.approx(100.0)
 
 
+def lot_intake_record_for(catalog_data, ingredient_id):
+    dossier = lot_dossier_for(catalog_data, ingredient_id)
+    sample_id = dossier["sample"]["sample_id"]
+    sampled_at = dossier["sample"]["sampled_at"]
+    report = dossier["laboratory_report"]
+    dossier["results"] = [{
+        "metric_id": "aflatoxin_b1",
+        "value": 2.5,
+        "unit": "ug/kg",
+        "analysis_method": "Validated LC-MS/MS method",
+        "result_type": "measured",
+        "tested_at": sampled_at,
+        "report_id": report["report_id"],
+        "sample_id": sample_id,
+        "basis": "as_received",
+    }]
+    dossier["chain_of_custody"] = [
+        {
+            "event_type": "sampled",
+            "occurred_at": f"{sampled_at}T09:00:00+03:30",
+            "actor": "Synthetic QA sampler",
+            "location": "Synthetic supplier warehouse",
+            "seal_id": f"SEAL-{ingredient_id}",
+        },
+        {
+            "event_type": "received_by_lab",
+            "occurred_at": f"{sampled_at}T11:00:00+03:30",
+            "actor": "Synthetic lab intake",
+            "location": "Synthetic laboratory",
+            "seal_id": f"SEAL-{ingredient_id}",
+        },
+    ]
+    dossier["laboratory_report"]["accreditation"] = {
+        "status": "independently_verified",
+        "verified_by": "Synthetic test reviewer",
+        "verification_reference": "Synthetic registry check",
+        "verified_on": "2026-11-06",
+    }
+    intake_review = {
+        "schema_version": 1,
+        "receipt_id": f"RECEIPT-{ingredient_id}",
+        "received_at": f"{dossier['receipt_date']}T10:00:00+03:30",
+        "reviewer": "Synthetic intake reviewer",
+        "required_documents": [],
+        "documents": [],
+        "required_quality_metrics": [{
+            "metric_id": "aflatoxin_b1",
+            "requirement_reference": "SYNTHETIC-TEST-CHECKLIST",
+        }],
+        "physical_inspections": [{
+            "check_id": "packaging_integrity",
+            "requirement_reference": "SYNTHETIC-TEST-CHECKLIST",
+            "result": "pass",
+            "checked_by": "Synthetic intake reviewer",
+            "checked_at": f"{dossier['receipt_date']}T09:00:00+03:30",
+        }],
+    }
+    return {"dossier": dossier, "intake_review": intake_review}
+
+
+def test_pipeline_requires_complete_intake_reviews_for_every_selected_sample():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    intake_records = [
+        lot_intake_record_for(catalog_data, "corn"),
+        lot_intake_record_for(catalog_data, "soy"),
+    ]
+    report = run_formulation_pipeline(
+        profile_id=profile_id,
+        phase_id="starter",
+        phase_observation={"age_days": 5},
+        requirements=[requirement(profile_id, "starter")],
+        ingredient_catalog=catalog_data,
+        sample_selection=selection(),
+        batch_weight_kg=100,
+        lot_intake_reviews=intake_records,
+        require_lot_intake_reviews=True,
+    )
+    assert report["status"] == "success"
+    assert report["lot_traceability"]["status"] == "all_selected_samples_linked_and_intake_complete"
+    assert report["lot_traceability"]["linked_selected_sample_count"] == 2
+    assert report["lot_traceability"]["human_disposition_required"] is True
+    assert report["lot_traceability"]["release_status"] == "not_authorized_by_software"
+    assert all(
+        item["intake_review"]["review_status"] == "complete_for_authorized_human_decision"
+        for item in report["lot_traceability"]["links"]
+    )
+    assert all(item["safety_status"] == "not_assessed" for item in report["lot_traceability"]["links"])
+
+
+def test_pipeline_blocks_selected_sample_with_intake_hold():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    intake_records = [
+        lot_intake_record_for(catalog_data, "corn"),
+        lot_intake_record_for(catalog_data, "soy"),
+    ]
+    intake_records[1]["intake_review"]["required_documents"] = [{
+        "document_type": "delivery_note",
+        "requirement_reference": "SYNTHETIC-REQUIRED-DOCUMENT",
+    }]
+    with pytest.raises(FormulationPipelineError, match="on hold for human review"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_intake_reviews=intake_records,
+            require_lot_intake_reviews=True,
+        )
+
+
+def test_pipeline_blocks_empty_unconfigured_intake_checklist():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    intake_records = [
+        lot_intake_record_for(catalog_data, "corn"),
+        lot_intake_record_for(catalog_data, "soy"),
+    ]
+    intake_records[0]["intake_review"]["required_quality_metrics"] = []
+    intake_records[0]["intake_review"]["physical_inspections"] = []
+    with pytest.raises(FormulationPipelineError, match="on hold for human review"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_intake_reviews=intake_records,
+            require_lot_intake_reviews=True,
+        )
+
+
+def test_pipeline_blocks_if_any_selected_sample_has_no_intake_review():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    intake_records = [lot_intake_record_for(catalog_data, "corn")]
+    with pytest.raises(FormulationPipelineError, match="lack matching records"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_intake_reviews=intake_records,
+            require_lot_intake_reviews=True,
+        )
+
+
+def test_pipeline_rejects_conflicting_lot_gate_flags():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(FormulationPipelineError, match="without require_lot_dossiers"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalogue(),
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_dossiers=[],
+            require_lot_dossiers=True,
+            require_lot_intake_reviews=True,
+        )
+
+
 def test_pipeline_reports_lot_gate_disabled_by_default():
     profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
     report = run_formulation_pipeline(
