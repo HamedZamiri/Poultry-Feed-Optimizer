@@ -80,6 +80,25 @@ def build_lot_disposition(
     received_at = _aware_timestamp(intake_report.get("received_at"), "intake_report.received_at")
     if decided_at < received_at:
         raise IngredientDispositionError("disposition.decided_at cannot precede intake_report.received_at.")
+    evidence_timestamps = []
+    for section_name, item_key, timestamp_key in (
+        ("document_review", "items", "verified_at"),
+        ("physical_inspection", "items", "checked_at"),
+    ):
+        section = intake_report.get(section_name, {})
+        items = section.get(item_key, []) if isinstance(section, Mapping) else []
+        if not isinstance(items, list):
+            raise IngredientDispositionError(f"intake_report.{section_name}.items must be a list.")
+        for item in items:
+            if isinstance(item, Mapping) and item.get(timestamp_key) is not None:
+                evidence_timestamps.append(
+                    _aware_timestamp(item[timestamp_key], f"intake_report.{section_name}.{timestamp_key}")
+                )
+    latest_evidence_at = max(evidence_timestamps) if evidence_timestamps else received_at
+    if decided_at < latest_evidence_at:
+        raise IngredientDispositionError(
+            "disposition.decided_at cannot precede the latest recorded document verification or physical inspection."
+        )
     reason = _required_text(disposition, "reason", "disposition")
 
     raw_evidence = disposition.get("evidence_references")
@@ -117,6 +136,7 @@ def build_lot_disposition(
         "authorization_reference": authorization_reference,
         "authorization_status": "asserted_not_independently_verified",
         "decided_at": decided_at.isoformat(),
+        "latest_recorded_intake_evidence_at": latest_evidence_at.isoformat(),
         "reason": reason,
         "evidence_references": evidence,
         "intake_review_status_at_decision": intake_status,
