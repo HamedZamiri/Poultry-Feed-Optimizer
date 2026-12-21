@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "execution_id": "EXEC-2026-001",
+  "order_id": "PO-2026-001",
+  "batch_id": "BATCH-2026-001",
+  "status": "completed",
+  "operator": "Shift operator",
+  "started_at": "2026-12-23T08:00:00+03:30",
+  "ended_at": "2026-12-23T10:00:00+03:30",
+  "weighments": [
+    {
+      "event_id": "ISSUE-001",
+      "reservation_id": "RES-PO-2026-001-corn-1",
+      "ingredient_id": "corn",
+      "lot_id": "CORN-LOT-001",
+      "location": "Silo A",
+      "actual_quantity_kg": 980,
+      "measured_at": "2026-12-23T08:15:00+03:30",
+      "scale_ticket_id": "SCALE-001"
+    }
+  ],
+  "finished_product_quantity_kg": 970,
+  "recorded_process_loss_kg": 5
+}
