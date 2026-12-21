@@ -85,8 +85,7 @@
           "enum": [
             "measured",
             "predicted",
-            "calculated",
-            "literature_reference"
+            "calculated"
           ]
         },
         "unit": {
