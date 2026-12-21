@@ -289,8 +289,9 @@ def propose_batch_dispatch(
     package_count = int(package_count_decimal)
     if package_count > batch.get("package_count_remaining", 0):
         raise FinishedGoodsError("Dispatch quantity exceeds remaining packages.")
+    dispatch_ref = _string(dispatch_reference, "dispatch_reference")
     event = {
-        "event_id": f"EV-DISPATCH-{_string(dispatch_reference, "dispatch_reference")}",
+        "event_id": f"EV-DISPATCH-{dispatch_ref}",
         "event_type": "dispatch", "occurred_at": _timestamp(occurred_at, "occurred_at").isoformat(),
         "actor": _string(actor, "actor"), "batch_id": batch_id,
         "order_id": _string(batch.get("order_id"), "batch.order_id"),
@@ -299,7 +300,7 @@ def propose_batch_dispatch(
         "quantity_kg": float(quantity), "package_count": package_count,
         "product_code": _string(batch.get("product_code"), "batch.product_code"),
         "location": _string(location, "location"),
-        "dispatch_reference": _string(dispatch_reference, "dispatch_reference"),
+        "dispatch_reference": dispatch_ref,
         "reference": _string(reference, "reference"),
     }
     return {"schema_version": 1, "status": "proposed_pending_ledger_commit", "event": event, "inventory_mutated": False}
