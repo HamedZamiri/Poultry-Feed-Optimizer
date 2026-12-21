@@ -90,8 +90,8 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             raise IngredientInventoryError(f"Duplicate event_id '{event_id}'.")
         seen_event_ids.add(event_id)
         event_type = event.get("event_type")
-        if event_type not in {"receipt", "disposition", "issue"}:
-            raise IngredientInventoryError(f"{label}.event_type must be receipt, disposition, or issue.")
+        if event_type not in {"receipt", "disposition", "issue", "transfer", "reservation", "reservation_release", "return", "adjustment"}:
+            raise IngredientInventoryError(f"{label}.event_type is not a supported inventory event.")
         occurred_at = _timestamp(event.get("occurred_at"), f"{label}.occurred_at")
         if occurred_at.date() > evaluated_on:
             raise IngredientInventoryError(f"{label}.occurred_at is after as_of_date.")
@@ -124,6 +124,8 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
                 "receipt_id": receipt_id,
                 "supplier_id": supplier_id,
                 "location": location,
+                "location_balances": {location: quantity},
+                "reservations": {},
                 "receipt_quantity": quantity,
                 "expiry_date": expiry,
                 "received_at": occurred_at,
@@ -132,6 +134,10 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
                 "disposition_at": None,
                 "issued_quantity": Decimal("0"),
                 "issues": [],
+                "issue_records": {},
+                "transfers": [],
+                "returns": [],
+                "adjustments": [],
             }
             continue
 
@@ -142,6 +148,92 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             raise IngredientInventoryError(f"{label} references lot '{ingredient_id}/{lot_id}' before its receipt.")
         if occurred_at < lot["received_at"]:
             raise IngredientInventoryError(f"{label}.occurred_at cannot precede receipt.")
+
+        if event_type == "transfer":
+            source = _text(event.get("source_location"), f"{label}.source_location")
+            destination = _text(event.get("destination_location"), f"{label}.destination_location")
+            if source == destination:
+                raise IngredientInventoryError(f"{label} source and destination locations must differ.")
+            quantity = _quantity(event.get("quantity_kg"), f"{label}.quantity_kg")
+            if lot["disposition"] is None or lot["disposition"]["decision"] != "accepted_for_use":
+                raise IngredientInventoryError(f"Lot '{lot_id}' cannot be transferred before human acceptance.")
+            if lot["expiry_date"] is not None and occurred_at.date() > lot["expiry_date"]:
+                raise IngredientInventoryError(f"Lot '{lot_id}' cannot be transferred after expiry.")
+            source_balance = lot["location_balances"].get(source, Decimal("0"))
+            reserved = sum(item["remaining_kg"] for item in lot["reservations"].values() if item["location"] == source)
+            if quantity > source_balance - reserved:
+                raise IngredientInventoryError(f"{label} transfer exceeds unreserved stock at '{source}'.")
+            lot["location_balances"][source] = source_balance - quantity
+            lot["location_balances"][destination] = lot["location_balances"].get(destination, Decimal("0")) + quantity
+            lot["transfers"].append({"event_id": event_id, "quantity_kg": quantity, "occurred_at": occurred_at, "actor": actor, "source_location": source, "destination_location": destination, "reference": _text(event.get("reference"), f"{label}.reference")})
+            continue
+
+        if event_type == "reservation":
+            reservation_id = _text(event.get("reservation_id"), f"{label}.reservation_id")
+            if reservation_id in lot["reservations"]:
+                raise IngredientInventoryError(f"Duplicate reservation_id '{reservation_id}'.")
+            location = _text(event.get("location"), f"{label}.location")
+            order_reference = _text(event.get("order_reference"), f"{label}.order_reference")
+            quantity = _quantity(event.get("quantity_kg"), f"{label}.quantity_kg")
+            if lot["disposition"] is None or lot["disposition"]["decision"] != "accepted_for_use":
+                raise IngredientInventoryError(f"Lot '{lot_id}' cannot be reserved before human acceptance.")
+            if lot["expiry_date"] is not None and occurred_at.date() > lot["expiry_date"]:
+                raise IngredientInventoryError(f"Lot '{lot_id}' cannot be reserved after expiry.")
+            balance = lot["location_balances"].get(location, Decimal("0"))
+            reserved = sum(item["remaining_kg"] for item in lot["reservations"].values() if item["location"] == location)
+            if quantity > balance - reserved:
+                raise IngredientInventoryError(f"{label} reservation exceeds unreserved stock at '{location}'.")
+            lot["reservations"][reservation_id] = {"location": location, "order_reference": order_reference, "quantity_kg": quantity, "remaining_kg": quantity, "occurred_at": occurred_at, "actor": actor}
+            continue
+
+        if event_type == "reservation_release":
+            reservation_id = _text(event.get("reservation_id"), f"{label}.reservation_id")
+            reservation = lot["reservations"].get(reservation_id)
+            if reservation is None:
+                raise IngredientInventoryError(f"{label} references an unknown reservation.")
+            quantity = _quantity(event.get("quantity_kg"), f"{label}.quantity_kg")
+            if quantity > reservation["remaining_kg"]:
+                raise IngredientInventoryError(f"{label} releases more than the remaining reservation.")
+            reservation["remaining_kg"] -= quantity
+            reservation.setdefault("releases", []).append({"event_id": event_id, "quantity_kg": quantity, "occurred_at": occurred_at, "actor": actor, "reference": _text(event.get("reference"), f"{label}.reference")})
+            continue
+
+        if event_type == "return":
+            issue_event_id = _text(event.get("issue_event_id"), f"{label}.issue_event_id")
+            issue_record = lot["issue_records"].get(issue_event_id)
+            if issue_record is None:
+                raise IngredientInventoryError(f"{label} references an unknown issue event.")
+            quantity = _quantity(event.get("quantity_kg"), f"{label}.quantity_kg")
+            if quantity > issue_record["returnable_kg"]:
+                raise IngredientInventoryError(f"{label} return exceeds the unreturned quantity of its issue.")
+            if lot["expiry_date"] is not None and occurred_at.date() > lot["expiry_date"]:
+                raise IngredientInventoryError(f"Lot '{lot_id}' cannot be returned to usable stock after expiry.")
+            location = _text(event.get("location"), f"{label}.location")
+            issue_record["returnable_kg"] -= quantity
+            lot["location_balances"][location] = lot["location_balances"].get(location, Decimal("0")) + quantity
+            lot["returns"].append({"event_id": event_id, "issue_event_id": issue_event_id, "quantity_kg": quantity, "occurred_at": occurred_at, "actor": actor, "location": location, "reference": _text(event.get("reference"), f"{label}.reference")})
+            continue
+
+        if event_type == "adjustment":
+            direction = event.get("direction")
+            if direction not in {"increase", "decrease"}:
+                raise IngredientInventoryError(f"{label}.direction must be increase or decrease.")
+            location = _text(event.get("location"), f"{label}.location")
+            quantity = _quantity(event.get("quantity_kg"), f"{label}.quantity_kg")
+            reason = _text(event.get("reason"), f"{label}.reason")
+            approved_by = _text(event.get("approved_by"), f"{label}.approved_by")
+            authorization_reference = _text(event.get("authorization_reference"), f"{label}.authorization_reference")
+            source_reference = _text(event.get("source_reference"), f"{label}.source_reference")
+            balance = lot["location_balances"].get(location, Decimal("0"))
+            reserved = sum(item["remaining_kg"] for item in lot["reservations"].values() if item["location"] == location)
+            if direction == "decrease":
+                if quantity > balance - reserved:
+                    raise IngredientInventoryError(f"{label} decrease would consume reserved or unavailable stock.")
+                lot["location_balances"][location] = balance - quantity
+            else:
+                lot["location_balances"][location] = balance + quantity
+            lot["adjustments"].append({"event_id": event_id, "direction": direction, "quantity_kg": quantity, "occurred_at": occurred_at, "actor": actor, "approved_by": approved_by, "authorization_reference": authorization_reference, "source_reference": source_reference, "reason": reason, "location": location})
+            continue
 
         if event_type == "disposition":
             if lot["disposition"] is not None:
@@ -177,34 +269,42 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
 
         quantity = _quantity(event.get("quantity_kg"), f"{label}.quantity_kg")
         reference = _text(event.get("reference"), f"{label}.reference")
+        location = _text(event.get("location", lot["location"]), f"{label}.location")
         if lot["disposition"] is None:
             raise IngredientInventoryError(f"Lot '{lot_id}' is quarantined; no human disposition is recorded.")
         if lot["disposition"]["decision"] != "accepted_for_use":
-            raise IngredientInventoryError(
-                f"Lot '{lot_id}' is blocked by human disposition '{lot['disposition']['decision']}'."
-            )
+            raise IngredientInventoryError(f"Lot '{lot_id}' is blocked by human disposition '{lot['disposition']['decision']}'.")
         if occurred_at < lot["disposition_at"]:
             raise IngredientInventoryError(f"{label}.occurred_at cannot precede human disposition.")
         if lot["expiry_date"] is not None and occurred_at.date() > lot["expiry_date"]:
             raise IngredientInventoryError(f"Lot '{lot_id}' was expired at the issue event.")
-        new_issued = lot["issued_quantity"] + quantity
-        if new_issued > lot["receipt_quantity"]:
-            raise IngredientInventoryError(
-                f"Issue exceeds received stock for lot '{lot_id}' (available before issue: "
-                f"{lot['receipt_quantity'] - lot['issued_quantity']} kg)."
-            )
-        lot["issued_quantity"] = new_issued
-        lot["issues"].append({
-            "event_id": event_id,
-            "quantity_kg": quantity,
-            "occurred_at": occurred_at,
-            "actor": actor,
-            "reference": reference,
-        })
+        reservation_id = event.get("reservation_id")
+        if reservation_id is not None:
+            reservation = lot["reservations"].get(_text(reservation_id, f"{label}.reservation_id"))
+            if reservation is None or reservation["location"] != location:
+                raise IngredientInventoryError(f"{label} reservation does not match the issue lot/location.")
+            if quantity > reservation["remaining_kg"]:
+                raise IngredientInventoryError(f"{label} issue exceeds the remaining reserved quantity.")
+            reservation["remaining_kg"] -= quantity
+        else:
+            reserved = sum(item["remaining_kg"] for item in lot["reservations"].values() if item["location"] == location)
+            balance = lot["location_balances"].get(location, Decimal("0"))
+            if quantity > balance - reserved:
+                raise IngredientInventoryError(f"Issue exceeds unreserved stock at '{location}'.")
+        location_balance = lot["location_balances"].get(location, Decimal("0"))
+        if quantity > location_balance:
+            raise IngredientInventoryError(f"Issue exceeds book balance at '{location}'.")
+        lot["location_balances"][location] = location_balance - quantity
+        lot["issued_quantity"] += quantity
+        issue_record = {"event_id": event_id, "quantity_kg": quantity, "returnable_kg": quantity, "occurred_at": occurred_at, "actor": actor, "reference": reference, "location": location, "reservation_id": reservation_id}
+        lot["issues"].append(issue_record)
+        lot["issue_records"][event_id] = issue_record
 
     lot_reports = []
     for lot in lots.values():
-        balance = lot["receipt_quantity"] - lot["issued_quantity"]
+        balance = sum(lot["location_balances"].values(), Decimal("0"))
+        reserved_total = sum((item["remaining_kg"] for item in lot["reservations"].values()), Decimal("0"))
+        unreserved_balance = balance - reserved_total
         expired = lot["expiry_date"] is not None and evaluated_on > lot["expiry_date"]
         if lot["disposition"] is None:
             status = "quarantined_pending_human_disposition"
@@ -222,13 +322,21 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             "receipt_id": lot["receipt_id"],
             "supplier_id": lot["supplier_id"],
             "sample_id": lot["disposition"]["sample_id"] if lot["disposition"] else None,
+            "receipt_date": lot["received_at"].date().isoformat(),
             "location": lot["location"],
+            "location_balances_kg": {key: float(value) for key, value in sorted(lot["location_balances"].items())},
+            "reserved_quantity_kg": float(reserved_total),
+            "unreserved_balance_kg": float(unreserved_balance),
+            "reservations": [{"reservation_id": key, "location": item["location"], "order_reference": item["order_reference"], "reserved_quantity_kg": float(item["quantity_kg"]), "remaining_reserved_kg": float(item["remaining_kg"])} for key, item in sorted(lot["reservations"].items())],
+            "transfer_events": [{"event_id": item["event_id"], "quantity_kg": float(item["quantity_kg"]), "occurred_at": item["occurred_at"].isoformat(), "actor": item["actor"], "source_location": item["source_location"], "destination_location": item["destination_location"], "reference": item["reference"]} for item in lot["transfers"]],
+            "return_events": [{"event_id": item["event_id"], "issue_event_id": item["issue_event_id"], "quantity_kg": float(item["quantity_kg"]), "occurred_at": item["occurred_at"].isoformat(), "actor": item["actor"], "location": item["location"], "reference": item["reference"]} for item in lot["returns"]],
+            "adjustment_events": [{"event_id": item["event_id"], "direction": item["direction"], "quantity_kg": float(item["quantity_kg"]), "occurred_at": item["occurred_at"].isoformat(), "actor": item["actor"], "approved_by": item["approved_by"], "authorization_reference": item["authorization_reference"], "source_reference": item["source_reference"], "reason": item["reason"], "location": item["location"]} for item in lot["adjustments"]],
             "receipt_quantity_kg": float(lot["receipt_quantity"]),
             "issued_quantity_kg": float(lot["issued_quantity"]),
             "book_balance_kg": float(balance),
             "expiry_date": lot["expiry_date"].isoformat() if lot["expiry_date"] else None,
             "inventory_status": status,
-            "available_to_issue_kg": float(balance) if status == "available" else 0.0,
+            "available_to_issue_kg": float(unreserved_balance) if status == "available" else 0.0,
             "human_disposition": (
                 {
                     "decision_id": lot["disposition"]["decision_id"],
@@ -275,3 +383,35 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             "Physical stock, safety, regulatory conformity, software release, warehouse controls and ERP/accounting balances are not verified."
         ),
     }
+
+
+def plan_fefo_allocations(inventory_report: Any, *, ingredient_id: str, required_kg: Any) -> dict[str, Any]:
+    """Plan a non-reserving FEFO allocation from available lot book balances."""
+    ingredient = _text(ingredient_id, "ingredient_id")
+    required = _quantity(required_kg, "required_kg")
+    if not isinstance(inventory_report, Mapping) or not isinstance(inventory_report.get("lots"), list):
+        raise IngredientInventoryError("inventory_report must contain a lots list.")
+    candidates = [
+        item for item in inventory_report["lots"]
+        if isinstance(item, Mapping) and item.get("ingredient_id") == ingredient
+        and item.get("inventory_status") == "available"
+        and isinstance(item.get("available_to_issue_kg"), (int, float))
+        and item["available_to_issue_kg"] > 0
+    ]
+    candidates.sort(key=lambda item: (
+        item.get("expiry_date") is None,
+        item.get("expiry_date") or "9999-12-31",
+        item.get("receipt_date") or "9999-12-31",
+        item.get("lot_id") or "",
+    ))
+    remaining = required
+    allocations = []
+    for lot in candidates:
+        available = Decimal(str(lot["available_to_issue_kg"]))
+        take = min(available, remaining)
+        if take > 0:
+            allocations.append({"ingredient_id": ingredient, "lot_id": lot["lot_id"], "sample_id": lot.get("sample_id"), "quantity_kg": float(take), "expiry_date": lot.get("expiry_date"), "location_balances_kg": lot.get("location_balances_kg", {})})
+            remaining -= take
+        if remaining <= 0:
+            break
+    return {"ingredient_id": ingredient, "required_kg": float(required), "allocated_kg": float(required - remaining), "shortfall_kg": float(remaining), "fully_allocated": remaining == 0, "allocation_policy": "FEFO", "allocations": allocations, "notice": "Planning only: this function does not append reservation or issue events and does not lock stock."}
