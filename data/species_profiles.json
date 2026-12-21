@@ -52,9 +52,9 @@
         {"phase_id":"pre_lay","label":"Pre-Lay","phase_type":"layer_rearing","target_body_weight_g":{"min":1357,"max":1434},"selection_basis":"body_weight_g","notes":"Do not feed before 15 weeks; do not continue beyond first egg. Follow the source guide's calcium caution."},
         {"phase_id":"peaking","label":"Peaking","phase_type":"layer_production","hen_day_production_pct":{"min":null,"max":null},"trigger":"first egg until production drops 2 percentage points below peak","selection_basis":"hen_day_production_pct"},
         {"phase_id":"layer_2","label":"Layer 2","phase_type":"layer_production","hen_day_production_pct":{"min":92,"max":null},"trigger":"2 percentage points below peak to 92%","selection_basis":"hen_day_production_pct"},
-        {"phase_id":"layer_3","label":"Layer 3","phase_type":"layer_production","hen_day_production_pct":{"min":89,"max":91},"trigger":"91-89% hen-day production","selection_basis":"hen_day_production_pct"},
-        {"phase_id":"layer_4","label":"Layer 4","phase_type":"layer_production","hen_day_production_pct":{"min":85,"max":88},"trigger":"88-85% hen-day production","selection_basis":"hen_day_production_pct"},
-        {"phase_id":"layer_5","label":"Layer 5","phase_type":"layer_production","hen_day_production_pct":{"min":0,"max":84},"trigger":"less than 85% hen-day production","selection_basis":"hen_day_production_pct"}
+        {"phase_id":"layer_3","label":"Layer 3","phase_type":"layer_production","hen_day_production_pct":{"min":88,"max":91},"trigger":"91-88% hen-day production (Economical Performance)","selection_basis":"hen_day_production_pct"},
+        {"phase_id":"layer_4","label":"Layer 4","phase_type":"layer_production","hen_day_production_pct":{"min":83,"max":87},"trigger":"87-83% hen-day production (Economical Performance)","selection_basis":"hen_day_production_pct"},
+        {"phase_id":"layer_5","label":"Layer 5","phase_type":"layer_production","hen_day_production_pct":{"min":0,"max":82.999999},"trigger":"less than 83% hen-day production (Economical Performance)","selection_basis":"hen_day_production_pct"}
       ]
     }
   ]
