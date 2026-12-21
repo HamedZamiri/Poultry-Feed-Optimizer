@@ -138,7 +138,7 @@ def test_dispatch_cannot_exceed_stock_or_package_count():
         "occurred_at": "2026-12-07T08:00:00+03:30", "actor": "Dispatch operator",
         "batch_id": "BATCH-001", "order_id": "PO-001",
         "customer_id": "CUSTOMER-01", "customer_order_id": "SO-001",
-        "quantity_kg": 180, "package_count": 18, "product_code": "BROILER-STARTER-01",
+        "reservation_id": "SALES-RES-001", "quantity_kg": 180, "package_count": 18, "product_code": "BROILER-STARTER-01",
         "location": "Finished Goods A", "dispatch_reference": "DN-001", "reference": "SO-001",
     }
     reservation_event = reservation_for(receipt, quantity_kg=170)
