@@ -6,6 +6,7 @@ from datetime import date
 from typing import Any, Mapping
 
 from src.ingredient_catalog import build_selected_ingredient_matrix
+from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.manufacturing import simulate_manufacturing
@@ -38,6 +39,8 @@ def run_formulation_pipeline(
     feed_intake: Mapping[str, Any] | None = None,
     allow_provisional_reference_basis: bool = False,
     compliance_evaluation_date: str | None = None,
+    lot_dossiers: list[Mapping[str, Any]] | None = None,
+    require_lot_dossiers: bool = False,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -89,6 +92,51 @@ def run_formulation_pipeline(
         matrix, selected_samples = build_selected_ingredient_matrix(
             ingredient_catalog, sample_selection, constraints_with_metadata
         )
+        lot_traceability = {
+            "enabled": bool(require_lot_dossiers),
+            "status": "not_required",
+            "linked_selected_sample_count": 0,
+            "links": [],
+            "notice": "Lot dossier checks are optional and do not assess safety or approve lot release.",
+        }
+        if require_lot_dossiers:
+            if not isinstance(lot_dossiers, list) or not lot_dossiers:
+                raise FormulationPipelineError(
+                    "require_lot_dossiers is true; a non-empty lot_dossiers list is required."
+                )
+            try:
+                link_report = validate_catalog_lot_links(ingredient_catalog, lot_dossiers)
+            except CatalogLotLinkError as exc:
+                raise FormulationPipelineError(f"Lot traceability gate failed: {exc}") from exc
+            linked = {
+                (item["ingredient_id"], item["sample_id"]): item
+                for item in link_report["links"]
+            }
+            missing_selected = [
+                f"{ingredient_id}/{sample_info['sample_id']}"
+                for ingredient_id, sample_info in selected_samples.items()
+                if (ingredient_id, sample_info["sample_id"]) not in linked
+            ]
+            if missing_selected:
+                raise FormulationPipelineError(
+                    "Lot traceability gate failed; selected samples lack matching dossiers: "
+                    + ", ".join(sorted(missing_selected))
+                )
+            selected_links = [
+                linked[(ingredient_id, sample_info["sample_id"])]
+                for ingredient_id, sample_info in selected_samples.items()
+            ]
+            lot_traceability = {
+                "enabled": True,
+                "status": "all_selected_samples_linked",
+                "linked_selected_sample_count": len(selected_links),
+                "links": selected_links,
+                "unlinked_catalog_samples": link_report["unlinked_catalog_samples"],
+                "notice": (
+                    "Selected sample identity and provenance matched a structurally valid dossier. "
+                    "This is not a safety, legal compliance, acceptance, or lot-release decision."
+                ),
+            }
         optimizer_ingredients, optimizer_constraints = prepare_optimizer_inputs(
             matrix, constraints_with_metadata
         )
@@ -137,6 +185,7 @@ def run_formulation_pipeline(
             "quantities_kg": deepcopy(optimized.quantities),
             "nutrients": deepcopy(optimized.nutrient_values),
             "selected_ingredient_samples": deepcopy(selected_samples),
+            "lot_traceability": deepcopy(lot_traceability),
             "regulatory_compliance": {
                 "jurisdiction": "IR",
                 "evaluation_date": compliance_date,
@@ -155,6 +204,7 @@ def run_formulation_pipeline(
                 "Ingredient cost excludes manufacturing, transport, storage, and other operating costs.",
                 "Ingredient quality indicators are traceability/review evidence only; they are not optimizer inputs or feed-safety certification.",
                 "Iranian regulatory compliance is source-gated; no unverified legal thresholds are activated, and not_assessed is not a pass.",
+                "Optional lot traceability verifies sample/lot/report identity only; it does not assess safety or authorize lot release.",
             ],
         }
     except FormulationPipelineError:
