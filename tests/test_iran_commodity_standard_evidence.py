@@ -38,3 +38,12 @@ def test_soybean_meal_categories_and_processing_indicators_are_distinct():
         "protein_solubility_in_KOH", "protein_dispersibility_index", "trypsin_inhibitor"
     }
     assert soy["year"] == 2015
+
+
+def test_barley_standard_47_is_not_misclassified_as_feed_specification():
+    profile = json.loads((ROOT / "data/iran_feed_regulations.json").read_text(encoding="utf-8"))
+    barley = next(item for item in profile["documents"] if item["standard_number"] == "47")
+    assert barley["document_type"] == "code_of_practice"
+    assert "آیین کار تولید" in barley["title_fa"]
+    assert "not a feed-grade barley specification" in barley["scope"]
+    assert profile["rules"] == []
