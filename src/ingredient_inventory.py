@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
-import math
 from typing import Any, Mapping
 
 from src.ingredient_intake import IngredientIntakeError, build_lot_intake_review
@@ -218,6 +217,7 @@ def evaluate_inventory_ledger(ledger: Any, *, as_of_date: str) -> dict[str, Any]
             "lot_id": lot["lot_id"],
             "receipt_id": lot["receipt_id"],
             "supplier_id": lot["supplier_id"],
+            "sample_id": lot["disposition"]["sample_id"] if lot["disposition"] else None,
             "location": lot["location"],
             "receipt_quantity_kg": float(lot["receipt_quantity"]),
             "issued_quantity_kg": float(lot["issued_quantity"]),
