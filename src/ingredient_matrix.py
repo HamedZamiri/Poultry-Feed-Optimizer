@@ -10,7 +10,7 @@ from copy import deepcopy
 import math
 import numbers
 
-from src.nutrient_requirements import NUTRIENT_DEFINITIONS, _validate_source
+from src.nutrient_requirements import NUTRIENT_DEFINITIONS, NutrientRequirementError, _validate_source
 
 
 class IngredientMatrixError(ValueError):
