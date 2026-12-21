@@ -38,11 +38,19 @@ def config():
                 "sampled_at": "2026-11-01",
                 "moisture_fraction": 0.12,
                 "laboratory": "Example lab",
+                "analysis_report": {
+                    "report_id": f"LAB-{ingredient_id}-001",
+                    "analysis_date": "2026-11-05",
+                    "report_reference": f"Synthetic CLI test report for {ingredient_id}",
+                    "report_uri": None,
+                },
                 "supplier": "Example supplier",
                 "lot_id": f"LOT-{ingredient_id}",
                 "nutrient_analyses": {
                     "lysine_sid": {
                         "value": lysine,
+                        "analysis_method": "Synthetic CLI test method",
+                        "result_type": "measured",
                         "unit": "g/kg",
                         "basis": "as_fed",
                         "analytical_form": "digestible",
