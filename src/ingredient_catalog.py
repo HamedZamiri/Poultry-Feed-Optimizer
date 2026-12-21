@@ -200,6 +200,7 @@ def build_selected_ingredient_matrix(
         })
         sample_metadata[ingredient_id] = {
             "sample_id": sample_id,
+            "ingredient_class": item["ingredient_class"],
             "sampled_at": sample["sampled_at"],
             "moisture_fraction": sample["moisture_fraction"],
             "laboratory": sample["laboratory"],
