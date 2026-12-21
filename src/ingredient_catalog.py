@@ -7,6 +7,7 @@ import numbers
 from typing import Any, Mapping
 
 from src.ingredient_matrix import IngredientMatrixError, validate_ingredient_matrix
+from src.ingredient_quality import validate_quality_indicators
 
 
 class IngredientCatalogError(ValueError):
@@ -35,6 +36,11 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
         if not isinstance(item, Mapping):
             raise IngredientCatalogError(f"Ingredient {index} must be an object.")
         ingredient_id, name = item.get("ingredient_id"), item.get("name")
+        ingredient_class = item.get("ingredient_class")
+        if ingredient_class is not None and (
+            not isinstance(ingredient_class, str) or not ingredient_class.strip()
+        ):
+            raise IngredientCatalogError(f"{ingredient_id or index}.ingredient_class must be a non-empty string when supplied.")
         if not isinstance(ingredient_id, str) or not ingredient_id.strip() or ingredient_id in ids:
             raise IngredientCatalogError(f"Ingredient {index} has an invalid or duplicate ingredient_id.")
         if not isinstance(name, str) or not name.strip():
@@ -98,6 +104,11 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             analyses = sample.get("nutrient_analyses")
             if not isinstance(analyses, Mapping) or not analyses:
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.nutrient_analyses is required.")
+            quality = validate_quality_indicators(
+                sample.get("quality_indicators", []),
+                ingredient_class=ingredient_class,
+                report_id=report_id,
+            )
             clean_samples.append({
                 "sample_id": sample_id,
                 "sampled_at": sampled_at,
@@ -112,6 +123,8 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 "supplier": sample.get("supplier"),
                 "lot_id": sample.get("lot_id"),
                 "nutrient_analyses": dict(analyses),
+                "quality_indicators": quality["indicators"],
+                "quality_indicator_warnings": quality["warnings"],
             })
         price_as_of = item.get("price_as_of")
         if not isinstance(price_as_of, str):
@@ -129,6 +142,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
         clean.append({
             "ingredient_id": ingredient_id,
             "name": name,
+            "ingredient_class": ingredient_class,
             "price_per_kg": price,
             "price_currency": currency.upper(),
             "price_as_of": price_as_of,
@@ -187,6 +201,8 @@ def build_selected_ingredient_matrix(
             "moisture_fraction": sample["moisture_fraction"],
             "laboratory": sample["laboratory"],
             "analysis_report": sample["analysis_report"],
+            "quality_indicators": sample["quality_indicators"],
+            "quality_indicator_warnings": sample["quality_indicator_warnings"],
             "supplier": sample["supplier"],
             "lot_id": sample["lot_id"],
             "price_currency": item["price_currency"],
