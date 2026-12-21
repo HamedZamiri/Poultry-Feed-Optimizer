@@ -19,7 +19,7 @@ Python 3.10+ and the dependencies in requirements.txt.
 ## Run
 Install dependencies with: python -m pip install -r requirements.txt
 Run the legacy educational demo with: `python -m src.main`
-Run an integrated species-aware formulation from a JSON request with: `python -m src.profile_main path/to/request.json --output path/to/report.json`
+Run an integrated species-aware formulation from a JSON request with: `python -m src.profile_main path/to/request.json --output path/to/report.json` (omit `requirements` to load source-backed phase requirements; supply `feed_intake` for layer daily-intake data and `allow_provisional_reference_basis: true` to acknowledge the provisional Ross basis)
 Run tests with: `pytest -q`
 
 ## Error handling
