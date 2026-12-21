@@ -6,6 +6,7 @@ from src.nutrient_requirements import (
     NutrientRequirementError,
     convert_daily_intake_to_concentration,
     validate_requirement,
+    build_optimizer_constraints,
 )
 
 
@@ -202,3 +203,90 @@ def test_requirement_returns_defensive_copy():
     clean = validate_requirement(data)
     clean["source"]["publisher"] = "changed"
     assert data["source"]["publisher"] == "Example technical publisher"
+
+
+
+def test_profile_scoped_requirements_build_optimizer_constraints():
+    data = requirement(
+        profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+        phase_id="starter",
+    )
+    constraints = build_optimizer_constraints(
+        [data],
+        profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+        phase_id="starter",
+    )
+    assert constraints["lysine_sid"]["min"] == 8.0
+    assert constraints["lysine_sid"]["unit"] == "g/kg"
+    assert constraints["lysine_sid"]["basis"] == "as_fed"
+    assert constraints["lysine_sid"]["digestibility_method"] == "SID"
+    assert constraints["lysine_sid"]["source"] == SOURCE
+
+
+def test_optimizer_constraint_adapter_rejects_cross_profile_requirements():
+    data = requirement(
+        profile_id="layer_hyline_brown_conventional_2025",
+        phase_id="starter_1",
+    )
+    with pytest.raises(NutrientRequirementError, match="profile_id does not match"):
+        build_optimizer_constraints(
+            [data],
+            profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+            phase_id="starter",
+        )
+
+
+def test_optimizer_constraint_adapter_rejects_cross_phase_requirements():
+    data = requirement(
+        profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+        phase_id="grower",
+    )
+    with pytest.raises(NutrientRequirementError, match="phase_id does not match"):
+        build_optimizer_constraints(
+            [data],
+            profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+            phase_id="starter",
+        )
+
+
+def test_optimizer_constraint_adapter_rejects_daily_intake_until_converted():
+    data = requirement(
+        profile_id="layer_hyline_brown_conventional_2025",
+        phase_id="layer_2",
+        measurement_basis="daily_intake_per_bird",
+        basis="per_bird_per_day",
+        unit="mg/bird/day",
+        min=800,
+    )
+    with pytest.raises(NutrientRequirementError, match="convert it using explicit feed intake"):
+        build_optimizer_constraints(
+            [data],
+            profile_id="layer_hyline_brown_conventional_2025",
+            phase_id="layer_2",
+        )
+
+
+def test_optimizer_constraint_adapter_rejects_duplicate_nutrients():
+    data = requirement(
+        profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+        phase_id="starter",
+    )
+    with pytest.raises(NutrientRequirementError, match="Duplicate nutrient"):
+        build_optimizer_constraints(
+            [data, copy.deepcopy(data)],
+            profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+            phase_id="starter",
+        )
+
+
+def test_optimizer_constraint_adapter_rejects_unknown_profile_phase_pair():
+    data = requirement(
+        profile_id="layer_hyline_brown_conventional_2025",
+        phase_id="starter",
+    )
+    with pytest.raises(NutrientRequirementError, match="Unknown profile/phase"):
+        build_optimizer_constraints(
+            [data],
+            profile_id="layer_hyline_brown_conventional_2025",
+            phase_id="starter",
+        )
