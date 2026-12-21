@@ -1,0 +1,113 @@
+"""Tests for exact ingredient catalogue to lot-dossier linking."""
+import copy
+
+import pytest
+
+from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
+from tests.test_ingredient_lot import dossier
+
+
+def catalog():
+    return {
+        "schema_version": 1,
+        "ingredients": [{
+            "ingredient_id": "corn",
+            "name": "Maize",
+            "ingredient_class": "cereal_grain",
+            "price_per_kg": 1.0,
+            "price_currency": "IRR",
+            "price_as_of": "2026-10-01",
+            "price_source": {"provider": "Example", "reference": "price-list", "retrieved_at": "2026-10-01"},
+            "inclusion_bounds_kg": {"min": 0, "max": 1000},
+            "samples": [{
+                "sample_id": "SAMPLE-001",
+                "sampled_at": "2026-10-02",
+                "moisture_fraction": 0.12,
+                "laboratory": "Example laboratory",
+                "analysis_report": {
+                    "report_id": "LAB-001",
+                    "analysis_date": "2026-10-06",
+                    "report_reference": "Report page 1",
+                    "report_uri": "https://example.org/report.pdf",
+                },
+                "supplier": {"supplier_id": "SUP-01", "name": "Example supplier"},
+                "lot_id": "CORN-LOT-2026-001",
+                "nutrient_analyses": {
+                    "crude_protein": {"value": 0.08, "unit": "kg/kg", "basis": "as_fed"}
+                },
+            }],
+        }],
+    }
+
+
+def test_exact_catalogue_sample_lot_supplier_and_report_link():
+    report = validate_catalog_lot_links(catalog(), [dossier()])
+    assert report["review_status"] == "all_supplied_dossiers_linked"
+    assert report["linked_dossier_count"] == 1
+    assert report["links"][0]["link_status"] == "identity_and_provenance_matched"
+    assert report["links"][0]["safety_status"] == "not_assessed"
+    assert report["unlinked_catalog_samples"] == []
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda c, d: d.update(ingredient_id="unknown"), "unknown ingredient_id"),
+    (lambda c, d: d["sample"].update(sample_id="OTHER"), "not present in the catalogue"),
+    (lambda c, d: d.update(lot_id="OTHER-LOT"), "lot_id does not match"),
+    (lambda c, d: d["supplier"].update(supplier_id="OTHER"), "supplier_id does not match"),
+    (lambda c, d: d["supplier"].update(name="Other supplier"), "supplier name does not match"),
+    (lambda c, d: d["laboratory_report"].update(report_id="OTHER"), "report_id does not match"),
+    (lambda c, d: d["laboratory_report"].update(report_date="2026-10-07"), "analysis_date does not match"),
+    (lambda c, d: d["laboratory_report"].update(report_reference="Other report"), "report_reference does not match"),
+    (lambda c, d: d["laboratory_report"].update(lab_name="Other laboratory"), "laboratory name does not match"),
+    (lambda c, d: d["sample"].update(sampled_at="2026-10-03"), "sampled_at does not match"),
+])
+def test_identity_or_provenance_mismatch_is_a_hard_error(mutate, match):
+    c, d = catalog(), dossier()
+    mutate(c, d)
+    with pytest.raises(CatalogLotLinkError, match=match):
+        validate_catalog_lot_links(c, [d])
+
+
+def test_missing_catalogue_lot_or_supplier_is_not_assumed_to_match():
+    c = catalog()
+    c["ingredients"][0]["samples"][0]["lot_id"] = None
+    with pytest.raises(CatalogLotLinkError, match="lot_id is required"):
+        validate_catalog_lot_links(c, [dossier()])
+    c = catalog()
+    c["ingredients"][0]["samples"][0]["supplier"] = None
+    with pytest.raises(CatalogLotLinkError, match="supplier by name"):
+        validate_catalog_lot_links(c, [dossier()])
+
+
+def test_duplicate_dossier_for_same_sample_is_rejected():
+    with pytest.raises(CatalogLotLinkError, match="Duplicate dossier for catalogue sample"):
+        validate_catalog_lot_links(catalog(), [dossier(), dossier()])
+
+
+def test_dossiers_must_be_nonempty_and_orphans_are_rejected():
+    with pytest.raises(CatalogLotLinkError, match="non-empty list"):
+        validate_catalog_lot_links(catalog(), [])
+    orphan = dossier()
+    orphan["ingredient_id"] = "other"
+    with pytest.raises(CatalogLotLinkError, match="unknown ingredient_id"):
+        validate_catalog_lot_links(catalog(), [orphan])
+
+
+def test_unlinked_catalog_samples_are_reported_but_not_failed_or_certified():
+    c = catalog()
+    c["ingredients"][0]["samples"].append({
+        **copy.deepcopy(c["ingredients"][0]["samples"][0]),
+        "sample_id": "SAMPLE-002",
+        "lot_id": "CORN-LOT-2026-002",
+    })
+    report = validate_catalog_lot_links(c, [dossier()])
+    assert report["review_status"] == "all_supplied_dossiers_linked"
+    assert report["unlinked_catalog_samples"] == [{"ingredient_id": "corn", "sample_id": "SAMPLE-002"}]
+    assert report["links"][0]["safety_status"] == "not_assessed"
+
+
+def test_string_supplier_catalog_entry_matches_by_exact_casefolded_name():
+    c = catalog()
+    c["ingredients"][0]["samples"][0]["supplier"] = "Example Supplier"
+    report = validate_catalog_lot_links(c, [dossier()])
+    assert report["linked_dossier_count"] == 1
