@@ -3,7 +3,56 @@ from copy import deepcopy
 import pytest
 
 from src.ingredient_inventory import IngredientInventoryError, evaluate_inventory_ledger
-from tests.test_ingredient_intake import dossier as base_dossier, intake as base_intake
+
+def base_dossier():
+    return {
+        "schema_version": 1, "jurisdiction": "IR",
+        "ingredient_id": "corn", "ingredient_class": "cereal_grain",
+        "lot_id": "CORN-LOT-2026-001",
+        "supplier": {"supplier_id": "SUP-01", "name": "Example supplier", "country": "IR"},
+        "receipt_date": "2026-10-01",
+        "sample": {"sample_id": "SAMPLE-001", "sampled_at": "2026-10-02",
+                   "sampling_method": "Composite sampling", "sampler": "QA technician",
+                   "sampling_plan_reference": "SOP-SAMPLE-01"},
+        "laboratory_report": {"report_id": "LAB-001", "lab_name": "Example lab",
+                              "report_date": "2026-10-06", "report_reference": "Report page 1",
+                              "accreditation": {"status": "claimed"}},
+        "results": [{"metric_id": "aflatoxin_b1", "value": 2.5, "unit": "ug/kg",
+                     "analysis_method": "LC-MS/MS", "result_type": "measured",
+                     "tested_at": "2026-10-05", "report_id": "LAB-001",
+                     "sample_id": "SAMPLE-001", "basis": "as_received"}],
+        "chain_of_custody": [{"event_type": "sampled", "occurred_at": "2026-10-02T09:00:00+03:30",
+                              "actor": "QA technician", "location": "Supplier warehouse"}],
+    }
+
+
+def base_intake():
+    return {
+        "schema_version": 1,
+        "receipt_id": "RECEIPT-001",
+        "received_at": "2026-10-01T10:00:00+03:30",
+        "reviewer": "QA reviewer",
+        "required_documents": [
+            {"document_type": "delivery_note", "requirement_reference": "SITE-SOP-REC-01"},
+            {"document_type": "weighbridge_ticket", "requirement_reference": "SITE-SOP-REC-02"},
+        ],
+        "documents": [
+            {"document_type": "delivery_note", "document_reference": "DN-001",
+             "status": "verified", "issuer": "Supplier", "issued_at": "2026-10-01",
+             "verified_by": "QA reviewer", "verified_at": "2026-10-01T09:00:00+03:30"},
+            {"document_type": "weighbridge_ticket", "document_reference": "WB-001",
+             "status": "verified", "issuer": "Weighbridge", "issued_at": "2026-10-01",
+             "verified_by": "QA reviewer", "verified_at": "2026-10-01T09:05:00+03:30"},
+        ],
+        "required_quality_metrics": [
+            {"metric_id": "aflatoxin_b1", "requirement_reference": "CUSTOMER-SPEC-01"}
+        ],
+        "physical_inspections": [
+            {"check_id": "packaging_integrity", "requirement_reference": "SITE-SOP-REC-03",
+             "result": "pass", "checked_by": "QA reviewer", "checked_at": "2026-10-01T09:10:00+03:30", "notes": "No visible damage"}
+        ],
+    }
+
 
 
 def disposition(decision="accepted_for_use"):
