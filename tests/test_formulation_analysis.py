@@ -74,3 +74,37 @@ def test_flags_outside_constraint_instead_of_hiding_it():
     constraints["lysine_sid"]["min"] = 11
     report = analyze_formulation(ingredients, constraints, quantities, batch_weight_kg=100)
     assert report["nutrients"]["lysine_sid"]["status"] == "outside_constraints"
+
+
+def test_reports_ingredient_concentration_and_effective_count():
+    ingredients, constraints, quantities = sample_inputs()
+    report = analyze_formulation(ingredients, constraints, quantities, batch_weight_kg=100)
+    concentration = report["ingredient_concentration"]
+    assert concentration["active_ingredient_count"] == 2
+    assert concentration["largest_ingredient"] == "Corn"
+    assert concentration["largest_inclusion_share_pct"] == pytest.approx(200 / 3)
+    assert concentration["top_three_inclusion_share_pct"] == pytest.approx(100)
+    assert concentration["herfindahl_index_0_10000"] == pytest.approx((200 / 3) ** 2 + (100 / 3) ** 2)
+    assert concentration["effective_ingredient_count"] == pytest.approx(1 / ((2 / 3) ** 2 + (1 / 3) ** 2))
+
+
+def test_reports_nutrient_contribution_concentration():
+    ingredients, constraints, quantities = sample_inputs()
+    report = analyze_formulation(ingredients, constraints, quantities, batch_weight_kg=100)
+    concentration = report["nutrients"]["lysine_sid"]["contribution_concentration"]
+    assert concentration["active_source_count"] == 2
+    assert concentration["largest_source"] == "Soy"
+    assert concentration["top_three_source_share_pct"] == pytest.approx(100)
+    assert concentration["herfindahl_index_0_10000"] == pytest.approx((1 / 3 * 100) ** 2 + (2 / 3 * 100) ** 2)
+
+
+def test_zero_inclusion_ingredients_do_not_count_toward_concentration():
+    ingredients, constraints, quantities = sample_inputs()
+    quantities = {"Corn": 100, "Soy": 0}
+    report = analyze_formulation(ingredients, constraints, quantities, batch_weight_kg=100)
+    concentration = report["ingredient_concentration"]
+    assert concentration["active_ingredient_count"] == 1
+    assert concentration["effective_ingredient_count"] == pytest.approx(1)
+    nutrient_concentration = report["nutrients"]["lysine_sid"]["contribution_concentration"]
+    assert nutrient_concentration["active_source_count"] == 1
+    assert nutrient_concentration["effective_source_count"] == pytest.approx(1)
