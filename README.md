@@ -27,6 +27,9 @@ Run tests with: pytest -q
 ## Sample data notice
 Ingredient prices, nutrient values, and formulation limits in data/ are illustrative educational values only. They are not validated poultry nutrition recommendations. Nutrient values now carry explicit units and analytical basis. The sample uses as-fed values; protein is stored as a fraction and energy in kcal/kg. The objective cost includes raw ingredients only, not industrial processing costs.
 
+## Independent species profiles
+The project is being extended with separate broiler and commercial layer reference profiles. See [docs/species-profiles.md](docs/species-profiles.md) for the initial reference scope, phase structure, source attribution, and the required daily-feed-intake conversion for layer production diets. The existing generic sample formulation remains an educational legacy example and is not represented as a species-specific diet.
+
 ## Nutrient units and analytical basis
 Every formulation nutrient must declare a non-empty `unit` and a `basis` (`as_fed` or `dry_matter`). Each ingredient must declare matching `nutrient_units` and `nutrient_basis`. Unit and basis mismatches are rejected. No automatic conversion is performed; mixing dry-matter and as-fed values requires moisture data and an explicit conversion outside this version. See [docs/nutrient-units.md](docs/nutrient-units.md).
 
