@@ -87,3 +87,28 @@ def test_reference_requirement_results_are_defensive_copies():
     requirements = get_reference_requirements(LAYER, "peaking")
     requirements[0]["min"] = -1
     assert get_reference_requirements(LAYER, "peaking")[0]["min"] >= 0
+
+
+def test_ross_requirements_are_source_transcribed_but_basis_gated():
+    broiler = "broiler_ross_as_hatched_2_0_3_5kg"
+    with pytest.raises(ReferenceRequirementCatalogError, match="basis is provisional"):
+        get_reference_requirements(broiler, "starter")
+    requirements = get_reference_requirements(broiler, "starter", allow_provisional_basis=True)
+    by_id = {item["nutrient_id"]: item for item in requirements}
+    assert by_id["lysine_sid"]["min"] == pytest.approx(0.0132)
+    assert by_id["lysine_sid"]["digestibility_method"] == "SID"
+    assert by_id["metabolizable_energy_me"]["min"] == 2975
+    assert by_id["metabolizable_energy_me"]["energy_system"] == "ME"
+    assert by_id["calcium_total"]["min"] == pytest.approx(0.0095)
+    assert by_id["phosphorus_available"]["min"] == pytest.approx(0.005)
+    assert by_id["magnesium_total"]["max"] == pytest.approx(0.003)
+
+
+def test_ross_crude_protein_is_reference_only_not_a_constraint():
+    catalog = load_reference_catalog()
+    broiler = next(p for p in catalog["profiles"] if p["profile_id"] == "broiler_ross_as_hatched_2_0_3_5kg")
+    assert broiler["reference_only_by_phase"]["starter"]["crude_protein_fraction"] == pytest.approx(0.23)
+    ids = {item["nutrient_id"] for item in get_reference_requirements(
+        "broiler_ross_as_hatched_2_0_3_5kg", "starter", allow_provisional_basis=True
+    )}
+    assert "crude_protein" not in ids
