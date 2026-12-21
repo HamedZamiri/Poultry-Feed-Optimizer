@@ -24,5 +24,9 @@ jobs:
           cache-dependency-path: requirements.txt
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Run end-to-end demo
+        run: |
+          python -m src.main > report.json
+          python -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['status'] == 'success'; assert r['quality_control']['passed'] is True; assert abs(r['batch_weight_kg'] - 100.0) <= 1e-6; assert r['nutrients']['protein'] >= 0.18 - 1e-6; assert r['nutrients']['energy'] >= 3000.0 - 1e-6; assert len(r['manufacturing']) == 9; assert all(s['status'] == 'completed' for s in r['manufacturing']); print('End-to-end demo passed: optimizer, QC, and all 9 manufacturing stages.')"
       - name: Run tests
         run: python -m pytest -q
