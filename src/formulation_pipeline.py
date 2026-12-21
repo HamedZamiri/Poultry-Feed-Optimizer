@@ -12,6 +12,7 @@ from src.ingredient_disposition import IngredientDispositionError, build_lot_dis
 from src.ingredient_inventory import IngredientInventoryError, evaluate_inventory_ledger
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
+from src.formulation_analysis import analyze_formulation
 from src.manufacturing import simulate_manufacturing
 from src.nutrient_requirements import (
     build_optimizer_constraints,
@@ -341,6 +342,10 @@ def run_formulation_pipeline(
         qc = validate_formulation(
             optimizer_ingredients, formulation, optimized.quantities
         )
+        formulation_analysis = analyze_formulation(
+            matrix, optimizer_constraints, optimized.quantities,
+            batch_weight_kg=optimized.batch_weight_kg,
+        )
         manufacturing = simulate_manufacturing(optimized.quantities, qc)
         compliance_date = compliance_evaluation_date or date.today().isoformat()
         animal_category = "broiler" if profile["species"] == "broiler" else "layer"
@@ -377,6 +382,7 @@ def run_formulation_pipeline(
             "price_currency": next(iter({v["price_currency"] for v in selected_samples.values()})),
             "quantities_kg": deepcopy(optimized.quantities),
             "nutrients": deepcopy(optimized.nutrient_values),
+            "formulation_analysis": deepcopy(formulation_analysis),
             "selected_ingredient_samples": deepcopy(selected_samples),
             "lot_traceability": deepcopy(lot_traceability),
             "inventory_control": deepcopy(inventory_control),
