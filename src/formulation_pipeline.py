@@ -13,6 +13,7 @@ from src.ingredient_inventory import IngredientInventoryError, evaluate_inventor
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.formulation_analysis import analyze_formulation
+from src.formulation_scenarios import compare_formulation_scenarios
 from src.manufacturing import simulate_manufacturing
 from src.nutrient_requirements import (
     build_optimizer_constraints,
@@ -51,6 +52,7 @@ def run_formulation_pipeline(
     inventory_ledger: Mapping[str, Any] | None = None,
     inventory_as_of_date: str | None = None,
     require_inventory_availability: bool = False,
+    what_if_scenarios: list[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Select a profile phase and ingredient samples, optimize, QC, and simulate.
 
@@ -346,6 +348,13 @@ def run_formulation_pipeline(
             matrix, optimizer_constraints, optimized.quantities,
             batch_weight_kg=optimized.batch_weight_kg,
         )
+        scenario_analysis = None
+        if what_if_scenarios is not None:
+            if not isinstance(what_if_scenarios, list):
+                raise FormulationPipelineError("what_if_scenarios must be a list when provided.")
+            scenario_analysis = compare_formulation_scenarios(
+                optimizer_ingredients, formulation, what_if_scenarios
+            )
         manufacturing = simulate_manufacturing(optimized.quantities, qc)
         compliance_date = compliance_evaluation_date or date.today().isoformat()
         animal_category = "broiler" if profile["species"] == "broiler" else "layer"
@@ -383,6 +392,7 @@ def run_formulation_pipeline(
             "quantities_kg": deepcopy(optimized.quantities),
             "nutrients": deepcopy(optimized.nutrient_values),
             "formulation_analysis": deepcopy(formulation_analysis),
+            "scenario_analysis": deepcopy(scenario_analysis),
             "selected_ingredient_samples": deepcopy(selected_samples),
             "lot_traceability": deepcopy(lot_traceability),
             "inventory_control": deepcopy(inventory_control),
