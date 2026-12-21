@@ -37,7 +37,7 @@ def test_crude_protein_typical_value_is_not_an_optimizer_requirement():
     catalog = load_reference_catalog()
     profile = catalog["profiles"][0]
     assert profile["reference_only_by_phase"]["peaking"]["crude_protein_g_bird_day"] == 17.8
-    assert "estimated typical value only" in profile["reference_only_by_phase"]["peaking"]["note"]
+    assert "estimated typical value only" in profile["reference_only_by_phase"]["peaking"]["note"].lower()
     ids = {item["nutrient_id"] for item in get_reference_requirements(LAYER, "peaking")}
     assert "crude_protein" not in ids
 
