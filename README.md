@@ -4,6 +4,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 
 ## Features
 - Least-cost formulation using SciPy's HiGHS linear programming solver.
+- Post-optimization explainability: ingredient inclusion and cost shares, nutrient contribution breakdowns, margins to minimum/maximum constraints, near-boundary flags, and measured/predicted/calculated analysis counts.
 - Extensible nutrient minimum and maximum constraints.
 - Independent, source-attributed broiler and layer profile catalogue with species-specific phase selection and validation.
 - Source-backed Ross and Hy-Line nutrient reference catalogue, including SID identity, daily layer intake, age-banded calcium/phosphorus, and explicit safeguards for unspecified analytical basis.
@@ -26,7 +27,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Nine-stage software manufacturing simulation: starts only after a successful QC, requires the exact QC-approved ingredient quantities, rejects invalid quantities, and stops at the first failing stage.
 - Automated tests with pytest and a GitHub Actions workflow (`.github/workflows/tests.yml`) that runs them on every push and pull request.
 
-See [production order planning](docs/production-order-planning.md) for the order contract, FEFO allocation, and reservation boundary. See [production execution](docs/production-execution.md) for actual weighment records, inventory issue/release proposals, and reconciliation limitations. See [finished-product batch quality](docs/product-batch-quality.md) for sampling, laboratory evidence, lot genealogy and human batch disposition. See [finished-goods inventory](docs/finished-goods.md) for batch stock, packaging, customer dispatches and quality holds.
+See [formulation analysis](docs/formulation-analysis.md) for nutrient margins and ingredient contributions. See [production order planning](docs/production-order-planning.md) for the order contract, FEFO allocation, and reservation boundary. See [production execution](docs/production-execution.md) for actual weighment records, inventory issue/release proposals, and reconciliation limitations. See [finished-product batch quality](docs/product-batch-quality.md) for sampling, laboratory evidence, lot genealogy and human batch disposition. See [finished-goods inventory](docs/finished-goods.md) for batch stock, packaging, customer dispatches and quality holds.
 
 ## Requirements
 Python 3.10+ and the dependencies in requirements.txt.
