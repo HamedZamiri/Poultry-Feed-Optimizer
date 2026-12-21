@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "event_id": "EV-RECEIPT-001",
+      "event_type": "receipt",
+      "occurred_at": "2026-12-01T10:00:00+03:30",
+      "actor": "Warehouse operator",
+      "ingredient_id": "corn",
+      "lot_id": "SUPPLIER-LOT-001",
+      "receipt_id": "RECEIPT-2026-001",
+      "supplier_id": "SUPPLIER-001",
+      "quantity_kg": 1000,
+      "location": "Silo A",
+      "expiry_date": "2027-03-31"
+    }
+  ]
+}
