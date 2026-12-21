@@ -254,3 +254,9 @@ def test_fully_issued_lot_is_reported_as_depleted_not_available():
     assert report["lots"][0]["book_balance_kg"] == 0
     assert report["lots"][0]["available_to_issue_kg"] == 0
     assert report["depleted_lot_count"] == 1
+
+def test_inventory_receipt_timestamp_must_match_intake_receipt_timestamp():
+    event = disposition_event()
+    event["intake_review"]["received_at"] = "2026-10-01T10:01:00+03:30"
+    with pytest.raises(IngredientInventoryError, match="identity does not match inventory receipt"):
+        evaluate_inventory_ledger(ledger(receipt(), event), as_of_date="2026-10-01")
