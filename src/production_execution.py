@@ -74,8 +74,10 @@ def build_production_execution_report(
     if execution.get("status") not in {"completed", "aborted"}:
         raise ProductionExecutionError("execution.status must be completed or aborted.")
     weighments = execution.get("weighments")
-    if not isinstance(weighments, list) or not weighments:
-        raise ProductionExecutionError("execution.weighments must be a non-empty list.")
+    if not isinstance(weighments, list):
+        raise ProductionExecutionError("execution.weighments must be a list.")
+    if not weighments and execution.get("status") != "aborted":
+        raise ProductionExecutionError("Completed executions require at least one recorded weighment.")
     tickets: set[str] = set()
     reservations: dict[str, dict[str, Any]] = {}
     for event in order_plan.get("reservation_events", []):
