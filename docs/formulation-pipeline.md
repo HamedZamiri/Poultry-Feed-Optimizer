@@ -1,0 +1,60 @@
+# Profile-aware formulation pipeline
+
+## Purpose
+
+`src/formulation_pipeline.py` connects the existing validated modules into one application workflow:
+
+1. Resolve one species/genetic-line profile and one phase within that profile.
+2. Validate the observation used to select that phase (broiler age, layer rearing body weight, or layer hen-day production).
+3. Validate each nutrient requirement against its semantic nutrient ID, analytical form, units, basis, source, profile, and phase.
+4. Convert layer daily-intake requirements only when explicit feed intake (value, unit, and as-fed/dry-matter basis) is supplied.
+5. Select one named laboratory sample for every ingredient and validate its analytical matrix against the selected requirements.
+6. Build LP inputs, optimize the batch, independently recalculate QC, and run the nine-stage manufacturing software simulation.
+7. Return one report containing profile and phase identity, requirement sources, selected sample/lot metadata, formulation quantities, cost/currency, nutrient results, QC, and manufacturing log.
+
+## API
+
+```python
+from src.formulation_pipeline import run_formulation_pipeline
+
+report = run_formulation_pipeline(
+    profile_id="broiler_ross_as_hatched_2_0_3_5kg",
+    phase_id="starter",
+    phase_observation={"age_days": 5},
+    requirements=selected_phase_requirements,
+    ingredient_catalog=ingredient_catalog,
+    sample_selection={
+        "corn": "corn-lab-sample-2026-11",
+        "soybean_meal": "sbm-lab-sample-2026-11",
+    },
+    batch_weight_kg=1000,
+)
+```
+
+For layer daily-intake requirements, pass the explicit assumption:
+
+```python
+feed_intake={
+    "value": 110,
+    "unit": "g/bird/day",
+    "basis": "as_fed",
+}
+```
+
+The example values above are interface illustrations, not poultry feeding recommendations. The requirements and ingredient analyses must come from applicable, traceable sources before a production formulation is attempted.
+
+## Safety and scope
+
+- A phase from another profile cannot be substituted; requirement profile and phase IDs must match the selected pair.
+- The pipeline does not invent or embed Ross/Hy-Line nutrient limits. The caller supplies source-attributed requirements for the selected profile and phase.
+- Daily intake is not treated as concentration. Layer conversion requires an explicit feed-intake assumption.
+- Dry matter and as-fed values, total and digestible nutrients, available and digestible phosphorus, and ME/AMEn remain distinct. No implicit conversions occur.
+- Each ingredient must use a deliberately selected sample ID. The pipeline does not choose the newest sample or average laboratory results.
+- All ingredient prices must use one currency and carry a price date/source. Currency conversion must be performed explicitly before optimization.
+- QC independently checks the optimized formulation; manufacturing simulation cannot start unless QC passes and receives the exact approved quantity snapshot.
+- Manufacturing remains a software simulation. The reported objective is ingredient cost only, not total production cost.
+- This is a technical formulation tool, not a substitute for local regulations or review by a qualified poultry nutritionist.
+
+## Tests
+
+`tests/test_formulation_pipeline.py` exercises a synthetic broiler formulation end-to-end, explicit layer daily-intake conversion, the required feed-intake gate, phase-observation validation, QC, and all nine simulated manufacturing stages. Test data are synthetic and are not feeding recommendations.
