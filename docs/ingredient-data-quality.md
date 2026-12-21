@@ -80,3 +80,14 @@ Important distinctions:
 - Soybean meal amino-acid tables report total composition as g/16 g nitrogen, not as g/kg ingredient and not as SID.
 - Gross energy is not metabolizable energy.
 - Total phosphorus is not available or digestible phosphorus.
+
+
+## Validate a catalogue before use
+
+Run the structural and sample-provenance validator:
+
+```powershell
+python -m src.ingredient_catalog_cli .\data\my-ingredient-catalog.json --output .\reports\ingredient-validation.json
+```
+
+The command validates catalogue identity, prices, laboratory report metadata, nutrient-specific methods, result origin, units, bases, analytical forms and source provenance. It reports ingredient/sample/analysis counts and exits with code 1 on invalid input. A valid report is not a feed-safety certificate and does not prove that the nutrient results are biologically accurate.
