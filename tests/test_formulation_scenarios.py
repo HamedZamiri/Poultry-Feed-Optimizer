@@ -86,3 +86,26 @@ def test_rejects_infeasible_baseline():
     formulation["nutrients"]["protein"]["min"] = 0.9
     with pytest.raises(FormulationScenarioError, match="Baseline formulation must be feasible"):
         compare_formulation_scenarios(ingredients, formulation, [])
+
+
+
+def test_reports_structurally_insufficient_total_availability_as_infeasible():
+    ingredients, formulation = inputs()
+    report = compare_formulation_scenarios(ingredients, formulation, [
+        {"scenario_id": "total_stock_below_batch",
+         "max_inclusion_kg": {"Corn": 40, "Soy": 40}}
+    ])
+    assert report["scenarios"][1]["status"] == "infeasible"
+    assert report["infeasible_scenario_count"] == 1
+
+
+def test_rejects_unknown_scenario_fields_and_non_string_ingredient_keys():
+    ingredients, formulation = inputs()
+    with pytest.raises(FormulationScenarioError, match="unsupported fields"):
+        compare_formulation_scenarios(ingredients, formulation, [
+            {"scenario_id": "bad", "unexpected": True}
+        ])
+    with pytest.raises(FormulationScenarioError, match="ingredient names"):
+        compare_formulation_scenarios(ingredients, formulation, [
+            {"scenario_id": "bad", "price_overrides": {1: 2.0}}
+        ])
