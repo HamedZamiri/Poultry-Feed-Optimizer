@@ -17,8 +17,9 @@ Python 3.10+ and the dependencies in requirements.txt.
 
 ## Run
 Install dependencies with: python -m pip install -r requirements.txt
-Run the application with: python -m src.main
-Run tests with: pytest -q
+Run the legacy educational demo with: `python -m src.main`
+Run an integrated species-aware formulation from a JSON request with: `python -m src.profile_main path/to/request.json --output path/to/report.json`
+Run tests with: `pytest -q`
 
 ## Error handling
 - `InvalidInputError` (optimizer) and `InvalidQCInputError` (QC; also a `ValueError`) signal malformed input.
