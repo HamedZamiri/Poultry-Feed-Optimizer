@@ -244,3 +244,13 @@ def test_events_after_as_of_date_are_rejected():
     event["occurred_at"] = "2026-10-02T10:00:00+03:30"
     with pytest.raises(IngredientInventoryError, match="after as_of_date"):
         evaluate_inventory_ledger(ledger(event), as_of_date="2026-10-01")
+
+def test_fully_issued_lot_is_reported_as_depleted_not_available():
+    report = evaluate_inventory_ledger(
+        ledger(receipt(), disposition_event(), issue(1000)),
+        as_of_date="2026-10-02",
+    )
+    assert report["lots"][0]["inventory_status"] == "depleted"
+    assert report["lots"][0]["book_balance_kg"] == 0
+    assert report["lots"][0]["available_to_issue_kg"] == 0
+    assert report["depleted_lot_count"] == 1
