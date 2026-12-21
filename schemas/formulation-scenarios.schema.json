@@ -1,25 +1,50 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Formulation What-if Scenarios",
-  "description": "Explicit price and availability assumptions for deterministic formulation re-optimization.",
-  "type": "array",
-  "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": ["scenario_id"],
-    "properties": {
-      "scenario_id": {"type": "string", "minLength": 1},
-      "price_multipliers": {
+  "title": "Formulation Request What-if Scenarios",
+  "description": "Schema fragment for the top-level what_if_scenarios property in a profile-aware formulation request. Other formulation request properties are allowed.",
+  "type": "object",
+  "required": [
+    "what_if_scenarios"
+  ],
+  "properties": {
+    "what_if_scenarios": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Formulation What-if Scenarios",
+      "description": "Explicit price and availability assumptions for deterministic formulation re-optimization.",
+      "type": "array",
+      "items": {
         "type": "object",
-        "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
-      },
-      "price_overrides": {
-        "type": "object",
-        "additionalProperties": {"type": "number", "minimum": 0}
-      },
-      "max_inclusion_kg": {
-        "type": "object",
-        "additionalProperties": {"type": "number", "minimum": 0}
+        "additionalProperties": false,
+        "required": [
+          "scenario_id"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price_multipliers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "price_overrides": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "max_inclusion_kg": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
       }
     }
   }
