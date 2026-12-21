@@ -189,5 +189,5 @@ def test_ledger_requires_unique_event_ids_and_chronological_events():
     earlier = deepcopy(receipt)
     earlier["event_id"] = "EV-EARLY"
     earlier["occurred_at"] = "2026-12-05T10:00:00+03:30"
-    with pytest.raises(FinishedGoodsError, match="cannot precede"):
+    with pytest.raises(FinishedGoodsError, match="chronological"):
         evaluate_finished_goods_ledger({"schema_version": 1, "events": [receipt, earlier]}, as_of_date="2026-12-06")
