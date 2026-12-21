@@ -80,3 +80,8 @@ Ross Table 2 (2022, page 4) has also been transcribed for the four broiler phase
 The Hy-Line production phase thresholds in the profile catalogue now match the guide's Economical Performance bands: Layer 3 91–88%, Layer 4 87–83%, and Layer 5 below 83%. The source prints integer percentage bands; observations in gaps between printed bands fail closed rather than being assigned by an invented interpolation.
 
 Reference data are source-transcriptions, not universal feeding prescriptions. The guide itself calls for local and market-specific adjustments. Ingredient analyses must match the exact analytical form, units, and basis before optimization.
+
+
+Hy-Line rearing requirements are also available for Starter 1, Starter 2, Grower, Developer, and Pre-Lay from page 13. These are dietary concentrations with SID amino acids, ME, calcium, available/digestible phosphorus, sodium, chloride, linoleic acid, and choline. As with the Ross table, the guide does not explicitly state as-fed versus dry-matter basis; these records are basis-gated and require `allow_provisional_reference_basis: true` only after the user has reviewed and acknowledged that interpretation. The source's crude-protein figures remain informational typical values, not LP constraints.
+
+The Pre-Lay phase requires both a body-weight observation and explicit `age_weeks` and `first_egg_occurred` inputs. The pipeline rejects Pre-Lay before 15 weeks and after the first egg, matching the guide's caution.
