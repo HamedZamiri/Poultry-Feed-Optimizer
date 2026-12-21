@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/product-batch-sample.schema.json",
+  "title": "Finished feed batch sample and laboratory evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch_id",
+    "order_id",
+    "execution_id",
+    "sample_id",
+    "sampled_at",
+    "sampler",
+    "sampling_method",
+    "sampling_plan_reference",
+    "specification_reference",
+    "required_test_ids",
+    "laboratory_report",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sample_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sampled_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "sampler": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sampling_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sampling_plan_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "specification_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_test_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "laboratory_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "lab_name",
+        "report_date"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lab_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "test_id",
+          "value",
+          "unit",
+          "analysis_method",
+          "result_type",
+          "tested_at",
+          "report_id"
+        ],
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "analysis_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result_type": {
+            "const": "measured"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "report_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
