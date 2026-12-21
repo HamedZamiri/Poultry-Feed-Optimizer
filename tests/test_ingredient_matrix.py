@@ -152,7 +152,7 @@ def test_adapter_returns_defensive_copies():
     assert data["nutrient_analyses"]["lysine_sid"]["source"]["publisher"] == "Example laboratory"
 
 
-@pytest.mark.parametrize("result_type", ["measured", "predicted", "calculated", "literature_reference"])
+@pytest.mark.parametrize("result_type", ["measured", "predicted", "calculated"])
 def test_matrix_preserves_result_type_and_method(result_type):
     data = ingredient()
     data["nutrient_analyses"]["lysine_sid"]["result_type"] = result_type
@@ -172,3 +172,10 @@ def test_matrix_rejects_missing_analysis_method_or_invalid_result_type():
     with pytest.raises(IngredientMatrixError, match="result_type"):
         validate_ingredient_matrix([data], REQUIREMENTS)
 
+
+
+def test_matrix_rejects_literature_reference_as_a_lot_analysis():
+    data = ingredient()
+    data["nutrient_analyses"]["lysine_sid"]["result_type"] = "literature_reference"
+    with pytest.raises(IngredientMatrixError, match="result_type"):
+        validate_ingredient_matrix([data], REQUIREMENTS)
