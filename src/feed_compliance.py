@@ -50,7 +50,7 @@ def validate_legal_rule(rule: Any) -> dict[str, Any]:
         raise FeedComplianceError("Each legal rule must be an object.")
     required = ("rule_id", "metric_id", "operator", "unit", "ingredient_classes",
                 "animal_categories", "feed_types", "source_document_id", "source_url",
-                "source_type", "verification_status", "effective_from")
+                "source_type", "verification_status", "source_revision", "source_clause", "verified_on", "verified_by", "effective_from")
     missing = [key for key in required if key not in rule]
     if missing:
         raise FeedComplianceError(f"Legal rule is missing required fields: {', '.join(missing)}.")
@@ -65,6 +65,14 @@ def validate_legal_rule(rule: Any) -> dict[str, Any]:
         raise FeedComplianceError("Legal rule source_url must be HTTPS.")
     if rule["source_type"] != "official_primary":
         raise FeedComplianceError("Only official_primary sources can support an enforceable rule.")
+    from urllib.parse import urlparse
+    allowed_hosts = {"standard.isiri.gov.ir", "inso.gov.ir", "isiri.gov.ir", "ivo.ir", "maj.ir", "dotic.ir", "rrk.ir"}
+    if urlparse(rule["source_url"]).hostname not in allowed_hosts:
+        raise FeedComplianceError("source_url must belong to a recognized Iranian official authority domain.")
+    for field in ("source_revision", "source_clause", "verified_by"):
+        if not isinstance(rule[field], str) or not rule[field].strip():
+            raise FeedComplianceError(str(field) + " is required for a verified legal rule.")
+    _iso_date(rule["verified_on"], "verified_on")
     if rule["verification_status"] != "verified_active":
         raise FeedComplianceError("Only verified_active legal rules can be evaluated.")
     start = _iso_date(rule["effective_from"], "effective_from")
