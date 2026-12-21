@@ -25,7 +25,10 @@ Run tests with: pytest -q
 - `python -m src.main` prints `ERROR: ...` and exits with code 1 on any of these.
 
 ## Sample data notice
-Ingredient prices, nutrient values, and formulation limits in data/ are illustrative educational values only. They are not validated poultry nutrition recommendations. Nutrient values are on an as-fed basis; protein is stored as a fraction and energy in kcal/kg. The objective cost includes raw ingredients only, not industrial processing costs.
+Ingredient prices, nutrient values, and formulation limits in data/ are illustrative educational values only. They are not validated poultry nutrition recommendations. Nutrient values now carry explicit units and analytical basis. The sample uses as-fed values; protein is stored as a fraction and energy in kcal/kg. The objective cost includes raw ingredients only, not industrial processing costs.
+
+## Nutrient units and analytical basis
+Every formulation nutrient must declare a non-empty `unit` and a `basis` (`as_fed` or `dry_matter`). Each ingredient must declare matching `nutrient_units` and `nutrient_basis`. Unit and basis mismatches are rejected. No automatic conversion is performed; mixing dry-matter and as-fed values requires moisture data and an explicit conversion outside this version. See [docs/nutrient-units.md](docs/nutrient-units.md).
 
 ## Manufacturing scope
 Receiving, grinding, batching, mixing, conditioning, pelleting, cooling, quality control, and packaging are simulated in software. The manufacturing gate requires the quantity snapshot returned by a successful QC check and compares each ingredient amount using an absolute tolerance of 1e-9 kg. The application does not control machinery or perform physical measurements.
