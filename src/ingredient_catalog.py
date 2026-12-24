@@ -142,6 +142,66 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
         for field in ("provider", "reference", "retrieved_at"):
             if not isinstance(price_source.get(field), str) or not price_source[field].strip():
                 raise IngredientCatalogError(f"{ingredient_id}.price_source.{field} is required.")
+        price_history = item.get("price_history")
+        selected_price_id = item.get("selected_price_id")
+        clean_price_history = []
+        if price_history is not None:
+            if not isinstance(price_history, list) or not price_history:
+                raise IngredientCatalogError(f"{ingredient_id}.price_history must be a non-empty list when supplied.")
+            if not isinstance(selected_price_id, str) or not selected_price_id.strip():
+                raise IngredientCatalogError(f"{ingredient_id}.selected_price_id is required when price_history is supplied.")
+            quote_ids: set[str] = set()
+            selected_quote = None
+            for quote_index, quote in enumerate(price_history):
+                label = f"{ingredient_id}.price_history[{quote_index}]"
+                if not isinstance(quote, Mapping):
+                    raise IngredientCatalogError(f"{label} must be an object.")
+                quote_id = quote.get("quote_id")
+                if not isinstance(quote_id, str) or not quote_id.strip() or quote_id in quote_ids:
+                    raise IngredientCatalogError(f"{label}.quote_id must be non-empty and unique.")
+                quote_ids.add(quote_id)
+                quote_price = _finite(quote.get("price_per_kg"), f"{label}.price_per_kg")
+                if quote_price < 0:
+                    raise IngredientCatalogError(f"{label}.price_per_kg cannot be negative.")
+                quote_currency = quote.get("price_currency")
+                if not isinstance(quote_currency, str) or len(quote_currency.strip()) != 3 or not quote_currency.strip().isalpha():
+                    raise IngredientCatalogError(f"{label}.price_currency must be a 3-letter currency code.")
+                quote_date = quote.get("price_as_of")
+                if not isinstance(quote_date, str):
+                    raise IngredientCatalogError(f"{label}.price_as_of must be an ISO date.")
+                try:
+                    date.fromisoformat(quote_date)
+                except ValueError as exc:
+                    raise IngredientCatalogError(f"{label}.price_as_of must be an ISO date.") from exc
+                quote_source = quote.get("price_source")
+                if not isinstance(quote_source, Mapping):
+                    raise IngredientCatalogError(f"{label}.price_source must identify the price source.")
+                for field in ("provider", "reference", "retrieved_at"):
+                    if not isinstance(quote_source.get(field), str) or not quote_source[field].strip():
+                        raise IngredientCatalogError(f"{label}.price_source.{field} is required.")
+                clean_quote = {
+                    "quote_id": quote_id,
+                    "price_per_kg": quote_price,
+                    "price_currency": quote_currency.strip().upper(),
+                    "price_as_of": quote_date,
+                    "price_source": dict(quote_source),
+                }
+                clean_price_history.append(clean_quote)
+                if quote_id == selected_price_id:
+                    selected_quote = clean_quote
+            if selected_quote is None:
+                raise IngredientCatalogError(f"{ingredient_id}.selected_price_id does not match any price_history quote_id.")
+            if (
+                selected_quote["price_per_kg"] != price
+                or selected_quote["price_currency"] != currency.upper()
+                or selected_quote["price_as_of"] != price_as_of
+                or selected_quote["price_source"] != dict(price_source)
+            ):
+                raise IngredientCatalogError(
+                    f"{ingredient_id} active price fields must exactly match selected_price_id '{selected_price_id}'."
+                )
+        elif selected_price_id is not None:
+            raise IngredientCatalogError(f"{ingredient_id}.selected_price_id requires price_history.")
         clean.append({
             "ingredient_id": ingredient_id,
             "name": name,
@@ -150,6 +210,8 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             "price_currency": currency.upper(),
             "price_as_of": price_as_of,
             "price_source": dict(price_source),
+            "selected_price_id": selected_price_id,
+            "price_history": clean_price_history,
             "min_kg": lower,
             "max_kg": upper,
             "samples": clean_samples,
@@ -212,6 +274,8 @@ def build_selected_ingredient_matrix(
             "price_currency": item["price_currency"],
             "price_as_of": item["price_as_of"],
             "price_source": item["price_source"],
+            "selected_price_id": item["selected_price_id"],
+            "price_history": item["price_history"],
         }
     try:
         matrix = validate_ingredient_matrix(selected_rows, requirements)
