@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HamedZamiri/Poultry-Feed-Optimizer/blob/feature/initial-implementation/schemas/laboratory-transcription-receipt.schema.json",
+  "title": "Laboratory transcription append receipt",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_type",
+    "integrity",
+    "transcription_id",
+    "transcribed_by",
+    "transcribed_at",
+    "target",
+    "appended_nutrient_ids",
+    "appended_result_count",
+    "updated_catalogue",
+    "notice"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "report_type": {
+      "const": "laboratory_transcription_append_receipt"
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "canonicalization",
+        "input_catalogue_sha256",
+        "transcription_sha256",
+        "updated_catalogue_sha256",
+        "meaning"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "canonicalization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_catalogue_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "transcription_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "updated_catalogue_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "transcription_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transcribed_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transcribed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "ingredient_id",
+        "sample_id",
+        "report_id"
+      ],
+      "properties": {
+        "ingredient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "appended_nutrient_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "appended_result_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "updated_catalogue": {
+      "$ref": "ingredient-catalog.schema.json"
+    },
+    "notice": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}
