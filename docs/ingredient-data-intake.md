@@ -41,3 +41,15 @@ Do not create a fake sample, laboratory name, report ID, sample date, or measure
 The validated catalogue in `schemas/ingredient-catalog.schema.json` requires complete ingredient price provenance and at least one complete sample with nutrient analyses. The validator checks structure and metadata; it does not certify analytical accuracy, safety, Iranian legal compliance, or suitability for birds.
 
 The next stage after completing the worksheet is to transform verified records into `data/ingredient_catalog.json`, validate it, and create a complete formulation request with explicit `sample_selection`. Until then, the intake worksheet is not runnable.
+
+
+## Convert a completed worksheet
+
+After entering only real, documented supplier, price, sample, laboratory and quality data, convert the worksheet to the validated operational catalogue:
+
+```powershell
+python -m src.ingredient_data_intake_cli .\examples\ingredient-data-intake.completed.json --output .\data\ingredient_catalog.json
+python -m src.ingredient_catalog_cli .\data\ingredient_catalog.json --output .\reports\ingredient-catalog-validation.json
+```
+
+The converter removes worksheet-only metadata and runs the same strict catalogue validator used by the application. It does not fill nulls, invent report IDs, create laboratory results, infer ingredient values, or convert nutrient units/bases. The output is written only if the completed worksheet passes validation. A valid catalogue is still not automatically operational: use explicit sample selection and the controlled operational pilot gates described in [operational mode](operational-mode.md).
