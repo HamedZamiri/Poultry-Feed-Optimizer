@@ -254,7 +254,7 @@ def test_operational_mode_rejects_stale_selected_laboratory_sample():
         run_formulation_pipeline(**request)
 
 
-def test_operational_mode_rejects_stale_laboratory_report_even_if_sample_is_recent():
+def test_operational_mode_rejects_future_laboratory_report_date():
     request = config()
     request.update({
         "operational_mode": True,
@@ -273,7 +273,7 @@ def test_operational_mode_rejects_stale_laboratory_report_even_if_sample_is_rece
         ingredient["ingredient_class"] = "cereal_grain" if ingredient["ingredient_id"] == "corn" else "oilseed_meal"
         sample = ingredient["samples"][0]
         sample["sampled_at"] = "2026-12-10"
-        sample["analysis_report"]["analysis_date"] = "2026-10-01"
+        sample["analysis_report"]["analysis_date"] = "2026-12-25"
         sample["quality_indicators"] = [{
             "metric_id": "aflatoxin_b1",
             "value": 0.0,
@@ -283,5 +283,5 @@ def test_operational_mode_rejects_stale_laboratory_report_even_if_sample_is_rece
             "tested_at": "2026-12-11",
             "report_id": sample["analysis_report"]["report_id"],
         }]
-    with pytest.raises(FormulationPipelineError, match="report.*stale"):
+    with pytest.raises(FormulationPipelineError, match="report date.*future"):
         run_formulation_pipeline(**request)
