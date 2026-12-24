@@ -6,6 +6,8 @@ selected poultry profile/phase. It never fills, converts, or mutates evidence.
 from __future__ import annotations
 
 from copy import deepcopy
+import math
+import numbers
 from typing import Any, Mapping
 
 from src.laboratory_test_plan import (
@@ -70,7 +72,7 @@ def build_profiled_intake_readiness_report(
     ingredient_reports = []
     totals = {"required_slots": 0, "measured_covered": 0, "missing": 0,
               "predicted_or_calculated": 0, "metadata_mismatch": 0,
-              "report_link_mismatch": 0}
+              "report_link_mismatch": 0, "invalid_result": 0}
     for request in plan["ingredient_requests"]:
         ingredient_id = request["ingredient_id"]
         ingredient = by_id.get(ingredient_id)
@@ -118,6 +120,23 @@ def build_profiled_intake_readiness_report(
                         status = "report_link_mismatch"
                         reasons.append("Measured result laboratory_report_id must exactly match this sample's analysis_report.report_id.")
                         totals["report_link_mismatch"] += 1
+                    elif (
+                        isinstance(analysis.get("value"), bool)
+                        or not isinstance(analysis.get("value"), numbers.Real)
+                        or not math.isfinite(float(analysis.get("value")))
+                        or float(analysis.get("value")) < 0
+                        or not isinstance(analysis.get("analysis_method"), str)
+                        or not analysis.get("analysis_method", "").strip()
+                        or not isinstance(analysis.get("source"), Mapping)
+                        or any(
+                            not isinstance(analysis["source"].get(field), str)
+                            or not analysis["source"].get(field, "").strip()
+                            for field in ("publisher", "document_title", "edition", "page_or_table", "url", "retrieved_date")
+                        )
+                    ):
+                        status = "invalid_result"
+                        reasons.append("Measured result needs a finite non-negative numeric value, analysis method, and complete source provenance.")
+                        totals["invalid_result"] += 1
                     else:
                         status = "measured_covered"
                         totals["measured_covered"] += 1
