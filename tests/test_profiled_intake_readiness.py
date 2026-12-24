@@ -27,7 +27,7 @@ def request():
                     "crude_protein": {
                         "value": 85, "analysis_method": "Kjeldahl", "result_type": "measured",
                         "laboratory_report_id": "R-1", "unit": "g/kg", "basis": "as_fed",
-                        "analytical_form": "total", "digestibility_method": None,
+                        "analytical_form": "crude", "digestibility_method": None,
                         "energy_system": None, "source": SOURCE,
                     }
                 },
