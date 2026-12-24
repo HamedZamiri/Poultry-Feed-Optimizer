@@ -81,3 +81,14 @@ Receiving, grinding, batching, mixing, conditioning, pelleting, cooling, quality
 You, J., Ellis, J. L., Tulpan, D., & Malpass, M. C. (2024). Review: Recent advances and future technologies in poultry feed manufacturing. World's Poultry Science Journal, 80(3), 643-655. https://doi.org/10.1080/00439339.2024.2323536
 
 The cited review provides background context. The specific implementation and sample optimization model are independent educational work and are not attributed to the article's authors.
+
+
+### Ingredient intake readiness report
+
+Run a non-invasive completeness check before catalogue conversion:
+
+```powershell
+python -m src.ingredient_data_readiness_cli .\\examples\\ingredient-data-intake.template.json --output .\\reports\\ingredient-data-readiness.json
+```
+
+This identifies missing ingredient, price, sample, laboratory and nutrient-provenance fields; separates measured from predicted/calculated nutrient entries; and highlights missing supplier/lot identity. It does not fill or alter data, and catalogue validation success is not operational approval. See [ingredient data intake](docs/ingredient-data-intake.md).
