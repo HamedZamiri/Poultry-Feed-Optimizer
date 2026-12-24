@@ -25,3 +25,6 @@ The analysis runs after independent QC and does not change the LP solution, nutr
 The concentration indicators describe mathematical dependence on a small number of ingredients or nutrient sources. The Herfindahl index is reported on a 0–10,000 scale; the effective count is the reciprocal concentration expressed as an equivalent number of equally weighted sources. These metrics have no built-in pass/fail threshold. They do not prove supply-chain resilience, substitution feasibility, nutrient robustness, or biological performance.
 
 This report does not certify feed safety, Iranian legal compliance, ingredient release, nutritional performance in birds, or robustness to laboratory and price uncertainty. Actual requirements, ingredient analyses, and practical safety margins still require qualified review.
+
+
+When a normalized nutrient analysis carries `laboratory_report_id`, the corresponding per-ingredient nutrient contribution retains that identifier in the explainability output. This keeps the report-level link visible beside the mathematical contribution. It does not independently authenticate the laboratory report or measurement.
