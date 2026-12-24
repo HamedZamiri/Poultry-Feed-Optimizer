@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "mode": "research_demo_only",
+  "notice": "This is a two-ingredient crude-protein blending exercise for software testing. It is not a complete poultry diet, not a species/phase formulation, and not suitable for feeding birds.",
+  "nutrient_mapping": {
+    "optimizer_key": "protein",
+    "reference_nutrient": "crude_protein",
+    "target_min": 0.18,
+    "unit": "fraction",
+    "basis": "as_fed",
+    "target_status": "illustrative_algorithm_test_constraint_not_animal_requirement",
+    "note": "The 18% target is chosen only to exercise the optimizer. It is not an Aviagen, Hy-Line, Iranian legal, or nutritionist recommendation."
+  },
+  "price_assumptions": {
+    "currency_code": "XTS",
+    "meaning": "ISO 4217 testing code; values are fictional test credits, not IRR, toman, USD, supplier quotes, or market prices.",
+    "values_are_fictional": true
+  },
+  "ingredients": [
+    {
+      "name": "Maize grain (North Africa and Middle East)",
+      "reference_profile_id": "maize_grain_north_africa_middle_east",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Maize grain, North Africa and Middle-east",
+        "edition": "Regional composition tables; last updated 2012-10-24",
+        "page_or_table": "Regional composition table (Table order 2)",
+        "url": "https://www.feedipedia.org/node/11661",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_statistics": {
+        "dry_matter_mean": 86.2,
+        "dry_matter_unit": "%",
+        "dry_matter_sample_count": 78,
+        "crude_protein_mean": 8.8,
+        "crude_protein_unit": "%",
+        "crude_protein_basis": "dry_matter",
+        "crude_protein_sample_count": 78
+      },
+      "derived_optimizer_value": {
+        "nutrient": "protein",
+        "value": 0.075856,
+        "unit": "fraction",
+        "basis": "as_fed",
+        "result_type": "calculated",
+        "calculation": "(8.8 / 100) * (86.2 / 100) = 0.075856",
+        "limitation": "Product of published aggregate means; not a paired-sample as-fed mean and not a local Iranian lot result."
+      },
+      "price_per_kg": 1.0,
+      "price_currency": "XTS",
+      "price_is_fictional": true,
+      "inclusion_bounds_kg": {"min": 0, "max": 100}
+    },
+    {
+      "name": "Soybean meal (type 48 reference)",
+      "reference_profile_id": "soybean_meal_type48",
+      "source": {
+        "publisher": "Feedipedia (INRAE, CIRAD, AFZ, FAO)",
+        "document_title": "Soybean meal",
+        "edition": "Nutritional tables; last updated 2026-10-30",
+        "page_or_table": "Soybean meal type 48 / type 50 / low-protein tables",
+        "url": "https://www.feedipedia.org/node/674",
+        "retrieved_date": "2026-12-21"
+      },
+      "reference_statistics": {
+        "dry_matter_mean": 88.0,
+        "dry_matter_unit": "%",
+        "dry_matter_sample_count": 9654,
+        "crude_protein_mean": 52.6,
+        "crude_protein_unit": "%",
+        "crude_protein_basis": "dry_matter",
+        "crude_protein_sample_count": 9722
+      },
+      "derived_optimizer_value": {
+        "nutrient": "protein",
+        "value": 0.46288,
+        "unit": "fraction",
+        "basis": "as_fed",
+        "result_type": "calculated",
+        "calculation": "(52.6 / 100) * (88.0 / 100) = 0.46288",
+        "limitation": "Product of published aggregate means; not a paired-sample as-fed mean and not a local Iranian lot result."
+      },
+      "price_per_kg": 2.0,
+      "price_currency": "XTS",
+      "price_is_fictional": true,
+      "inclusion_bounds_kg": {"min": 0, "max": 100}
+    }
+  ],
+  "global_limitations": [
+    "Feedipedia regional/compiled statistics are context only and may not represent Iranian sourcing, cultivar, storage, processing, or supplier lots.",
+    "The optimizer receives only crude protein; energy, amino acids, minerals, fibre, quality indicators, contaminants, and processing suitability are not modelled.",
+    "The derived as-fed values multiply aggregate means. This is a transparent demonstration calculation, not a statistically paired as-fed estimate.",
+    "No ingredient sample, supplier lot, laboratory report, Iranian regulatory rule, bird strain, or production phase is represented.",
+    "Never copy these records into the operational ingredient catalogue or use this result to manufacture or feed poultry."
+  ]
+}
