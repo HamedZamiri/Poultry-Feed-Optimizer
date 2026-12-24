@@ -59,9 +59,18 @@ def _assess_analysis(analysis: Any, path: str) -> tuple[list[str], str | None]:
         "value", "analysis_method", "result_type", "unit", "basis",
         "analytical_form", "digestibility_method", "energy_system", "source",
     )
-    missing = _missing(analysis, required, path)
+    missing = _missing(
+        analysis,
+        ("value", "analysis_method", "result_type", "unit", "basis", "analytical_form", "source"),
+        path,
+    )
     if not isinstance(analysis, Mapping):
         return missing, None
+    # These schema-required fields are explicitly nullable; null means
+    # "not applicable/not supplied", while an omitted key is incomplete.
+    for nullable_field in ("digestibility_method", "energy_system"):
+        if nullable_field not in analysis:
+            missing.append(f"{path}.{nullable_field}")
     if not _number(analysis.get("value"), minimum=0):
         missing.append(f"{path}.value (finite non-negative number required)")
     if analysis.get("result_type") not in {"measured", "predicted", "calculated"}:
