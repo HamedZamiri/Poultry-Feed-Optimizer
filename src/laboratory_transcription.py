@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import datetime
+import hashlib
+import json
 import math
 import numbers
 from typing import Any, Mapping
@@ -33,6 +35,14 @@ _ALLOWED_RESULT_FIELDS = {
     "energy_system", "source",
 }
 _ALLOWED_SOURCE_FIELDS = set(_REQUIRED_SOURCE_FIELDS)
+
+
+def _canonical_sha256(value: Any) -> str:
+    """Hash deterministic UTF-8 JSON; this is integrity metadata, not authentication."""
+    encoded = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _nonempty(value: Any) -> bool:
@@ -195,9 +205,18 @@ def append_laboratory_transcription(
     except IngredientCatalogError as exc:
         raise LaboratoryTranscriptionError(f"Updated catalogue failed canonical validation: {exc}") from exc
 
+    integrity = {
+        "algorithm": "sha256",
+        "canonicalization": "UTF-8 JSON; sorted object keys; compact separators; non-ASCII preserved",
+        "input_catalogue_sha256": _canonical_sha256(catalogue),
+        "transcription_sha256": _canonical_sha256(transcription),
+        "updated_catalogue_sha256": _canonical_sha256(output_catalogue),
+        "meaning": "Deterministic content fingerprints only; they do not authenticate authorship, source documents, or scientific truth.",
+    }
     return {
         "schema_version": 1,
         "report_type": "laboratory_transcription_append_receipt",
+        "integrity": integrity,
         "transcription_id": transcription["transcription_id"],
         "transcribed_by": transcription["transcribed_by"],
         "transcribed_at": transcribed_at,
