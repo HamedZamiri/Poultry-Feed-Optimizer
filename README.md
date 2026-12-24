@@ -103,3 +103,6 @@ python -m src.ingredient_data_readiness_cli .\\examples\\ingredient-data-intake.
 ```
 
 This identifies missing ingredient, price, sample, laboratory and nutrient-provenance fields; separates measured from predicted/calculated nutrient entries; and highlights missing supplier/lot identity. It does not fill or alter data, and catalogue validation success is not operational approval. See [ingredient data intake](docs/ingredient-data-intake.md).
+
+
+Measured nutrient evidence is now explicitly linked to its enclosing sample laboratory report through `laboratory_report_id`. Profile-aware coverage and the ingredient-data readiness report reject missing or mismatched report links; this is a traceability check, not laboratory authenticity or safety certification.
