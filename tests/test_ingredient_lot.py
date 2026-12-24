@@ -1,8 +1,15 @@
 """Tests for lot-level traceability dossier validation."""
 import copy
+import hashlib
+import json
 import pytest
 
-from src.ingredient_lot import IngredientLotError, validate_ingredient_lot_dossier
+from src.ingredient_lot import (
+    IngredientLotError,
+    validate_ingredient_lot_dossier,
+    verify_laboratory_report_file,
+)
+from src.ingredient_lot_cli import main
 
 
 def dossier():
@@ -118,3 +125,98 @@ def test_supplier_side_sampling_before_receipt_is_allowed():
     result = validate_ingredient_lot_dossier(data)
     assert result["sample"]["sampled_at"] == "2026-09-30"
     assert result["receipt_date"] == "2026-10-01"
+
+
+
+def test_lab_report_file_sha256_and_size_are_verified(tmp_path):
+    report_file = tmp_path / "certificate.pdf"
+    report_bytes = b"%PDF-1.7\\nverified report bytes\\n"
+    report_file.write_bytes(report_bytes)
+    data = dossier()
+    data["laboratory_report"]["document_integrity"] = {
+        "sha256": hashlib.sha256(report_bytes).hexdigest(),
+        "byte_size": len(report_bytes),
+        "original_filename": "certificate.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+
+    result = verify_laboratory_report_file(data, report_file)
+    assert result["document_integrity_status"] == "sha256_and_size_match"
+    assert result["document_integrity_verification"]["byte_size"] == len(report_bytes)
+    assert result["document_integrity_verification"]["verification_scope"] == "byte_integrity_only_not_issuer_authentication"
+
+
+def test_lab_report_file_tampering_is_rejected(tmp_path):
+    report_file = tmp_path / "certificate.pdf"
+    report_file.write_bytes(b"original report")
+    data = dossier()
+    data["laboratory_report"]["document_integrity"] = {
+        "sha256": hashlib.sha256(b"original report").hexdigest(),
+        "byte_size": len(b"original report"),
+        "original_filename": "certificate.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    report_file.write_bytes(b"changed report")
+    with pytest.raises(IngredientLotError, match="SHA-256 mismatch"):
+        verify_laboratory_report_file(data, report_file)
+
+
+def test_lab_report_file_size_mismatch_is_rejected(tmp_path):
+    report_file = tmp_path / "certificate.pdf"
+    report_file.write_bytes(b"report")
+    data = dossier()
+    data["laboratory_report"]["document_integrity"] = {
+        "sha256": hashlib.sha256(b"report").hexdigest(),
+        "byte_size": 999,
+        "original_filename": "certificate.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    with pytest.raises(IngredientLotError, match="byte size mismatch"):
+        verify_laboratory_report_file(data, report_file)
+
+
+def test_lab_report_file_cannot_be_verified_without_recorded_digest(tmp_path):
+    report_file = tmp_path / "certificate.pdf"
+    report_file.write_bytes(b"report")
+    with pytest.raises(IngredientLotError, match="document_integrity is not recorded"):
+        verify_laboratory_report_file(dossier(), report_file)
+
+
+def test_lab_report_integrity_metadata_requires_valid_digest_and_audit_fields():
+    data = dossier()
+    data["laboratory_report"]["document_integrity"] = {
+        "sha256": "not-a-digest",
+        "byte_size": 20,
+        "original_filename": "certificate.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    with pytest.raises(IngredientLotError, match="64-character hexadecimal"):
+        validate_ingredient_lot_dossier(data)
+
+
+def test_lot_cli_verifies_local_report_file(tmp_path):
+    report_file = tmp_path / "certificate.pdf"
+    report_bytes = b"real report bytes"
+    report_file.write_bytes(report_bytes)
+    data = dossier()
+    data["laboratory_report"]["document_integrity"] = {
+        "sha256": hashlib.sha256(report_bytes).hexdigest(),
+        "byte_size": len(report_bytes),
+        "original_filename": "certificate.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    dossier_path = tmp_path / "dossier.json"
+    output_path = tmp_path / "report.json"
+    dossier_path.write_text(json.dumps(data), encoding="utf-8")
+    assert main([
+        str(dossier_path),
+        "--report-file", str(report_file),
+        "--output", str(output_path),
+    ]) == 0
+    report = json.loads(output_path.read_text(encoding="utf-8"))
+    assert report["document_integrity_status"] == "sha256_and_size_match"
