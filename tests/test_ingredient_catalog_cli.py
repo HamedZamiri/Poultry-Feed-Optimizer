@@ -79,6 +79,8 @@ def test_catalogue_report_validates_sample_methods_and_counts():
         "quality_indicator_count": 1,
         "quality_review_warning_count": 0,
         "price_currencies": ["EUR"],
+        "supplier_price_quote_count": 0,
+        "ingredients_with_versioned_price_history": 0,
     }
     assert report["ingredients"][0]["samples"][0]["analysis_report_id"] == "LAB-001"
     assert report["ingredients"][0]["samples"][0]["quality_indicator_count"] == 1
