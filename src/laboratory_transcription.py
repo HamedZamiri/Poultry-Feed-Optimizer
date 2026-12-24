@@ -13,7 +13,7 @@ from typing import Any, Mapping
 
 from src.ingredient_catalog import IngredientCatalogError, validate_catalog
 from src.ingredient_matrix import IngredientMatrixError, validate_ingredient_matrix
-from src.nutrient_requirements import NUTRIENT_DEFINITIONS
+from src.nutrient_requirements import NUTRIENT_DEFINITIONS, NutrientRequirementError, validate_requirement
 
 
 class LaboratoryTranscriptionError(ValueError):
@@ -71,9 +71,21 @@ def _validate_result(nutrient_id: Any, raw: Any, report_id: str) -> dict[str, An
         raise LaboratoryTranscriptionError(
             f"{nutrient_id} must explicitly provide nullable digestibility_method and energy_system fields."
         )
-    # Reuse the canonical nutrient semantic validator. This checks unit/form
-    # compatibility and source semantics without converting or normalizing.
+    # Reuse the canonical requirement validator to check nutrient-specific
+    # units/forms and provenance before the matrix validator checks the record.
     try:
+        validate_requirement({
+            "nutrient_id": nutrient_id,
+            "measurement_basis": "diet_concentration",
+            "unit": result["unit"],
+            "basis": result["basis"],
+            "analytical_form": result["analytical_form"],
+            "digestibility_method": result["digestibility_method"],
+            "energy_system": result["energy_system"],
+            "min": 0,
+            "max": None,
+            "source": result["source"],
+        })
         validate_ingredient_matrix(
             [{
                 "name": f"transcription:{nutrient_id}",
@@ -92,7 +104,7 @@ def _validate_result(nutrient_id: Any, raw: Any, report_id: str) -> dict[str, An
                 "max": None,
             }},
         )
-    except IngredientMatrixError as exc:
+    except (IngredientMatrixError, NutrientRequirementError) as exc:
         raise LaboratoryTranscriptionError(f"{nutrient_id} semantic validation failed: {exc}") from exc
     return result
 
