@@ -62,6 +62,9 @@ def build_catalogue_report(raw_catalog: Any) -> dict[str, Any]:
             "ingredient_id": ingredient["ingredient_id"],
             "name": ingredient["name"],
             "price_currency": ingredient["price_currency"],
+            "selected_price_id": ingredient["selected_price_id"],
+            "active_price_as_of": ingredient["price_as_of"],
+            "price_history_count": len(ingredient["price_history"]),
             "sample_count": len(sample_reports),
             "samples": sample_reports,
         })
@@ -74,6 +77,8 @@ def build_catalogue_report(raw_catalog: Any) -> dict[str, Any]:
             "quality_indicator_count": total_quality_indicators,
             "quality_review_warning_count": total_quality_warnings,
             "price_currencies": sorted({item["price_currency"] for item in clean["ingredients"]}),
+            "supplier_price_quote_count": sum(len(item["price_history"]) for item in clean["ingredients"]),
+            "ingredients_with_versioned_price_history": sum(bool(item["price_history"]) for item in clean["ingredients"]),
         },
         "ingredients": ingredients_report,
         "notice": "Structural and provenance validation only. Quality-indicator warnings require human review. This does not certify feed safety, nutrient accuracy, or formulation suitability.",
