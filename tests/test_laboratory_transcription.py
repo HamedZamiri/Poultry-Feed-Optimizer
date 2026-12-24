@@ -51,10 +51,10 @@ def transcription():
         "transcribed_at": "2026-12-24T10:00:00+03:30",
         "ingredient_id": "corn", "sample_id": "sample-1", "report_id": "report-1",
         "results": {
-            "dry_matter": {
+            "lysine_total": {
                 "value": 880, "analysis_method": "Oven drying", "result_type": "measured",
                 "laboratory_report_id": "report-1", "unit": "g/kg", "basis": "as_fed",
-                "analytical_form": "dry_matter", "digestibility_method": None,
+                "analytical_form": "lysine_total", "digestibility_method": None,
                 "energy_system": None, "source": SOURCE,
             }
         },
@@ -65,14 +65,14 @@ def test_appends_measured_result_and_returns_receipt():
     original = catalogue()
     receipt = append_laboratory_transcription(catalogue=original, transcription=transcription())
     sample = receipt["updated_catalogue"]["ingredients"][0]["samples"][0]
-    assert sample["nutrient_analyses"]["dry_matter"]["value"] == 880
-    assert receipt["appended_nutrient_ids"] == ["dry_matter"]
-    assert "dry_matter" not in original["ingredients"][0]["samples"][0]["nutrient_analyses"]
+    assert sample["nutrient_analyses"]["lysine_total"]["value"] == 880
+    assert receipt["appended_nutrient_ids"] == ["lysine_total"]
+    assert "lysine_total" not in original["ingredients"][0]["samples"][0]["nutrient_analyses"]
 
 
 def test_existing_nutrient_cannot_be_overwritten():
     raw = transcription()
-    raw["results"] = {"crude_protein": raw["results"]["dry_matter"]}
+    raw["results"] = {"crude_protein": raw["results"]["lysine_total"]}
     with pytest.raises(LaboratoryTranscriptionError, match="overwrite"):
         append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
 
@@ -89,28 +89,28 @@ def test_exact_target_identity_is_required(field, value):
 
 def test_predicted_result_is_not_accepted_as_lab_transcription():
     raw = transcription()
-    raw["results"]["dry_matter"]["result_type"] = "predicted"
+    raw["results"]["lysine_total"]["result_type"] = "predicted"
     with pytest.raises(LaboratoryTranscriptionError, match="measured"):
         append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
 
 
 def test_report_link_mismatch_is_rejected():
     raw = transcription()
-    raw["results"]["dry_matter"]["laboratory_report_id"] = "wrong-report"
+    raw["results"]["lysine_total"]["laboratory_report_id"] = "wrong-report"
     with pytest.raises(LaboratoryTranscriptionError, match="laboratory_report_id"):
         append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
 
 
 def test_semantic_unit_mismatch_is_rejected():
     raw = transcription()
-    raw["results"]["dry_matter"]["unit"] = "%"
+    raw["results"]["lysine_total"]["unit"] = "%"
     with pytest.raises(LaboratoryTranscriptionError, match="semantic validation"):
         append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
 
 
 def test_missing_provenance_is_rejected():
     raw = transcription()
-    raw["results"]["dry_matter"]["source"] = {}
+    raw["results"]["lysine_total"]["source"] = {}
     with pytest.raises(LaboratoryTranscriptionError, match="provenance"):
         append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
 
@@ -118,7 +118,7 @@ def test_missing_provenance_is_rejected():
 def test_non_finite_and_negative_values_are_rejected():
     for value in (float("nan"), float("inf"), -1, True):
         raw = transcription()
-        raw["results"]["dry_matter"]["value"] = value
+        raw["results"]["lysine_total"]["value"] = value
         with pytest.raises(LaboratoryTranscriptionError):
             append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
 
@@ -132,5 +132,5 @@ def test_cli_writes_new_receipt_and_refuses_overwrite(tmp_path):
     tx.write_text(json.dumps(transcription()), encoding="utf-8")
     assert main([str(cat), str(tx), "--output", str(out)]) == 0
     saved = json.loads(out.read_text(encoding="utf-8"))
-    assert saved["updated_catalogue"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["dry_matter"]["value"] == 880
+    assert saved["updated_catalogue"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_total"]["value"] == 880
     assert main([str(cat), str(tx), "--output", str(out)]) == 1
