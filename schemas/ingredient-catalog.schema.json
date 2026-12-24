@@ -241,27 +241,7 @@
           "format": "date"
         },
         "price_source": {
-          "type": "object",
-          "required": [
-            "provider",
-            "reference",
-            "retrieved_at"
-          ],
-          "properties": {
-            "provider": {
-              "type": "string",
-              "minLength": 1
-            },
-            "reference": {
-              "type": "string",
-              "minLength": 1
-            },
-            "retrieved_at": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "additionalProperties": false
+          "$ref": "#/$defs/priceSource"
         },
         "inclusion_bounds_kg": {
           "type": "object",
@@ -294,6 +274,49 @@
         "ingredient_class": {
           "type": "string",
           "minLength": 1
+        },
+        "selected_price_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "price_history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "quote_id",
+              "price_per_kg",
+              "price_currency",
+              "price_as_of",
+              "price_source"
+            ],
+            "properties": {
+              "quote_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "price_per_kg": {
+                "type": "number",
+                "minimum": 0
+              },
+              "price_currency": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{3}$"
+              },
+              "price_as_of": {
+                "type": "string",
+                "format": "date"
+              },
+              "price_source": {
+                "$ref": "#/$defs/priceSource"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false
@@ -338,6 +361,29 @@
           "format": "date"
         },
         "report_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "priceSource": {
+      "type": "object",
+      "required": [
+        "provider",
+        "reference",
+        "retrieved_at"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieved_at": {
           "type": "string",
           "minLength": 1
         }
