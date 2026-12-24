@@ -55,7 +55,7 @@ def transcription():
                 "value": 2.8, "analysis_method": "Amino acid assay", "result_type": "measured",
                 "laboratory_report_id": "report-1", "unit": "g/kg", "basis": "as_fed",
                 "analytical_form": "total", "digestibility_method": None,
-                "energy_system": None, "source": SOURCE,
+                "energy_system": None, "source": deepcopy(SOURCE),
             }
         },
     }
