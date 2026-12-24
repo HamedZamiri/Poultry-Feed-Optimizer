@@ -56,3 +56,10 @@ Review `operational_readiness`, `regulatory_compliance`, `quality_control`, `lot
 ## Supplier price freshness
 
 Operational pilot requests must provide both `price_evaluation_date` (an explicit ISO date) and `price_max_age_days` (a non-negative integer approved for the procurement context). Each selected ingredient quotation is checked against that date. Future-dated quotations and quotations older than the configured window block the calculation. The report records each selected quote date and age. The window is a configurable control, not a claim about a universal market-validity period; the operator/procurement owner must choose it. Historical quotations remain in the catalogue and are not deleted. The normal non-operational research/calculation mode remains backward compatible and does not enforce this gate.
+
+
+## Operational-readiness report
+
+A successful controlled-pilot calculation now includes a structured `operational_readiness` report with individual checks for measured nutrient evidence, the configured quality-indicator panel, supplier-price freshness, exact lot traceability and human disposition, book inventory availability, and applicable Iranian regulatory assessment. Each check has an explicit status; blocking findings are collected in `blockers` with affected ingredient IDs where available.
+
+A completed optimization is not the same as operational readiness. In particular, if no verified active Iranian rule applies, the regulatory check is `blocked_not_fully_assessed`; `not_assessed` is never treated as conformity. Even when all evaluated rules conform, the overall result remains `requires_human_technical_review`. The report always keeps `feed_release_status` at `not_authorized_by_software` and lists the remaining human actions. It does not certify nutritional adequacy, safety, legal conformity, manufacturability, or suitability for feeding.
