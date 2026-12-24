@@ -1,0 +1,34 @@
+# Append-only laboratory result transcription
+
+This workflow is for manually transcribing values from an actual laboratory report into an existing, validated ingredient catalogue. It does not perform PDF extraction or OCR.
+
+## Inputs
+
+1. A catalogue that already passes the canonical catalogue validator.
+2. A transcription JSON object with:
+   - operator-assigned `transcription_id`, `transcribed_by`, and timezone-aware `transcribed_at`;
+   - exact `ingredient_id`, `sample_id`, and `report_id`;
+   - a non-empty `results` object keyed by canonical nutrient ID.
+
+Every result must include a finite non-negative numeric value, `result_type: measured`, analysis method, exact laboratory report ID, unit, basis, analytical form, explicit nullable digestibility and energy fields, and complete provenance.
+
+## Run
+
+```powershell
+python -m src.laboratory_transcription_cli .\data\ingredient-catalog.json .\data\lab-transcription.json --output .\reports\lab-transcription-receipt.json
+```
+
+The output is a receipt containing `updated_catalogue` and an append summary. The output path must not already exist. Both input files remain unchanged.
+
+## Safety and audit boundaries
+
+- Ingredient, sample, and report identifiers must match exactly.
+- The report ID must equal the selected sample's `analysis_report.report_id`.
+- Existing nutrient IDs cannot be overwritten. Duplicate entries are rejected.
+- Only measured results are accepted. Predicted/calculated values are not lab transcription.
+- Nutrient ID, unit, analytical form and metadata are checked against the canonical nutrient definitions.
+- No unit, as-fed/dry-matter, total/digestible, SID, ME/AMEn or other conversion is attempted.
+- The operator must manually preserve the report's value and analytical semantics. No OCR or interpretation is performed.
+- The receipt documents transcription, not authenticity, laboratory accreditation, sample representativeness, method suitability, truth of the value, ingredient acceptance, feed safety, Iranian legal conformity or authorization to manufacture/feed.
+
+Keep the original report file and verify its SHA-256 separately with the laboratory-report integrity workflow. A matching hash proves byte integrity only, not authenticity or correctness.
