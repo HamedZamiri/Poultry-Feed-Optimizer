@@ -6,6 +6,7 @@ from datetime import date
 from typing import Any, Mapping
 
 from src.ingredient_catalog import build_selected_ingredient_matrix
+from src.operational_readiness import build_operational_readiness_report, OperationalReadinessError
 from src.ingredient_catalog_lot import CatalogLotLinkError, validate_catalog_lot_links
 from src.ingredient_intake import IngredientIntakeError, build_lot_intake_review
 from src.ingredient_disposition import IngredientDispositionError, build_lot_disposition
@@ -519,16 +520,17 @@ def run_formulation_pipeline(
                     if isinstance(record, Mapping) and record.get("result_type") in counts:
                         counts[record["result_type"]] += 1
                 nutrient_result_type_counts[ingredient_id] = counts
-            operational_readiness = {
-                "mode": "controlled_operational_pilot",
-                "input_gates": "passed",
-                "nutrient_result_type_counts": nutrient_result_type_counts,
-                "regulatory_gate": regulatory_gate,
-                "regulatory_statuses": regulatory_statuses,
-                "feed_release_status": "not_authorized_by_software",
-                "human_review_required": True,
-                "notice": "Passing input gates permits a controlled formulation calculation only. It does not authorize feed manufacture or feeding. Verified Iranian legal rules, QA review, nutritionist approval, and separate finished-feed release remain mandatory human responsibilities.",
-            }
+            try:
+                operational_readiness = build_operational_readiness_report(
+                    nutrient_result_type_counts=nutrient_result_type_counts,
+                    price_freshness=price_freshness,
+                    lot_traceability=lot_traceability,
+                    inventory_control=inventory_control,
+                    regulatory_statuses=regulatory_statuses,
+                )
+            except OperationalReadinessError as exc:
+                raise FormulationPipelineError(f"Operational readiness report could not be built: {exc}") from exc
+            operational_readiness["regulatory_gate"] = regulatory_gate
 
         return {
             "status": "success",
