@@ -7,6 +7,7 @@ import pytest
 from src.supplier_price_history import (
     SupplierPriceHistoryError,
     append_supplier_price_quote,
+    select_supplier_price_quote,
 )
 from src.supplier_price_cli import main
 
@@ -173,3 +174,46 @@ def test_append_quote_rejects_unmodeled_fields_and_non_boolean_activation():
             activate="yes",
             legacy_quote_id="corn-q-001",
         )
+
+
+
+def test_select_existing_quote_changes_active_price_without_changing_history():
+    initial = append_supplier_price_quote(
+        make_catalog(), "corn", quote(), legacy_quote_id="corn-q-001"
+    )
+    before_history = copy.deepcopy(initial["ingredients"][0]["price_history"])
+    result = select_supplier_price_quote(initial, "corn", "corn-q-002")
+    ingredient = result["ingredients"][0]
+    assert ingredient["selected_price_id"] == "corn-q-002"
+    assert ingredient["price_per_kg"] == 110000
+    assert ingredient["price_as_of"] == "2026-12-10"
+    assert ingredient["price_history"] == before_history
+    assert initial["ingredients"][0]["selected_price_id"] == "corn-q-001"
+
+
+def test_select_quote_rejects_missing_history_or_unknown_quote():
+    with pytest.raises(SupplierPriceHistoryError, match="no versioned price history"):
+        select_supplier_price_quote(make_catalog(), "corn", "corn-q-001")
+    initial = append_supplier_price_quote(
+        make_catalog(), "corn", quote(), legacy_quote_id="corn-q-001"
+    )
+    with pytest.raises(SupplierPriceHistoryError, match="Unknown quote_id"):
+        select_supplier_price_quote(initial, "corn", "not-found")
+
+
+def test_supplier_price_cli_can_activate_retained_quote(tmp_path):
+    initial = append_supplier_price_quote(
+        make_catalog(), "corn", quote(), legacy_quote_id="corn-q-001"
+    )
+    catalog_path = tmp_path / "catalog.json"
+    output_path = tmp_path / "selected.json"
+    catalog_path.write_text(json.dumps(initial), encoding="utf-8")
+    assert main([
+        str(catalog_path),
+        "--output", str(output_path),
+        "--ingredient-id", "corn",
+        "--select-quote-id", "corn-q-002",
+    ]) == 0
+    selected = json.loads(output_path.read_text(encoding="utf-8"))
+    assert selected["ingredients"][0]["selected_price_id"] == "corn-q-002"
+    assert selected["ingredients"][0]["price_per_kg"] == 110000
