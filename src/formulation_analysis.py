@@ -131,9 +131,17 @@ def analyze_formulation(
             evidence_counts[result_type] += 1
             contribution = row["quantity_kg"] * value / batch
             achieved += contribution
-            contributions.append({"ingredient": row["name"], "quantity_kg": row["quantity_kg"],
-                                  "analysis_value": value, "contribution": contribution,
-                                  "contribution_share_pct": None, "result_type": result_type})
+            contribution_record = {
+                "ingredient": row["name"],
+                "quantity_kg": row["quantity_kg"],
+                "analysis_value": value,
+                "contribution": contribution,
+                "contribution_share_pct": None,
+                "result_type": result_type,
+            }
+            if analysis.get("laboratory_report_id") is not None:
+                contribution_record["laboratory_report_id"] = analysis["laboratory_report_id"]
+            contributions.append(contribution_record)
         for item in contributions:
             item["contribution_share_pct"] = item["contribution"] / achieved * 100.0 if achieved > 0 else None
         ranked_sources = sorted(
