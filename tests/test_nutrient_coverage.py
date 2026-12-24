@@ -210,20 +210,15 @@ def test_coverage_requires_sample_selection_for_every_catalogue_ingredient():
 
 
 
-def test_measured_coverage_requires_exact_sample_laboratory_report_link():
+def test_measured_coverage_rejects_nutrient_linked_to_another_sample_report():
     request = _request()
     request["ingredient_catalog"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"] = "another-report"
-    report = build_nutrient_coverage_report(**request)
-    nutrient = report["ingredients"][0]["nutrients"][0]
-    assert report["status"] == "incomplete_measured_coverage"
-    assert nutrient["status"] == "not_covered"
-    assert any("exact sample laboratory report" in reason for reason in nutrient["reasons"])
+    with pytest.raises(NutrientCoverageError, match="must match analysis_report.report_id"):
+        build_nutrient_coverage_report(**request)
 
 
 def test_measured_coverage_rejects_missing_laboratory_report_link():
     request = _request()
     del request["ingredient_catalog"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"]
-    report = build_nutrient_coverage_report(**request)
-    nutrient = report["ingredients"][0]["nutrients"][0]
-    assert nutrient["status"] == "not_covered"
-    assert any("exact sample laboratory report" in reason for reason in nutrient["reasons"])
+    with pytest.raises(NutrientCoverageError, match="must match analysis_report.report_id"):
+        build_nutrient_coverage_report(**request)
