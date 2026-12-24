@@ -50,8 +50,12 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
         if price < 0:
             raise IngredientCatalogError(f"{ingredient_id}.price_per_kg cannot be negative.")
         currency = item.get("price_currency")
-        if not isinstance(currency, str) or len(currency.strip()) != 3:
-            raise IngredientCatalogError(f"{ingredient_id}.price_currency must be a 3-letter currency code.")
+        if (
+            not isinstance(currency, str)
+            or len(currency.strip()) != 3
+            or not currency.strip().isalpha()
+        ):
+            raise IngredientCatalogError(f"{ingredient_id}.price_currency must be a 3-letter alphabetic currency code.")
         bounds = item.get("inclusion_bounds_kg")
         if not isinstance(bounds, Mapping):
             raise IngredientCatalogError(f"{ingredient_id}.inclusion_bounds_kg is required.")
@@ -207,7 +211,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             "name": name,
             "ingredient_class": ingredient_class,
             "price_per_kg": price,
-            "price_currency": currency.upper(),
+            "price_currency": currency.strip().upper(),
             "price_as_of": price_as_of,
             "price_source": dict(price_source),
             "min_kg": lower,
