@@ -18,7 +18,7 @@ Every result must include a finite non-negative numeric value, `result_type: mea
 python -m src.laboratory_transcription_cli .\data\ingredient-catalog.json .\data\lab-transcription.json --output .\reports\lab-transcription-receipt.json
 ```
 
-The output is a receipt containing `updated_catalogue` and an append summary. The output path must not already exist. Both input files remain unchanged.
+The output is a receipt containing `updated_catalogue`, an append summary, and deterministic SHA-256 fingerprints of the input catalogue, transcription payload, and updated catalogue. The output path must not already exist. Both input files remain unchanged.
 
 ## Safety and audit boundaries
 
@@ -42,3 +42,8 @@ The CLI rejects duplicate object keys and non-standard numeric constants such as
 ## Exact field validation
 
 The Python validator also rejects unknown or missing fields at the transcription, nutrient-result and provenance levels, matching the JSON Schema's closed-object policy. This catches misspelled field names rather than silently ignoring them. Nullable semantic fields such as \`digestibility_method\` and \`energy_system\` must be explicitly present.
+
+
+## Content-integrity fingerprints
+
+The receipt computes SHA-256 over deterministic JSON serialization (UTF-8, sorted object keys, compact separators). Reformatting JSON or changing object-key order does not change a fingerprint; changing a recorded value does. These hashes help detect accidental content changes and compare records, but do not prove who created a file, authenticate a laboratory or report, establish a trusted timestamp, or verify scientific truth. Preserve the original signed report and its separate file hash.
