@@ -48,6 +48,7 @@ def sample(sample_id, value, sampled_at="2026-10-01"):
                 "value": value,
                 "analysis_method": "Synthetic reference method for tests",
                 "result_type": "measured",
+                "laboratory_report_id": "LAB-2026-001",
                 "unit": "g/kg",
                 "basis": "as_fed",
                 "analytical_form": "digestible",
