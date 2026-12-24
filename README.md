@@ -31,6 +31,10 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 
 See [formulation analysis](docs/formulation-analysis.md) for nutrient margins and ingredient contributions. See [production order planning](docs/production-order-planning.md) for the order contract, FEFO allocation, and reservation boundary. See [production execution](docs/production-execution.md) for actual weighment records, inventory issue/release proposals, and reconciliation limitations. See [finished-product batch quality](docs/product-batch-quality.md) for sampling, laboratory evidence, lot genealogy and human batch disposition. See [finished-goods inventory](docs/finished-goods.md) for batch stock, packaging, customer dispatches and quality holds.
 
+## Ingredient data intake
+
+When laboratory certificates are not yet available, use [the non-runnable ingredient data intake template](examples/ingredient-data-intake.template.json) and follow [the ingredient data intake guide](docs/ingredient-data-intake.md). This worksheet is deliberately not a validated catalogue: do not pass it to the formulation CLI or fill missing laboratory evidence with invented values.
+
 ## Requirements
 Python 3.10+ and the dependencies in requirements.txt.
 
