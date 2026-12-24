@@ -103,3 +103,39 @@ def test_readiness_report_rejects_missing_sample_freshness_detail():
     data["sample_freshness"]["selected_ingredients"] = {}
     with pytest.raises(OperationalReadinessError, match="non-empty mapping"):
         build_operational_readiness_report(**data)
+
+
+
+def test_readiness_report_blocks_incomplete_profile_aware_nutrient_coverage():
+    data = valid_inputs()
+    data["nutrient_coverage"] = {
+        "status": "incomplete_measured_coverage",
+        "operational_coverage_gate": "blocked",
+        "summary": {"not_covered_evidence_slots": 2},
+        "profile": {"species": "broiler"},
+        "phase": {"phase_id": "starter"},
+    }
+    report = build_operational_readiness_report(**data)
+    coverage = next(item for item in report["checks"] if item["check_id"] == "profile_aware_nutrient_coverage")
+    assert coverage["status"] == "blocked"
+    assert coverage["blocking"] is True
+    assert any(item["check_id"] == "profile_aware_nutrient_coverage" for item in report["blockers"])
+
+
+def test_readiness_report_passes_complete_profile_aware_nutrient_coverage():
+    data = valid_inputs()
+    data["regulatory_statuses"] = {
+        "corn": "conforming_to_evaluated_rules",
+        "soy": "conforming_to_evaluated_rules",
+    }
+    data["nutrient_coverage"] = {
+        "status": "complete_measured_coverage",
+        "operational_coverage_gate": "satisfied",
+        "summary": {"not_covered_evidence_slots": 0},
+        "profile": {"species": "broiler"},
+        "phase": {"phase_id": "starter"},
+    }
+    report = build_operational_readiness_report(**data)
+    coverage = next(item for item in report["checks"] if item["check_id"] == "profile_aware_nutrient_coverage")
+    assert coverage["status"] == "passed"
+    assert report["overall_status"] == "requires_human_technical_review"
