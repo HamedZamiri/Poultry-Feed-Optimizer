@@ -196,6 +196,8 @@ def test_operational_mode_rejects_stale_supplier_prices():
     request = config()
     request["price_evaluation_date"] = "2026-12-24"
     request["price_max_age_days"] = 7
+    request["sample_evaluation_date"] = "2026-12-24"
+    request["sample_max_age_days"] = 90
     request.update({
         "operational_mode": True,
         "require_lot_intake_reviews": True,
