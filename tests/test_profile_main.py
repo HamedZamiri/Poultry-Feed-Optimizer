@@ -130,6 +130,8 @@ def test_operational_mode_requires_classified_ingredients_and_quality_panel():
         "inventory_as_of_date": "2026-12-24",
         "price_evaluation_date": "2026-12-24",
         "price_max_age_days": 30,
+        "sample_evaluation_date": "2026-12-24",
+        "sample_max_age_days": 90,
         "lot_intake_reviews": [],
     })
     with pytest.raises(FormulationPipelineError, match="ingredient_class"):
@@ -182,6 +184,8 @@ def test_operational_mode_rejects_reference_only_nutrient_samples():
         "inventory_as_of_date": "2026-12-24",
         "price_evaluation_date": "2026-12-24",
         "price_max_age_days": 30,
+        "sample_evaluation_date": "2026-12-24",
+        "sample_max_age_days": 90,
         "lot_intake_reviews": [],
     })
     with pytest.raises(FormulationPipelineError, match="measured laboratory result for optimizer nutrient"):
