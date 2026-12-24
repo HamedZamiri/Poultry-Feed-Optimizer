@@ -147,3 +147,16 @@ python -m src.ingredient_catalog_lot_cli .\\data\\ingredient-catalog.json .\\dat
 ```
 
 Review `quality_indicator_alignment` and `document_fingerprint_cross_record_status` for every link. These fields describe record consistency only. They do not authenticate the issuing laboratory, validate the truth of reported measurements, establish Iranian legal compliance, assess feed safety, or authorize lot release.
+
+
+## Intake worksheet readiness report
+
+Before trying to convert a collection worksheet into a validated catalogue, generate a non-invasive completeness report:
+
+```powershell
+python -m src.ingredient_data_readiness_cli .\\examples\\ingredient-data-intake.template.json --output .\\reports\\ingredient-data-readiness.json
+```
+
+The report lists missing fields per ingredient and per sample, counts measured/predicted/calculated nutrient entries separately, reports whether supplier and lot identity are present for operational traceability, and attempts the current catalogue validator only when the required worksheet fields are populated. It refuses to overwrite an existing report. It never edits the worksheet, fills placeholders, generates sample or report IDs, infers nutrient results, converts units, or supplies prices.
+
+A successful catalogue validation means only that the data passed the current catalogue validator. It does not mean that the nutrient panel covers the selected broiler/layer phase, that laboratory results are authentic or accurate, that quality-indicator coverage is adequate, or that the formula is ready for operational use. The report explicitly leaves Iranian regulatory assessment, lot dossier/intake/disposition, physical inventory, freshness controls and qualified technical review as separate prerequisites. Quality-indicator panel scope must be decided by qualified QA for each ingredient and intended use; this tool does not invent a universal required panel or numeric acceptance limits.
