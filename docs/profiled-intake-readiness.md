@@ -26,5 +26,6 @@ The output must be new; existing reports are never overwritten.
 - `predicted_or_calculated`: present, but not measured laboratory evidence.
 - `metadata_mismatch`: semantic metadata differs; no automatic conversion is attempted.
 - `report_link_mismatch`: measured result is not linked to the exact sample report ID.
+- `invalid_result`: value is not a finite non-negative number, analysis method is absent, or source provenance is incomplete.
 
 The report does not determine whether a laboratory or report is authentic, whether methods are suitable, or whether measured values are accurate or representative. It is not a nutritional adequacy, ingredient acceptance, safety, Iranian legal conformity, manufacturing or feed-release decision. Finished-feed constraints are not ingredient acceptance limits. It never modifies the worksheet or invents values.
