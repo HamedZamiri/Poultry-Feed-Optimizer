@@ -161,6 +161,39 @@
             }
           },
           "additionalProperties": false
+        },
+        "document_integrity": {
+          "type": "object",
+          "required": [
+            "sha256",
+            "byte_size",
+            "original_filename",
+            "captured_at",
+            "captured_by"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[A-Fa-f0-9]{64}$"
+            },
+            "byte_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "original_filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "captured_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "captured_by": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
