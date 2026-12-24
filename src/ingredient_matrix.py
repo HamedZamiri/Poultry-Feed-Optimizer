@@ -113,6 +113,13 @@ def validate_ingredient_matrix(
                 "energy_system": requirement.get("energy_system"),
                 "source": _validate_analysis_source(raw.get("source"), label),
             }
+            laboratory_report_id = raw.get("laboratory_report_id")
+            if laboratory_report_id is not None:
+                if not isinstance(laboratory_report_id, str) or not laboratory_report_id.strip():
+                    raise IngredientMatrixError(
+                        f"{label}.laboratory_report_id must be a non-empty string when supplied."
+                    )
+                clean_analyses[nutrient_id]["laboratory_report_id"] = laboratory_report_id.strip()
         result.append({
             "name": name,
             "price_per_kg": price,
