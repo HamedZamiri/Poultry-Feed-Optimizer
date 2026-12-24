@@ -63,8 +63,15 @@ def build_catalogue_report(raw_catalog: Any) -> dict[str, Any]:
             "name": ingredient["name"],
             "price_currency": ingredient["price_currency"],
             "selected_price_id": ingredient.get("selected_price_id"),
-            "active_price_as_of": ingredient["price_as_of"],
+            "active_price": {
+                "price_per_kg": ingredient["price_per_kg"],
+                "price_currency": ingredient["price_currency"],
+                "price_as_of": ingredient["price_as_of"],
+                "price_source": ingredient["price_source"],
+                "selected_price_id": ingredient.get("selected_price_id"),
+            },
             "price_history_count": len(ingredient.get("price_history", [])),
+            "price_history": ingredient.get("price_history", []),
             "sample_count": len(sample_reports),
             "samples": sample_reports,
         })
