@@ -861,6 +861,72 @@ def test_inventory_gate_caps_optimizer_to_selected_lot_book_stock():
     assert report["inventory_control"]["lots"][0]["sample_id"] == "corn-sample-1"
 
 
+def test_inventory_disposition_must_use_the_same_catalogue_linked_lab_evidence():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    intake_records = [
+        add_synthetic_human_acceptance(lot_intake_record_for(catalog_data, ingredient_id))
+        for ingredient_id in ("corn", "soy")
+    ]
+    ledger = inventory_ledger_for(catalog_data)
+    corn_disposition = next(
+        event for event in ledger["events"]
+        if event["event_type"] == "disposition" and event["ingredient_id"] == "corn"
+    )
+    corn_disposition["dossier"]["laboratory_report"]["report_id"] = "DIFFERENT-LAB-REPORT"
+    for result in corn_disposition["dossier"]["results"]:
+        result["report_id"] = "DIFFERENT-LAB-REPORT"
+
+    with pytest.raises(FormulationPipelineError, match="could not be rebound"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_intake_reviews=intake_records,
+            require_lot_intake_reviews=True,
+            require_lot_dispositions=True,
+            inventory_ledger=ledger,
+            inventory_as_of_date="2026-12-01",
+            require_inventory_availability=True,
+        )
+
+
+def test_inventory_disposition_must_match_the_selected_human_decision():
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    catalog_data = catalogue()
+    intake_records = [
+        add_synthetic_human_acceptance(lot_intake_record_for(catalog_data, ingredient_id))
+        for ingredient_id in ("corn", "soy")
+    ]
+    ledger = inventory_ledger_for(catalog_data)
+    corn_disposition = next(
+        event for event in ledger["events"]
+        if event["event_type"] == "disposition" and event["ingredient_id"] == "corn"
+    )
+    corn_disposition["disposition"]["decision_id"] = "A-DIFFERENT-DECISION"
+
+    with pytest.raises(FormulationPipelineError, match="differs from the selected sample's accepted disposition"):
+        run_formulation_pipeline(
+            profile_id=profile_id,
+            phase_id="starter",
+            phase_observation={"age_days": 5},
+            requirements=[requirement(profile_id, "starter")],
+            ingredient_catalog=catalog_data,
+            sample_selection=selection(),
+            batch_weight_kg=100,
+            lot_intake_reviews=intake_records,
+            require_lot_intake_reviews=True,
+            require_lot_dispositions=True,
+            inventory_ledger=ledger,
+            inventory_as_of_date="2026-12-01",
+            require_inventory_availability=True,
+        )
+
+
 def test_inventory_gate_blocks_held_lot_before_optimizer():
     profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
     catalog_data = catalogue()
