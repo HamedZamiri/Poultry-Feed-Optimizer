@@ -164,4 +164,4 @@ A successful catalogue validation means only that the data passed the current ca
 
 ### Linking each measured nutrient to its laboratory report
 
-For every nutrient analysis with `result_type: "measured"`, include `laboratory_report_id` and set it to the exact `analysis_report.report_id` of the enclosing sample. This prevents a measured value from being counted as operational evidence merely because the sample has a report attached; the individual nutrient result must point to that same report. Predicted and calculated records may omit this field and remain supplementary only.
+For every nutrient analysis with `result_type: "measured"`, include `laboratory_report_id` and set it to the exact `analysis_report.report_id` of the enclosing sample. This prevents a measured value from being counted as operational evidence merely because the sample has a report attached; the individual nutrient result must point to that same report. The catalogue validator, intake readiness report, and profile-aware coverage audit all check this link. Predicted and calculated records may omit this field and remain supplementary only.
