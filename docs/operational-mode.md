@@ -73,6 +73,16 @@ A completed optimization is not the same as operational readiness. In particular
 The ingredient catalogue can optionally retain a `price_history` list per ingredient. Each quote has a unique `quote_id` and its own amount, currency, quote date, and source provenance. When history is supplied, the operator must set `selected_price_id`; the legacy active-price fields must exactly mirror that selected record. The optimizer never selects the newest quote automatically. Operational price freshness is evaluated against the selected quote, and the readiness report carries its quote ID, source provenance, and retained-history count. Historical quotes are retained for audit context and are not used in cost calculations unless explicitly activated.
 
 
+## Binding inventory acceptance to the selected evidence
+
+When the intake-review, human-disposition and inventory gates are enabled together (as required by operational mode), the pipeline independently revalidates the dossier and intake review embedded in each inventory disposition event. It then requires that:
+
+- the inventory dossier links to the same exact catalogue sample, lot, supplier and laboratory report, including the existing cross-record quality-indicator and document-fingerprint checks;
+- the inventory intake review produces the same validated review record used by the selected-sample gate; and
+- the inventory human disposition produces the same validated decision record used by the selected-sample gate.
+
+A matching ingredient/lot/sample ID alone is not sufficient. A different laboratory report, intake review or human decision in the inventory ledger blocks the calculation. This closes an evidence-lineage gap between the stock being capped by the optimizer and the evidence/decision that was reviewed for the selected sample. It does not authenticate the human decision, verify physical stock, or authorize feed release.
+
 ## Selected sample and laboratory report freshness
 
 Operational mode requires `sample_evaluation_date` and `sample_max_age_days`, independently of the supplier price freshness controls. The software checks both `sampled_at` and the linked laboratory `analysis_date` for every selected ingredient sample. A future date or either date older than the configured maximum blocks the operational calculation. The output's `sample_freshness` section reports both ages, the selected sample ID and report ID.
