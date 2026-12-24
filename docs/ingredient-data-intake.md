@@ -88,3 +88,12 @@ python -m src.supplier_price_cli .\data\ingredient-catalog.json .\data\quotes\co
 ```
 
 For an ingredient that already has `price_history`, omit `--legacy-quote-id`; the utility preserves the current selection unless `--activate` is supplied. The utility validates the complete resulting catalogue before writing. It does not convert currency, calculate prices, invent identifiers, or modify the source catalogue.
+
+
+To activate a quotation that was previously retained as historical, select its exact `quote_id` without supplying another quote file:
+
+```powershell
+python -m src.supplier_price_cli .\data\ingredient-catalog.json --output .\data\ingredient-catalog.quote-selected.json --ingredient-id corn --select-quote-id corn-quote-2026-12
+```
+
+This operation copies the selected historical quote's exact amount, currency, date, and source into the active-price fields. It does not delete, reorder, or edit the quotation history. The new catalogue is validated before it is written.
