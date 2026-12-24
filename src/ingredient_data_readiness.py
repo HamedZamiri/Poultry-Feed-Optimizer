@@ -157,6 +157,9 @@ def _assess_sample(sample: Any, ingredient_index: int, sample_index: int) -> dic
         "invalid_nutrient_count": invalid_count,
         "quality_indicator_count": indicator_count,
         "quality_indicator_status": indicator_status,
+        "operational_traceability_missing": [
+            field for field in ("supplier", "lot_id") if not _present(sample.get(field))
+        ],
         "laboratory_report_fingerprint_status": (
             "recorded_pending_file_verification" if _present(fingerprint) else "not_recorded"
         ),
@@ -232,10 +235,10 @@ def build_ingredient_data_readiness_report(raw: Any) -> dict[str, Any]:
 
         # These fields are optional in the catalogue schema but are needed for
         # exact physical-lot traceability in the controlled operational workflow.
-        first_sample = samples[0] if isinstance(samples, list) and samples and isinstance(samples[0], Mapping) else {}
         traceability_missing = [
-            field for field in ("supplier", "lot_id")
-            if not _present(first_sample.get(field))
+            {"sample_index": sample_report["sample_index"], "missing_fields": sample_report["operational_traceability_missing"]}
+            for sample_report in sample_reports
+            if sample_report.get("operational_traceability_missing")
         ]
         status = "incomplete" if missing else "complete_for_catalogue_validation"
         if missing:
