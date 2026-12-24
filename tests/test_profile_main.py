@@ -128,6 +128,8 @@ def test_operational_mode_requires_classified_ingredients_and_quality_panel():
         "require_inventory_availability": True,
         "inventory_ledger": {"schema_version": 1, "events": []},
         "inventory_as_of_date": "2026-12-24",
+        "price_evaluation_date": "2026-12-24",
+        "price_max_age_days": 30,
         "lot_intake_reviews": [],
     })
     with pytest.raises(FormulationPipelineError, match="ingredient_class"):
@@ -142,6 +144,8 @@ def test_operational_mode_rejects_provisional_reference_basis():
         "require_lot_intake_reviews": True,
         "require_lot_dispositions": True,
         "require_inventory_availability": True,
+        "price_evaluation_date": "2026-12-24",
+        "price_max_age_days": 30,
     })
     with pytest.raises(FormulationPipelineError, match="does not permit provisional"):
         run_formulation_pipeline(**request)
@@ -179,4 +183,35 @@ def test_operational_mode_rejects_reference_only_nutrient_samples():
         "lot_intake_reviews": [],
     })
     with pytest.raises(FormulationPipelineError, match="measured laboratory result for optimizer nutrient"):
+        run_formulation_pipeline(**request)
+
+ 
+def test_operational_mode_rejects_stale_supplier_prices():
+    request = config()
+    request["price_evaluation_date"] = "2026-12-24"
+    request["price_max_age_days"] = 7
+    request.update({
+        "operational_mode": True,
+        "require_lot_intake_reviews": True,
+        "require_lot_dispositions": True,
+        "require_inventory_availability": True,
+        "inventory_ledger": {"schema_version": 1, "events": []},
+        "inventory_as_of_date": "2026-12-24",
+        "lot_intake_reviews": [],
+    })
+    # The operational gates are evaluated before price freshness; supply the
+    # minimal classification and quality evidence to reach the freshness check.
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        ingredient["ingredient_class"] = "cereal_grain" if ingredient["ingredient_id"] == "corn" else "oilseed_meal"
+        sample = ingredient["samples"][0]
+        sample["quality_indicators"] = [{
+            "metric_id": "aflatoxin_b1",
+            "value": 0.0,
+            "unit": "ug/kg",
+            "analysis_method": "Example validated laboratory method",
+            "result_type": "measured",
+            "tested_at": "2026-11-05",
+            "report_id": sample["analysis_report"]["report_id"],
+        }]
+    with pytest.raises(FormulationPipelineError, match="stale"):
         run_formulation_pipeline(**request)
