@@ -56,6 +56,7 @@ def test_report_date_before_sample_collection_is_rejected():
 def test_future_sample_or_report_is_rejected():
     samples = selected_samples()
     samples["corn"]["sampled_at"] = "2026-12-25"
+    samples["corn"]["analysis_report"]["analysis_date"] = "2026-12-26"
     with pytest.raises(SampleFreshnessError, match="Sample date.*future"):
         evaluate_sample_freshness(
             samples, evaluation_date="2026-12-24", maximum_age_days=30
