@@ -25,7 +25,7 @@ The output path must be new; existing reports are never overwritten.
 
 ## Interpretation
 
-The report evaluates each selected ingredient/sample against each nutrient constraint. A slot counts as covered only when the exact semantic nutrient ID is present, its unit, analytical basis, analytical form, digestibility method and energy system match the selected requirement, and the result type is `measured`.
+The report evaluates each selected ingredient/sample against each nutrient constraint. It shows the configured minimum/maximum, measured value, analytical method, source provenance and laboratory report ID/date where available. A slot counts as covered only when the exact semantic nutrient ID is present, its unit, analytical basis, analytical form, digestibility method and energy system match the selected requirement, and the result type is `measured`.
 
 Missing, predicted or calculated records and metadata mismatches remain uncovered. No total-to-digestible, SID, available-phosphorus, ME/AMEn, dry-matter/as-fed, or other conversion is inferred. Layer daily-intake requirements are converted only with an explicit feed-intake value, unit and basis. Layer production age-banded mineral requirements also need explicit `age_weeks`.
 
