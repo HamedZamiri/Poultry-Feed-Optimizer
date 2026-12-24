@@ -27,7 +27,7 @@ def _broiler_request():
 
 
 def test_broiler_plan_lists_each_source_backed_nutrient_for_every_ingredient():
-    report = build_laboratory_test_plan(**_broiler_request())
+    report = build_laboratory_test_plan(**_broiler_request(), allow_provisional_reference_basis=True)
     assert report["status"] == "ready_to_request"
     assert report["profile"]["species"] == "broiler"
     assert report["phase"]["phase_id"] == "starter"
@@ -115,7 +115,7 @@ def test_duplicate_ingredient_ids_are_rejected():
 
 
 def test_finished_feed_bounds_are_not_presented_as_ingredient_acceptance_limits():
-    report = build_laboratory_test_plan(**_broiler_request())
+    report = build_laboratory_test_plan(**_broiler_request(), allow_provisional_reference_basis=True)
     item = report["requirements"][0]
     assert "finished_feed_constraint" in item
     assert "ingredient_acceptance_limit" not in item
@@ -125,7 +125,9 @@ def test_finished_feed_bounds_are_not_presented_as_ingredient_acceptance_limits(
 def test_cli_writes_plan_and_refuses_overwrite(tmp_path):
     request = tmp_path / "request.json"
     output = tmp_path / "reports" / "lab-test-plan.json"
-    request.write_text(json.dumps(_broiler_request()), encoding="utf-8")
+    request_data = _broiler_request()
+    request_data["allow_provisional_reference_basis"] = True
+    request.write_text(json.dumps(request_data), encoding="utf-8")
     assert main([str(request), "--output", str(output)]) == 0
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["report_type"] == "profile_aware_laboratory_nutrient_test_plan"
