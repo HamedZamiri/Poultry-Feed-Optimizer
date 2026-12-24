@@ -10,7 +10,8 @@ Operational mode fails closed unless all of the following are true:
 - `require_lot_intake_reviews`, `require_lot_dispositions`, and `require_inventory_availability` are all true.
 - Every selected ingredient has a defined `ingredient_class`.
 - Every selected sample has supplier and lot identity.
-- Every selected sample has at least one measured nutrient result. Other nutrient values may be `predicted` or `calculated` only when their method and source provenance are fully recorded by the catalogue validator; their counts are shown in the operational-readiness report. A sample supported only by literature/prediction is not accepted.
+- Every nutrient actually used as an optimizer constraint has a measured, report-linked laboratory result for every selected ingredient sample. A measured result for an unrelated nutrient does not qualify a predicted/calculated optimizer input.
+- Other supplementary nutrient values may be `predicted` or `calculated` only when their method and source provenance are fully recorded by the catalogue validator; their counts are shown in the operational-readiness report. A sample supported only by literature/prediction is not accepted.
 - Every selected sample has a non-empty panel of measured, report-linked quality indicators. The responsible QA person must still confirm that the panel is complete for the ingredient and intended use.
 - The existing lot intake, human disposition, and exact lot/sample inventory validators must pass.
 
