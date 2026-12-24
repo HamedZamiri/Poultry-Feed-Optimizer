@@ -152,3 +152,32 @@ def test_cli_writes_report_and_refuses_overwrite(tmp_path):
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["status"] == "complete_measured_coverage"
     assert main([str(request), "--output", str(output)]) == 1
+
+
+
+def test_missing_required_nutrient_is_reported_as_uncovered():
+    request = _request()
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        sample = ingredient["samples"][0]
+        sample["nutrient_analyses"] = {
+            "crude_protein": sample["nutrient_analyses"]["lysine_sid"]
+        }
+    report = build_nutrient_coverage_report(**request)
+    assert report["status"] == "incomplete_measured_coverage"
+    assert report["summary"]["not_covered_evidence_slots"] == 2
+    assert all(
+        item["nutrients"][0]["status"] == "missing"
+        for item in report["ingredients"]
+    )
+
+
+def test_analytical_basis_mismatch_is_not_counted_as_coverage():
+    request = _request()
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        ingredient["samples"][0]["nutrient_analyses"]["lysine_sid"]["basis"] = "dry_matter"
+    report = build_nutrient_coverage_report(**request)
+    assert report["status"] == "incomplete_measured_coverage"
+    assert all(
+        any("basis mismatch" in reason for reason in item["nutrients"][0]["reasons"])
+        for item in report["ingredients"]
+    )
