@@ -50,6 +50,7 @@ def complete_worksheet():
                         "value": 8.5,
                         "analysis_method": "Kjeldahl",
                         "result_type": "measured",
+                        "laboratory_report_id": "R-1",
                         "unit": "%",
                         "basis": "as_fed",
                         "analytical_form": "total",
@@ -191,3 +192,14 @@ def test_converter_remains_separate_and_does_not_accept_readiness_report(tmp_pat
     intake.write_text(json.dumps({"schema_version_target": 1, "ingredients": []}), encoding="utf-8")
     assert convert_main([str(intake), "--output", str(output)]) == 1
     assert not output.exists()
+
+
+
+def test_readiness_flags_measured_analysis_not_linked_to_sample_report():
+    worksheet = complete_worksheet()
+    analysis = worksheet["ingredients"][0]["samples"][0]["nutrient_analyses"]["crude_protein"]
+    analysis["laboratory_report_id"] = "UNRELATED-REPORT"
+    report = build_ingredient_data_readiness_report(worksheet)
+    sample = report["ingredients"][0]["samples"][0]
+    assert sample["status"] == "incomplete"
+    assert any("laboratory_report_id" in item for item in sample["missing_fields"])
