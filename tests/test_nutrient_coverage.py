@@ -185,3 +185,24 @@ def test_analytical_basis_mismatch_is_not_counted_as_coverage():
         any("basis mismatch" in reason for reason in item["nutrients"][0]["reasons"])
         for item in report["ingredients"]
     )
+
+
+
+def test_malformed_measured_value_is_not_counted_as_coverage():
+    request = _request()
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        ingredient["samples"][0]["nutrient_analyses"]["lysine_sid"]["value"] = "not-a-number"
+    report = build_nutrient_coverage_report(**request)
+    assert report["status"] == "incomplete_measured_coverage"
+    assert all(
+        item["nutrients"][0]["status"] == "not_covered"
+        and any("Invalid nutrient analysis record" in reason for reason in item["nutrients"][0]["reasons"])
+        for item in report["ingredients"]
+    )
+
+
+def test_coverage_requires_sample_selection_for_every_catalogue_ingredient():
+    request = _request()
+    request["sample_selection"] = {"corn": "corn-sample"}
+    with pytest.raises(NutrientCoverageError, match="exactly one sample per catalogue ingredient"):
+        build_nutrient_coverage_report(**request)
