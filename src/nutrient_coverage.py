@@ -151,6 +151,16 @@ def build_nutrient_coverage_report(
                                 f"{field} mismatch: expected {constraint.get(field)!r}, found {record.get(field)!r}."
                             )
                     result_type = record.get("result_type")
+                    sample_report_id = (
+                        sample.get("analysis_report", {}).get("report_id")
+                        if isinstance(sample.get("analysis_report"), Mapping) else None
+                    )
+                    linked_report_id = record.get("laboratory_report_id")
+                    if result_type == "measured" and linked_report_id != sample_report_id:
+                        reasons.append(
+                            "Measured nutrient evidence must explicitly reference the exact sample laboratory report "
+                            f"(expected laboratory_report_id={sample_report_id!r}, found {linked_report_id!r})."
+                        )
                     try:
                         validate_ingredient_matrix(
                             [{
@@ -178,6 +188,7 @@ def build_nutrient_coverage_report(
                     "result_type": result_type,
                     "value": record.get("value") if isinstance(record, Mapping) else None,
                     "analysis_method": record.get("analysis_method") if isinstance(record, Mapping) else None,
+                    "laboratory_report_id": record.get("laboratory_report_id") if isinstance(record, Mapping) else None,
                     "source": deepcopy(record.get("source")) if isinstance(record, Mapping) and isinstance(record.get("source"), Mapping) else None,
                     "unit": record.get("unit") if isinstance(record, Mapping) else None,
                     "basis": record.get("basis") if isinstance(record, Mapping) else None,
