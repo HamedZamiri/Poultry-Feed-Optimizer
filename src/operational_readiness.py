@@ -16,6 +16,7 @@ def build_operational_readiness_report(
     *,
     nutrient_result_type_counts: Mapping[str, Mapping[str, int]],
     price_freshness: Mapping[str, Any],
+    sample_freshness: Mapping[str, Any],
     lot_traceability: Mapping[str, Any],
     inventory_control: Mapping[str, Any],
     regulatory_statuses: Mapping[str, str],
@@ -25,6 +26,8 @@ def build_operational_readiness_report(
         raise OperationalReadinessError("nutrient_result_type_counts must be a non-empty mapping.")
     if not isinstance(price_freshness, Mapping):
         raise OperationalReadinessError("price_freshness must be a mapping.")
+    if not isinstance(sample_freshness, Mapping):
+        raise OperationalReadinessError("sample_freshness must be a mapping.")
     if not isinstance(lot_traceability, Mapping) or not isinstance(inventory_control, Mapping):
         raise OperationalReadinessError("lot_traceability and inventory_control must be mappings.")
     if not isinstance(regulatory_statuses, Mapping) or not regulatory_statuses:
@@ -68,6 +71,23 @@ def build_operational_readiness_report(
         "evaluation_date": price_freshness.get("evaluation_date"),
         "maximum_age_days": price_freshness.get("maximum_age_days"),
         "detail": "All selected supplier prices must be within the explicitly configured validity window.",
+    })
+
+    selected_samples = sample_freshness.get("selected_ingredients")
+    if not isinstance(selected_samples, Mapping) or not selected_samples:
+        raise OperationalReadinessError("sample_freshness.selected_ingredients must be a non-empty mapping.")
+    stale_samples = sorted(
+        ingredient_id for ingredient_id, item in selected_samples.items()
+        if not isinstance(item, Mapping) or item.get("status") != "within_configured_validity_window"
+    )
+    checks.append({
+        "check_id": "laboratory_sample_freshness",
+        "status": "blocked" if stale_samples else "passed",
+        "blocking": bool(stale_samples),
+        "affected_ingredients": stale_samples,
+        "evaluation_date": sample_freshness.get("evaluation_date"),
+        "maximum_age_days": sample_freshness.get("maximum_age_days"),
+        "detail": "Every selected laboratory sample must be within the explicitly configured sample-age window; this is a configurable control, not a universal scientific or legal shelf-life.",
     })
 
     lot_status = lot_traceability.get("status")
@@ -130,6 +150,7 @@ def build_operational_readiness_report(
         "human_review_required": True,
         "required_actions": [
             "Review the completeness and relevance of laboratory and quality-indicator panels.",
+            "Confirm that the configured laboratory-sample freshness window is appropriate for each ingredient and analytical purpose.",
             "Verify applicable current Iranian legal documents, revisions, scope, limits and required tests.",
             "Obtain qualified poultry-nutritionist review of the formulation and all assumptions.",
             "Complete separate finished-feed quality assessment and human release controls before any feeding or manufacture.",
