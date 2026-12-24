@@ -21,7 +21,7 @@ from src.nutrient_requirements import (
     convert_daily_intake_to_concentration,
 )
 from src.optimizer import optimize_feed
-from src.quality_control import validate_formula
+from src.quality_control import validate_formulation
 from src.sample_freshness import evaluate_sample_freshness, SampleFreshnessErrortion
 from src.reference_requirements import (
     get_age_based_reference_requirements,
