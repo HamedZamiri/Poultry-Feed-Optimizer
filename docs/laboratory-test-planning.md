@@ -2,7 +2,7 @@
 
 Use this tool before requesting ingredient analyses from a laboratory. It creates one test checklist per ingredient and includes every nutrient constraint required by the selected broiler/layer profile and phase.
 
-The planner resolves the project's versioned source-backed requirements. It does not create ingredient values, sample IDs, lab results, analytical methods, or ingredient acceptance limits.
+The planner resolves the project's versioned source-backed requirements. Some Ross reference values have a provisional analytical-basis interpretation and remain blocked unless the request explicitly sets `allow_provisional_reference_basis: true` after review. It does not create ingredient values, sample IDs, lab results, analytical methods, or ingredient acceptance limits.
 
 ## Run
 
@@ -15,7 +15,7 @@ Create a request JSON file with:
 - optional `requirements` only when supplying a complete, explicitly source-attributed requirement set instead of the built-in profile data
 - optional `allow_provisional_reference_basis: true` only after explicitly reviewing the provisional source basis
 
-Example request for broiler starter:
+Example request for broiler starter (the Ross source-basis acknowledgement is explicit here; review the source limitation before using it):
 
 ```json
 {
@@ -24,6 +24,7 @@ Example request for broiler starter:
   "phase_observation": {
     "age_days": 5
   },
+  "allow_provisional_reference_basis": true,
   "ingredients": [
     {
       "ingredient_id": "corn",
