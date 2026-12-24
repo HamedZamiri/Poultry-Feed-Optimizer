@@ -54,7 +54,7 @@ def _missing(record: Any, fields: tuple[str, ...], prefix: str) -> list[str]:
     return [f"{prefix}.{field}" for field in fields if not _present(record.get(field))]
 
 
-def _assess_analysis(analysis: Any, path: str) -> tuple[list[str], str | None]:
+def _assess_analysis(analysis: Any, path: str, sample_report_id: str | None = None) -> tuple[list[str], str | None]:
     required = (
         "value", "analysis_method", "result_type", "unit", "basis",
         "analytical_form", "digestibility_method", "energy_system", "source",
@@ -86,6 +86,10 @@ def _assess_analysis(analysis: Any, path: str) -> tuple[list[str], str | None]:
             f"{path}.source",
         ))
     result_type = analysis.get("result_type")
+    if result_type == "measured" and analysis.get("laboratory_report_id") != sample_report_id:
+        missing.append(
+            f"{path}.laboratory_report_id (must match sample analysis_report.report_id for measured results)"
+        )
     return missing, result_type if result_type in {"measured", "predicted", "calculated"} else None
 
 
