@@ -69,3 +69,22 @@ To activate a different quotation:
 5. Re-run catalogue validation and inspect the resulting quote count and active quote ID.
 
 The software validates the structure and active-entry consistency; it cannot technically prevent a person with file-edit access from deleting or rewriting history. Keep controlled backups/version control and restrict write access for audit-grade retention. The operational freshness gate evaluates only the explicitly selected active quote; it does not automatically pick the newest quote. No currency conversion or toman/rial conversion is performed by this history feature.
+
+
+## Safely adding supplier quotations
+
+For a repeatable update, use the blank worksheet `examples/supplier-price-quote.template.json`. Replace its placeholders only with a real quotation and operator-assigned `quote_id`. The update utility creates a new catalogue file and refuses to overwrite an existing output:
+
+```powershell
+python -m src.supplier_price_cli .\data\ingredient-catalog.json .\data\quotes\corn-quote.json --output .\data\ingredient-catalog.updated.json --ingredient-id corn --legacy-quote-id corn-quote-before-history
+```
+
+The first time history is initialized for an ingredient, `--legacy-quote-id` is required so the currently active price is retained as a named history entry rather than silently discarded. Choose that identifier from your own controlled record system; the software does not generate a supplier quote ID.
+
+By default, the new quotation is appended but the optimizer continues using the previously active price. To change the optimizer's price explicitly, add `--activate`:
+
+```powershell
+python -m src.supplier_price_cli .\data\ingredient-catalog.json .\data\quotes\corn-quote.json --output .\data\ingredient-catalog.with-new-active-price.json --ingredient-id corn --legacy-quote-id corn-quote-before-history --activate
+```
+
+For an ingredient that already has `price_history`, omit `--legacy-quote-id`; the utility preserves the current selection unless `--activate` is supplied. The utility validates the complete resulting catalogue before writing. It does not convert currency, calculate prices, invent identifiers, or modify the source catalogue.
