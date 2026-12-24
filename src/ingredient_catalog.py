@@ -52,8 +52,8 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
         currency = item.get("price_currency")
         if (
             not isinstance(currency, str)
-            or len(currency.strip()) != 3
-            or not currency.strip().isalpha()
+            or len(currency) != 3
+            or not currency.isalpha()
         ):
             raise IngredientCatalogError(f"{ingredient_id}.price_currency must be a 3-letter alphabetic currency code.")
         bounds = item.get("inclusion_bounds_kg")
@@ -168,7 +168,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 if quote_price < 0:
                     raise IngredientCatalogError(f"{label}.price_per_kg cannot be negative.")
                 quote_currency = quote.get("price_currency")
-                if not isinstance(quote_currency, str) or len(quote_currency.strip()) != 3 or not quote_currency.strip().isalpha():
+                if not isinstance(quote_currency, str) or len(quote_currency) != 3 or not quote_currency.isalpha():
                     raise IngredientCatalogError(f"{label}.price_currency must be a 3-letter currency code.")
                 quote_date = quote.get("price_as_of")
                 if not isinstance(quote_date, str):
@@ -186,7 +186,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 clean_quote = {
                     "quote_id": quote_id,
                     "price_per_kg": quote_price,
-                    "price_currency": quote_currency.strip().upper(),
+                    "price_currency": quote_currency.upper(),
                     "price_as_of": quote_date,
                     "price_source": dict(quote_source),
                 }
@@ -211,7 +211,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             "name": name,
             "ingredient_class": ingredient_class,
             "price_per_kg": price,
-            "price_currency": currency.strip().upper(),
+            "price_currency": currency.upper(),
             "price_as_of": price_as_of,
             "price_source": dict(price_source),
             "min_kg": lower,
