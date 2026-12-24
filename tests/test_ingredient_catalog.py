@@ -177,3 +177,87 @@ def test_catalog_requires_traceable_analysis_report():
     with pytest.raises(IngredientCatalogError, match="analysis_report.report_id"):
         validate_catalog(data)
 
+
+
+def test_price_history_requires_explicit_active_quote_and_preserves_history():
+    data = catalog()
+    ingredient = data["ingredients"][0]
+    active = {
+        "quote_id": "corn-q-2026-12",
+        "price_per_kg": ingredient["price_per_kg"],
+        "price_currency": ingredient["price_currency"],
+        "price_as_of": ingredient["price_as_of"],
+        "price_source": copy.deepcopy(ingredient["price_source"]),
+    }
+    historical = {
+        "quote_id": "corn-q-2026-11",
+        "price_per_kg": 0.28,
+        "price_currency": "USD",
+        "price_as_of": "2026-11-01",
+        "price_source": {
+            "provider": "Example supplier",
+            "reference": "Quote Q-OLD",
+            "retrieved_at": "2026-11-02T10:00:00Z",
+        },
+    }
+    ingredient["price_history"] = [historical, active]
+    ingredient["selected_price_id"] = active["quote_id"]
+
+    clean = validate_catalog(data)
+    assert len(clean["ingredients"][0]["price_history"]) == 2
+    assert clean["ingredients"][0]["selected_price_id"] == "corn-q-2026-12"
+
+    matrix, metadata = build_selected_ingredient_matrix(
+        data,
+        {"corn": "corn-2026-11", "soybean_meal": "sbm-2026-10"},
+        REQUIREMENTS,
+    )
+    assert matrix[0]["price_per_kg"] == 0.30
+    assert metadata["corn"]["selected_price_id"] == "corn-q-2026-12"
+    assert [q["quote_id"] for q in metadata["corn"]["price_history"]] == [
+        "corn-q-2026-11", "corn-q-2026-12"
+    ]
+
+
+def test_price_history_rejects_missing_or_mismatched_active_quote():
+    data = catalog()
+    ingredient = data["ingredients"][0]
+    quote = {
+        "quote_id": "corn-q-1",
+        "price_per_kg": 0.30,
+        "price_currency": "USD",
+        "price_as_of": "2026-12-01",
+        "price_source": copy.deepcopy(ingredient["price_source"]),
+    }
+    ingredient["price_history"] = [quote]
+    with pytest.raises(IngredientCatalogError, match="selected_price_id is required"):
+        validate_catalog(data)
+
+    ingredient["selected_price_id"] = "missing"
+    with pytest.raises(IngredientCatalogError, match="does not match any"):
+        validate_catalog(data)
+
+    ingredient["selected_price_id"] = "corn-q-1"
+    ingredient["price_per_kg"] = 0.31
+    with pytest.raises(IngredientCatalogError, match="must exactly match"):
+        validate_catalog(data)
+
+
+def test_price_history_rejects_duplicate_quote_ids_and_bad_dates():
+    data = catalog()
+    ingredient = data["ingredients"][0]
+    quote = {
+        "quote_id": "corn-q-1",
+        "price_per_kg": 0.30,
+        "price_currency": "USD",
+        "price_as_of": "2026-12-01",
+        "price_source": copy.deepcopy(ingredient["price_source"]),
+    }
+    ingredient["price_history"] = [quote, copy.deepcopy(quote)]
+    ingredient["selected_price_id"] = "corn-q-1"
+    with pytest.raises(IngredientCatalogError, match="unique"):
+        validate_catalog(data)
+
+    ingredient["price_history"] = [dict(quote, price_as_of="yesterday")]
+    with pytest.raises(IngredientCatalogError, match="ISO date"):
+        validate_catalog(data)
