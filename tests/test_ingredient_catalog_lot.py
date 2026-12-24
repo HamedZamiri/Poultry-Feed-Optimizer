@@ -144,3 +144,63 @@ def test_string_supplier_catalog_entry_matches_by_exact_casefolded_name():
     c["ingredients"][0]["samples"][0]["supplier"] = "Example Supplier"
     report = validate_catalog_lot_links(c, [dossier()])
     assert report["linked_dossier_count"] == 1
+
+
+
+def test_catalogue_and_dossier_quality_indicator_overlap_must_match():
+    c, d = catalog(), dossier()
+    d_result = d["results"][0]
+    c["ingredients"][0]["samples"][0]["quality_indicators"] = [{
+        key: d_result[key]
+        for key in ("metric_id", "value", "unit", "analysis_method", "result_type", "tested_at", "report_id")
+    }]
+    report = validate_catalog_lot_links(c, [d])
+    alignment = report["links"][0]["quality_indicator_alignment"]
+    assert alignment["matched_metric_ids"] == ["aflatoxin_b1"]
+    assert alignment["overlapping_values_match"] is True
+
+    c["ingredients"][0]["samples"][0]["quality_indicators"][0]["value"] = 9.9
+    with pytest.raises(CatalogLotLinkError, match="quality indicator 'aflatoxin_b1' differs"):
+        validate_catalog_lot_links(c, [d])
+
+
+def test_catalogue_and_dossier_quality_indicator_partial_coverage_is_explicit():
+    c, d = catalog(), dossier()
+    report = validate_catalog_lot_links(c, [d])
+    alignment = report["links"][0]["quality_indicator_alignment"]
+    assert alignment["dossier_only_metric_ids"] == ["aflatoxin_b1"]
+    assert alignment["catalogue_only_metric_ids"] == []
+    assert alignment["matched_metric_ids"] == []
+
+
+def test_catalogue_and_dossier_report_fingerprints_must_match_when_both_recorded():
+    c, d = catalog(), dossier()
+    fingerprint = {
+        "sha256": "b" * 64,
+        "byte_size": 2048,
+        "original_filename": "LAB-001.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    c["ingredients"][0]["samples"][0]["analysis_report"]["document_integrity"] = copy.deepcopy(fingerprint)
+    d["laboratory_report"]["document_integrity"] = copy.deepcopy(fingerprint)
+    report = validate_catalog_lot_links(c, [d])
+    assert report["links"][0]["document_fingerprint_cross_record_status"] == "both_recorded_and_match"
+
+    d["laboratory_report"]["document_integrity"]["sha256"] = "c" * 64
+    with pytest.raises(CatalogLotLinkError, match="file fingerprint does not match"):
+        validate_catalog_lot_links(c, [d])
+
+
+def test_report_fingerprint_presence_is_not_misreported_as_verified():
+    c, d = catalog(), dossier()
+    d["laboratory_report"]["document_integrity"] = {
+        "sha256": "b" * 64,
+        "byte_size": 2048,
+        "original_filename": "LAB-001.pdf",
+        "captured_at": "2026-10-07T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    report = validate_catalog_lot_links(c, [d])
+    assert report["links"][0]["document_fingerprint_cross_record_status"] == "dossier_only"
+    assert "verified" not in report["links"][0]["document_fingerprint_cross_record_status"]
