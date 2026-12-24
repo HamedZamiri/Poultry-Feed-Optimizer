@@ -88,3 +88,12 @@ A matching ingredient/lot/sample ID alone is not sufficient. A different laborat
 Operational mode requires `sample_evaluation_date` and `sample_max_age_days`, independently of the supplier price freshness controls. The software checks both `sampled_at` and the linked laboratory `analysis_date` for every selected ingredient sample. A future date or either date older than the configured maximum blocks the operational calculation. The output's `sample_freshness` section reports both ages, the selected sample ID and report ID.
 
 The age window is an explicit operator/QA policy. It is not a universal scientific shelf-life, a guarantee that a nutrient value remains representative, or an Iranian legal limit. Set it according to ingredient stability, storage conditions, analytical scope, supplier/lot controls and qualified QA review. The normal research/non-operational mode remains backward compatible and does not require these fields.
+
+
+## Profile-aware nutrient evidence coverage
+
+Every formulation-pipeline result now includes a `nutrient_coverage` report. It evaluates the exact normalized optimizer constraints for the selected profile and phase against every explicitly selected ingredient sample. Each required nutrient must have a semantically matching laboratory result with `result_type: measured`; the nutrient identifier, unit, basis, analytical form, digestibility method and energy system are kept distinct. Missing, predicted/calculated or mismatched evidence is reported as uncovered.
+
+The operational-readiness report also includes a `profile_aware_nutrient_coverage` check with the report summary and selected profile/phase. The existing operational pipeline still enforces the measured-result gate before optimization; this report makes the coverage result visible and auditable rather than weakening or replacing that gate.
+
+In research mode, incomplete coverage is reported but does not add a new blocker or prevent existing research workflows. In operational mode, all existing gates continue to apply. A complete coverage report is not proof of nutritional adequacy, laboratory accuracy, safety, legal conformity, manufacturability or permission to feed.
