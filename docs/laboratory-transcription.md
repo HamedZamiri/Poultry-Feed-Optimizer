@@ -37,3 +37,8 @@ Keep the original report file and verify its SHA-256 separately with the laborat
 ## Strict JSON parsing
 
 The CLI rejects duplicate object keys and non-standard numeric constants such as `NaN` and `Infinity` before validation. This prevents a JSON parser from silently discarding an earlier nutrient value or accepting non-standard numeric tokens. Failed input parsing never creates the output receipt.
+
+
+## Exact field validation
+
+The Python validator also rejects unknown or missing fields at the transcription, nutrient-result and provenance levels, matching the JSON Schema's closed-object policy. This catches misspelled field names rather than silently ignoring them. Nullable semantic fields such as \`digestibility_method\` and \`energy_system\` must be explicitly present.
