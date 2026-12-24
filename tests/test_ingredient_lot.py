@@ -158,7 +158,7 @@ def test_lab_report_file_tampering_is_rejected(tmp_path):
         "captured_at": "2026-10-07T10:00:00+03:30",
         "captured_by": "QA reviewer",
     }
-    report_file.write_bytes(b"changed report")
+    report_file.write_bytes(b"modified report")
     with pytest.raises(IngredientLotError, match="SHA-256 mismatch"):
         verify_laboratory_report_file(data, report_file)
 
