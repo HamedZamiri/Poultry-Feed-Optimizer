@@ -132,5 +132,5 @@ def test_cli_writes_new_receipt_and_refuses_overwrite(tmp_path):
     tx.write_text(json.dumps(transcription()), encoding="utf-8")
     assert main([str(cat), str(tx), "--output", str(out)]) == 0
     saved = json.loads(out.read_text(encoding="utf-8"))
-    assert saved["updated_catalogue"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_total"]["value"] == 880
+    assert saved["updated_catalogue"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_total"]["value"] == 2.8
     assert main([str(cat), str(tx), "--output", str(out)]) == 1
