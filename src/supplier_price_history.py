@@ -99,3 +99,47 @@ def append_supplier_price_quote(
     except IngredientCatalogError as exc:
         raise SupplierPriceHistoryError(f"New supplier quotation is invalid: {exc}") from exc
     return result
+
+
+
+def select_supplier_price_quote(
+    catalog: Any,
+    ingredient_id: str,
+    quote_id: str,
+) -> dict[str, Any]:
+    """Activate one previously retained quotation without changing history."""
+    try:
+        validate_catalog(catalog)
+    except IngredientCatalogError as exc:
+        raise SupplierPriceHistoryError(f"Existing catalogue is invalid: {exc}") from exc
+    if not isinstance(ingredient_id, str) or not ingredient_id.strip():
+        raise SupplierPriceHistoryError("ingredient_id must be a non-empty string.")
+    if not isinstance(quote_id, str) or not quote_id.strip():
+        raise SupplierPriceHistoryError("quote_id must be a non-empty string.")
+    result = deepcopy(catalog)
+    ingredient = next(
+        (item for item in result["ingredients"] if item["ingredient_id"] == ingredient_id),
+        None,
+    )
+    if ingredient is None:
+        raise SupplierPriceHistoryError(f"Unknown ingredient_id '{ingredient_id}'.")
+    history = ingredient.get("price_history")
+    if not isinstance(history, list):
+        raise SupplierPriceHistoryError(
+            f"Ingredient '{ingredient_id}' has no versioned price history."
+        )
+    selected = next((item for item in history if item["quote_id"] == quote_id), None)
+    if selected is None:
+        raise SupplierPriceHistoryError(
+            f"Unknown quote_id '{quote_id}' for ingredient '{ingredient_id}'."
+        )
+    ingredient["selected_price_id"] = quote_id
+    ingredient["price_per_kg"] = selected["price_per_kg"]
+    ingredient["price_currency"] = selected["price_currency"]
+    ingredient["price_as_of"] = selected["price_as_of"]
+    ingredient["price_source"] = deepcopy(selected["price_source"])
+    try:
+        validate_catalog(result)
+    except IngredientCatalogError as exc:
+        raise SupplierPriceHistoryError(f"Selected supplier quotation is invalid: {exc}") from exc
+    return result
