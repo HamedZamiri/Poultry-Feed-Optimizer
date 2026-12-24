@@ -31,11 +31,12 @@ def requirement(profile_id, phase_id, *, daily=False, unit="g/kg", minimum=10.0)
     }
 
 
-def analysis(value, unit="g/kg"):
+def analysis(value, unit="g/kg", laboratory_report_id=None):
     return {
         "value": value,
         "analysis_method": "Synthetic test method",
         "result_type": "measured",
+        "laboratory_report_id": laboratory_report_id,
         "unit": unit,
         "basis": "as_fed",
         "analytical_form": "digestible",
@@ -72,7 +73,7 @@ def ingredient(ingredient_id, name, price, value, unit="g/kg"):
             },
             "supplier": "Example supplier",
             "lot_id": f"LOT-{ingredient_id}",
-            "nutrient_analyses": {"lysine_sid": analysis(value, unit)},
+            "nutrient_analyses": {"lysine_sid": analysis(value, unit, f"LAB-{ingredient_id}-001")},
         }],
     }
 
