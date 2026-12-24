@@ -8,6 +8,7 @@ Operational mode fails closed unless all of the following are true:
 
 - Provisional nutrient-reference basis is disabled.
 - `require_lot_intake_reviews`, `require_lot_dispositions`, and `require_inventory_availability` are all true.
+- `sample_evaluation_date` and `sample_max_age_days` are explicit. Both the selected sample collection date and its laboratory report date must be within the configured window; future dates and stale evidence block operational calculation.
 - Every selected ingredient has a defined `ingredient_class`.
 - Every selected sample has supplier and lot identity.
 - Every nutrient actually used as an optimizer constraint has a measured, report-linked laboratory result for every selected ingredient sample. A measured result for an unrelated nutrient does not qualify a predicted/calculated optimizer input.
@@ -37,7 +38,9 @@ Add this property to the existing profile request; do not remove or replace the 
   "require_lot_intake_reviews": true,
   "require_lot_dispositions": true,
   "require_inventory_availability": true,
-  "inventory_as_of_date": "YYYY-MM-DD"
+  "inventory_as_of_date": "YYYY-MM-DD",
+  "sample_evaluation_date": "YYYY-MM-DD",
+  "sample_max_age_days": 90
 }
 ```
 
@@ -68,3 +71,10 @@ A completed optimization is not the same as operational readiness. In particular
 ## Explicit supplier quotation selection
 
 The ingredient catalogue can optionally retain a `price_history` list per ingredient. Each quote has a unique `quote_id` and its own amount, currency, quote date, and source provenance. When history is supplied, the operator must set `selected_price_id`; the legacy active-price fields must exactly mirror that selected record. The optimizer never selects the newest quote automatically. Operational price freshness is evaluated against the selected quote, and the readiness report carries its quote ID, source provenance, and retained-history count. Historical quotes are retained for audit context and are not used in cost calculations unless explicitly activated.
+
+
+## Selected sample and laboratory report freshness
+
+Operational mode requires `sample_evaluation_date` and `sample_max_age_days`, independently of the supplier price freshness controls. The software checks both `sampled_at` and the linked laboratory `analysis_date` for every selected ingredient sample. A future date or either date older than the configured maximum blocks the operational calculation. The output's `sample_freshness` section reports both ages, the selected sample ID and report ID.
+
+The age window is an explicit operator/QA policy. It is not a universal scientific shelf-life, a guarantee that a nutrient value remains representative, or an Iranian legal limit. Set it according to ingredient stability, storage conditions, analytical scope, supplier/lot controls and qualified QA review. The normal research/non-operational mode remains backward compatible and does not require these fields.
