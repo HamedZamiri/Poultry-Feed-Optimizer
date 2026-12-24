@@ -20,6 +20,14 @@ def valid_inputs():
                 "soy": {"age_days": 3, "status": "within_configured_validity_window"},
             },
         },
+        "sample_freshness": {
+            "evaluation_date": "2026-12-24",
+            "maximum_age_days": 90,
+            "selected_ingredients": {
+                "corn": {"sample_id": "corn-sample", "age_days": 53, "status": "within_configured_validity_window"},
+                "soy": {"sample_id": "soy-sample", "age_days": 60, "status": "within_configured_validity_window"},
+            },
+        },
         "lot_traceability": {
             "status": "all_selected_samples_linked_intake_complete_and_human_accepted",
             "linked_selected_sample_count": 2,
@@ -72,5 +80,26 @@ def test_readiness_report_surfaces_stale_price_blockers():
 def test_readiness_report_rejects_missing_price_detail():
     data = valid_inputs()
     data["price_freshness"]["selected_ingredients"] = {}
+    with pytest.raises(OperationalReadinessError, match="non-empty mapping"):
+        build_operational_readiness_report(**data)
+
+
+
+def test_readiness_report_surfaces_stale_laboratory_samples():
+    data = valid_inputs()
+    data["sample_freshness"]["selected_ingredients"]["soy"]["status"] = "stale"
+    data["regulatory_statuses"] = {
+        "corn": "conforming_to_evaluated_rules",
+        "soy": "conforming_to_evaluated_rules",
+    }
+    report = build_operational_readiness_report(**data)
+    sample_check = next(item for item in report["checks"] if item["check_id"] == "laboratory_sample_freshness")
+    assert sample_check["status"] == "blocked"
+    assert sample_check["affected_ingredients"] == ["soy"]
+
+
+def test_readiness_report_rejects_missing_sample_freshness_detail():
+    data = valid_inputs()
+    data["sample_freshness"]["selected_ingredients"] = {}
     with pytest.raises(OperationalReadinessError, match="non-empty mapping"):
         build_operational_readiness_report(**data)
