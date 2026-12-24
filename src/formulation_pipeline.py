@@ -187,6 +187,16 @@ def run_formulation_pipeline(
                     raise FormulationPipelineError(
                         f"operational_mode requires at least one measured nutrient result for selected sample {ingredient_id}/{sample_id}; reference-only samples are not accepted."
                     )
+                if not isinstance(analyses, Mapping):
+                    raise FormulationPipelineError(
+                        f"operational_mode requires nutrient analyses for selected sample {ingredient_id}/{sample_id}."
+                    )
+                for nutrient_id in constraints_with_metadata:
+                    analysis = analyses.get(nutrient_id)
+                    if not isinstance(analysis, Mapping) or analysis.get("result_type") != "measured":
+                        raise FormulationPipelineError(
+                            f"operational_mode requires a measured laboratory result for optimizer nutrient {ingredient_id}/{sample_id}/{nutrient_id}; predicted/calculated values may be retained as supplementary reference data but cannot drive an operational constraint."
+                        )
                 if any(item.get("result_type") != "measured" for item in indicators if isinstance(item, Mapping)):
                     raise FormulationPipelineError(
                         f"operational_mode requires measured, report-linked quality indicators for {ingredient_id}/{sample_id}."
