@@ -261,3 +261,27 @@ def test_price_history_rejects_duplicate_quote_ids_and_bad_dates():
     ingredient["price_history"] = [dict(quote, price_as_of="yesterday")]
     with pytest.raises(IngredientCatalogError, match="ISO date"):
         validate_catalog(data)
+
+
+@pytest.mark.parametrize("currency", ["US", "USDD", "U1D", " USD", "USD "])
+def test_catalog_rejects_malformed_currency_codes(currency):
+    data = catalog()
+    data["ingredients"][0]["price_currency"] = currency
+    with pytest.raises(IngredientCatalogError, match="3-letter alphabetic currency code"):
+        validate_catalog(data)
+
+
+def test_price_history_rejects_malformed_historical_currency_code():
+    data = catalog()
+    ingredient = data["ingredients"][0]
+    quote = {
+        "quote_id": "corn-q-1",
+        "price_per_kg": ingredient["price_per_kg"],
+        "price_currency": "U1D",
+        "price_as_of": ingredient["price_as_of"],
+        "price_source": copy.deepcopy(ingredient["price_source"]),
+    }
+    ingredient["price_history"] = [quote]
+    ingredient["selected_price_id"] = quote["quote_id"]
+    with pytest.raises(IngredientCatalogError, match="3-letter currency code"):
+        validate_catalog(data)
