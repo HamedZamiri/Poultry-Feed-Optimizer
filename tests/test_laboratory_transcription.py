@@ -159,3 +159,27 @@ def test_cli_rejects_nonstandard_json_numeric_constants(tmp_path, capsys):
     assert main([str(cat), str(tx), "--output", str(out)]) == 1
     assert "Non-standard JSON numeric constant" in capsys.readouterr().err
     assert not out.exists()
+
+
+@pytest.mark.parametrize("target,field", [
+    ("top", "transcribed_by_typo"),
+    ("result", "analysis_methd"),
+    ("source", "retrived_date"),
+])
+def test_unknown_fields_are_rejected_instead_of_silently_ignored(target, field):
+    raw = transcription()
+    if target == "top":
+        raw[field] = "unexpected"
+    elif target == "result":
+        raw["results"]["lysine_total"][field] = "unexpected"
+    else:
+        raw["results"]["lysine_total"]["source"][field] = "unexpected"
+    with pytest.raises(LaboratoryTranscriptionError, match="unsupported|fields mismatch"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_missing_nullable_semantic_field_is_rejected():
+    raw = transcription()
+    del raw["results"]["lysine_total"]["energy_system"]
+    with pytest.raises(LaboratoryTranscriptionError, match="fields mismatch"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
