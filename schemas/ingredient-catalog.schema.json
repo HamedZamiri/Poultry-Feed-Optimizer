@@ -319,7 +319,28 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "price_history"
+            ]
+          },
+          "then": {
+            "required": [
+              "selected_price_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "selected_price_id"
+              ]
+            }
+          }
+        }
+      ]
     },
     "qualityIndicator": {
       "type": "object",
