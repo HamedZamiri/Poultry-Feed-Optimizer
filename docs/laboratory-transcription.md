@@ -32,3 +32,8 @@ The output is a receipt containing `updated_catalogue` and an append summary. Th
 - The receipt documents transcription, not authenticity, laboratory accreditation, sample representativeness, method suitability, truth of the value, ingredient acceptance, feed safety, Iranian legal conformity or authorization to manufacture/feed.
 
 Keep the original report file and verify its SHA-256 separately with the laboratory-report integrity workflow. A matching hash proves byte integrity only, not authenticity or correctness.
+
+    
+## Strict JSON parsing
+
+The CLI rejects duplicate object keys and non-standard numeric constants such as `NaN` and `Infinity` before validation. This prevents a JSON parser from silently discarding an earlier nutrient value or accepting non-standard numeric tokens. Failed input parsing never creates the output receipt.
