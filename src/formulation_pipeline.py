@@ -45,6 +45,8 @@ def run_formulation_pipeline(
     allow_provisional_reference_basis: bool = False,
     operational_mode: bool = False,
     compliance_evaluation_date: str | None = None,
+    price_evaluation_date: str | None = None,
+    price_max_age_days: int | None = None,
     lot_dossiers: list[Mapping[str, Any]] | None = None,
     require_lot_dossiers: bool = False,
     lot_intake_reviews: list[Mapping[str, Any]] | None = None,
@@ -71,6 +73,20 @@ def run_formulation_pipeline(
             if not (require_lot_intake_reviews and require_lot_dispositions and require_inventory_availability):
                 raise FormulationPipelineError(
                     "operational_mode requires require_lot_intake_reviews=true, require_lot_dispositions=true, and require_inventory_availability=true."
+                )
+            if not isinstance(price_evaluation_date, str):
+                raise FormulationPipelineError(
+                    "operational_mode requires an explicit price_evaluation_date (YYYY-MM-DD)."
+                )
+            try:
+                price_date = date.fromisoformat(price_evaluation_date)
+            except ValueError as exc:
+                raise FormulationPipelineError(
+                    "price_evaluation_date must be a valid ISO date (YYYY-MM-DD)."
+                ) from exc
+            if not isinstance(price_max_age_days, int) or isinstance(price_max_age_days, bool) or price_max_age_days < 0:
+                raise FormulationPipelineError(
+                    "operational_mode requires price_max_age_days as a non-negative integer."
                 )
         if not isinstance(require_lot_dossiers, bool):
             raise FormulationPipelineError("require_lot_dossiers must be a boolean.")
@@ -153,6 +169,34 @@ def run_formulation_pipeline(
                 f"found {sorted(str(currency) for currency in selected_price_currencies)}. "
                 "Convert prices using an explicit, dated, traceable exchange-rate assumption before rerunning."
             )
+        price_freshness = None
+        if operational_mode:
+            price_freshness = {
+                "evaluation_date": price_evaluation_date,
+                "maximum_age_days": price_max_age_days,
+                "selected_ingredients": {},
+            }
+            for ingredient_id, sample in selected_samples.items():
+                try:
+                    quoted_date = date.fromisoformat(sample["price_as_of"])
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise FormulationPipelineError(
+                        f"Operational price date is missing or invalid for {ingredient_id}."
+                    ) from exc
+                age_days = (price_date - quoted_date).days
+                if age_days < 0:
+                    raise FormulationPipelineError(
+                        f"Price date for {ingredient_id} is in the future relative to price_evaluation_date."
+                    )
+                if age_days > price_max_age_days:
+                    raise FormulationPipelineError(
+                        f"Price for {ingredient_id} is stale ({age_days} days old; maximum allowed is {price_max_age_days} days). Refresh the supplier quotation or explicitly widen the approved age window."
+                    )
+                price_freshness["selected_ingredients"][ingredient_id] = {
+                    "price_as_of": quoted_date.isoformat(),
+                    "age_days": age_days,
+                    "status": "within_configured_validity_window",
+                }
         if operational_mode:
             catalog_by_id = {
                 item.get("ingredient_id"): item
@@ -490,6 +534,7 @@ def run_formulation_pipeline(
             "status": "success",
             "operational_mode": operational_mode,
             "operational_readiness": operational_readiness,
+            "price_freshness": deepcopy(price_freshness),
             "profile": {
                 "profile_id": profile["profile_id"],
                 "species": profile["species"],
