@@ -146,6 +146,9 @@ def test_operational_mode_rejects_reference_only_nutrient_samples():
         ingredient["ingredient_class"] = "cereal_grain" if ingredient["ingredient_id"] == "corn" else "oilseed_meal"
         sample = ingredient["samples"][0]
         sample["nutrient_analyses"]["lysine_sid"]["result_type"] = "predicted"
+        # A different measured nutrient must not authorize a predicted LP input.
+        sample["nutrient_analyses"]["methionine_sid"] = dict(sample["nutrient_analyses"]["lysine_sid"])
+        sample["nutrient_analyses"]["methionine_sid"]["result_type"] = "measured"
         sample["quality_indicators"] = [{
             "metric_id": "aflatoxin_b1",
             "value": 0.0,
@@ -164,5 +167,5 @@ def test_operational_mode_rejects_reference_only_nutrient_samples():
         "inventory_as_of_date": "2026-12-24",
         "lot_intake_reviews": [],
     })
-    with pytest.raises(FormulationPipelineError, match="at least one measured nutrient result"):
+    with pytest.raises(FormulationPipelineError, match="measured laboratory result for optimizer nutrient"):
         run_formulation_pipeline(**request)
