@@ -179,3 +179,18 @@ def test_matrix_rejects_literature_reference_as_a_lot_analysis():
     data["nutrient_analyses"]["lysine_sid"]["result_type"] = "literature_reference"
     with pytest.raises(IngredientMatrixError, match="result_type"):
         validate_ingredient_matrix([data], REQUIREMENTS)
+
+
+
+def test_matrix_preserves_optional_laboratory_report_link():
+    data = ingredient()
+    data["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"] = "LAB-001"
+    clean = validate_ingredient_matrix([data], REQUIREMENTS)
+    assert clean[0]["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"] == "LAB-001"
+
+
+def test_matrix_rejects_malformed_optional_laboratory_report_link():
+    data = ingredient()
+    data["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"] = " "
+    with pytest.raises(IngredientMatrixError, match="laboratory_report_id"):
+        validate_ingredient_matrix([data], REQUIREMENTS)
