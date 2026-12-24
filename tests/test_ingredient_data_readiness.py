@@ -156,7 +156,15 @@ def test_template_uses_registered_quality_indicator_classes():
 
 def test_catalogue_semantic_failure_is_reported_separately_from_field_completeness():
     raw = complete_worksheet()
-    raw["ingredients"][0]["price_currency"] = "IR"
+    raw["ingredients"][0]["samples"][0]["quality_indicators"] = [{
+        "metric_id": "unregistered_metric",
+        "value": 1,
+        "unit": "unknown",
+        "analysis_method": "documented method",
+        "result_type": "measured",
+        "tested_at": "2026-12-24",
+        "report_id": "R-1",
+    }]
     report = build_ingredient_data_readiness_report(raw)
     assert report["overall_status"] == "catalogue_validation_failed"
     assert report["catalogue_validation"]["status"] == "failed"
