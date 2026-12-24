@@ -7,6 +7,11 @@ from pathlib import Path
 import sys
 from typing import Any
 
+from src.laboratory_transcription import (
+    LaboratoryTranscriptionError,
+    append_laboratory_transcription,
+)
+
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """Reject duplicate JSON object keys instead of silently keeping the last value."""
     result: dict[str, Any] = {}
@@ -28,11 +33,6 @@ def _load_strict_json(path: Path) -> Any:
         parse_constant=_reject_nonstandard_constant,
     )
 
-
-from src.laboratory_transcription import (
-    LaboratoryTranscriptionError,
-    append_laboratory_transcription,
-)
 
 
 def main(argv: list[str] | None = None) -> int:
