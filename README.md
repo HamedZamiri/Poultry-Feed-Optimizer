@@ -10,6 +10,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Extensible nutrient minimum and maximum constraints.
 - Independent, source-attributed broiler and layer profile catalogue with species-specific phase selection and validation.
 - Source-backed Ross and Hy-Line nutrient reference catalogue, including SID identity, daily layer intake, age-banded calcium/phosphorus, and explicit safeguards for unspecified analytical basis.
+- Profile-aware measured nutrient coverage preflight for exact broiler/layer phase requirements and selected ingredient samples; predicted/calculated values and semantic metadata mismatches remain uncovered.
 - Ingredient inclusion bounds and fixed batch mass.
 - Traceable ingredient sample ingestion with laboratory report IDs, analysis dates, nutrient-specific methods, result origin, and a JSON Schema template.
 - Optional SHA-256 and file-size verification for received laboratory report files, with explicit distinction between byte integrity and issuer authenticity.
@@ -36,6 +37,16 @@ See [formulation analysis](docs/formulation-analysis.md) for nutrient margins an
 ## Ingredient data intake
 
 When laboratory certificates are not yet available, use [the non-runnable ingredient data intake template](examples/ingredient-data-intake.template.json) and follow [the ingredient data intake guide](docs/ingredient-data-intake.md). This worksheet is deliberately not a validated catalogue: do not pass it to the formulation CLI or fill missing laboratory evidence with invented values.
+
+## Profile-aware nutrient evidence preflight
+
+Before a formulation, audit whether every selected ingredient sample has a measured laboratory result for every nutrient required by its selected profile and phase:
+
+```powershell
+python -m src.nutrient_coverage_cli .\\path\\to\\coverage-request.json --output .\\reports\\nutrient-coverage.json
+```
+
+The request uses the profile/phase, phase observation, ingredient catalogue and exact sample selection; layer daily-intake requirements need explicit `feed_intake`. See [measured nutrient coverage](docs/nutrient-coverage.md). A complete coverage report is not a safety, adequacy, regulatory or feed-release approval.
 
 ## Isolated research/demo mode
 
