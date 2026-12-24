@@ -1,0 +1,136 @@
+"""Tests for append-only laboratory transcription."""
+from copy import deepcopy
+import json
+
+import pytest
+
+from src.laboratory_transcription import (
+    LaboratoryTranscriptionError,
+    append_laboratory_transcription,
+)
+
+
+SOURCE = {
+    "publisher": "Laboratory report", "document_title": "Certificate of analysis",
+    "edition": "Original", "page_or_table": "1", "url": "https://example.org/report",
+    "retrieved_date": "2026-12-24",
+}
+
+
+def catalogue():
+    return {
+        "schema_version": 1,
+        "ingredients": [{
+            "ingredient_id": "corn", "name": "Corn", "price_per_kg": 1.0,
+            "price_currency": "IRR", "price_as_of": "2026-12-24",
+            "price_source": {"provider": "Supplier", "reference": "quote-1", "retrieved_at": "2026-12-24"},
+            "inclusion_bounds_kg": {"min": 0, "max": None},
+            "samples": [{
+                "sample_id": "sample-1", "sampled_at": "2026-12-20",
+                "moisture_fraction": 0.12, "laboratory": "Lab A",
+                "analysis_report": {
+                    "report_id": "report-1", "analysis_date": "2026-12-22",
+                    "report_reference": "certificate-1",
+                },
+                "nutrient_analyses": {
+                    "crude_protein": {
+                        "value": 85, "analysis_method": "Kjeldahl", "result_type": "measured",
+                        "laboratory_report_id": "report-1", "unit": "g/kg", "basis": "as_fed",
+                        "analytical_form": "crude", "digestibility_method": None,
+                        "energy_system": None, "source": SOURCE,
+                    }
+                },
+            }],
+        }],
+    }
+
+
+def transcription():
+    return {
+        "transcription_id": "TX-001", "transcribed_by": "operator-1",
+        "transcribed_at": "2026-12-24T10:00:00+03:30",
+        "ingredient_id": "corn", "sample_id": "sample-1", "report_id": "report-1",
+        "results": {
+            "dry_matter": {
+                "value": 880, "analysis_method": "Oven drying", "result_type": "measured",
+                "laboratory_report_id": "report-1", "unit": "g/kg", "basis": "as_fed",
+                "analytical_form": "dry_matter", "digestibility_method": None,
+                "energy_system": None, "source": SOURCE,
+            }
+        },
+    }
+
+
+def test_appends_measured_result_and_returns_receipt():
+    original = catalogue()
+    receipt = append_laboratory_transcription(catalogue=original, transcription=transcription())
+    sample = receipt["updated_catalogue"]["ingredients"][0]["samples"][0]
+    assert sample["nutrient_analyses"]["dry_matter"]["value"] == 880
+    assert receipt["appended_nutrient_ids"] == ["dry_matter"]
+    assert "dry_matter" not in original["ingredients"][0]["samples"][0]["nutrient_analyses"]
+
+
+def test_existing_nutrient_cannot_be_overwritten():
+    raw = transcription()
+    raw["results"] = {"crude_protein": raw["results"]["dry_matter"]}
+    with pytest.raises(LaboratoryTranscriptionError, match="overwrite"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("ingredient_id", "other"), ("sample_id", "other"), ("report_id", "other"),
+])
+def test_exact_target_identity_is_required(field, value):
+    raw = transcription()
+    raw[field] = value
+    with pytest.raises(LaboratoryTranscriptionError):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_predicted_result_is_not_accepted_as_lab_transcription():
+    raw = transcription()
+    raw["results"]["dry_matter"]["result_type"] = "predicted"
+    with pytest.raises(LaboratoryTranscriptionError, match="measured"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_report_link_mismatch_is_rejected():
+    raw = transcription()
+    raw["results"]["dry_matter"]["laboratory_report_id"] = "wrong-report"
+    with pytest.raises(LaboratoryTranscriptionError, match="laboratory_report_id"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_semantic_unit_mismatch_is_rejected():
+    raw = transcription()
+    raw["results"]["dry_matter"]["unit"] = "%"
+    with pytest.raises(LaboratoryTranscriptionError, match="semantic validation"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_missing_provenance_is_rejected():
+    raw = transcription()
+    raw["results"]["dry_matter"]["source"] = {}
+    with pytest.raises(LaboratoryTranscriptionError, match="provenance"):
+        append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_non_finite_and_negative_values_are_rejected():
+    for value in (float("nan"), float("inf"), -1, True):
+        raw = transcription()
+        raw["results"]["dry_matter"]["value"] = value
+        with pytest.raises(LaboratoryTranscriptionError):
+            append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_cli_writes_new_receipt_and_refuses_overwrite(tmp_path):
+    from src.laboratory_transcription_cli import main
+    cat = tmp_path / "catalogue.json"
+    tx = tmp_path / "transcription.json"
+    out = tmp_path / "receipt.json"
+    cat.write_text(json.dumps(catalogue()), encoding="utf-8")
+    tx.write_text(json.dumps(transcription()), encoding="utf-8")
+    assert main([str(cat), str(tx), "--output", str(out)]) == 0
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert saved["updated_catalogue"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["dry_matter"]["value"] == 880
+    assert main([str(cat), str(tx), "--output", str(out)]) == 1
