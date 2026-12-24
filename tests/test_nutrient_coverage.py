@@ -95,6 +95,10 @@ def test_reports_complete_measured_coverage_for_all_selected_samples():
     assert report["operational_coverage_gate"] == "satisfied"
     assert report["summary"]["total_required_evidence_slots"] == 2
     assert report["summary"]["measured_evidence_slots_covered"] == 2
+    assert report["requirements"][0]["minimum"] == 10.0
+    assert report["ingredients"][0]["laboratory_report_id"] == "report-corn"
+    assert report["ingredients"][0]["nutrients"][0]["value"] == 10.0
+    assert report["ingredients"][0]["nutrients"][0]["source"]["publisher"] == "Synthetic test source"
 
 
 def test_predicted_values_do_not_count_as_measured_coverage():
