@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from src.nutrient_coverage import (
+    NutrientCoverageError,
+    build_nutrient_coverage_report,
+)
+from src.nutrient_coverage_cli import main
+
+
+SOURCE = {
+    "publisher": "Synthetic test source",
+    "document_title": "Synthetic nutrient reference",
+    "edition": "1",
+    "page_or_table": "Table 1",
+    "url": "https://example.org/reference.pdf",
+    "retrieved_date": "2026-12-24",
+}
+
+
+def _request(result_type="measured"):
+    profile_id = "broiler_ross_as_hatched_2_0_3_5kg"
+    req = {
+        "nutrient_id": "lysine_sid",
+        "profile_id": profile_id,
+        "phase_id": "starter",
+        "measurement_basis": "diet_concentration",
+        "unit": "g/kg",
+        "basis": "as_fed",
+        "analytical_form": "digestible",
+        "digestibility_method": "SID",
+        "energy_system": None,
+        "min": 10.0,
+        "max": None,
+        "source": SOURCE,
+    }
+    ingredients = []
+    for ingredient_id, name in (("corn", "Corn"), ("soy", "Soybean Meal")):
+        ingredients.append({
+            "ingredient_id": ingredient_id,
+            "name": name,
+            "price_per_kg": 1.0,
+            "price_currency": "IRR",
+            "price_as_of": "2026-12-20",
+            "price_source": {
+                "provider": "Synthetic supplier",
+                "reference": f"quote-{ingredient_id}",
+                "retrieved_at": "2026-12-20T10:00:00+03:30",
+            },
+            "inclusion_bounds_kg": {"min": 0, "max": 100},
+            "samples": [{
+                "sample_id": f"{ingredient_id}-sample",
+                "sampled_at": "2026-12-01",
+                "moisture_fraction": 0.12,
+                "laboratory": "Synthetic test laboratory",
+                "analysis_report": {
+                    "report_id": f"report-{ingredient_id}",
+                    "analysis_date": "2026-12-02",
+                    "report_reference": f"report ref {ingredient_id}",
+                    "report_uri": None,
+                },
+                "supplier": "Synthetic supplier",
+                "lot_id": f"lot-{ingredient_id}",
+                "nutrient_analyses": {
+                    "lysine_sid": {
+                        "value": 10.0,
+                        "analysis_method": "Synthetic test method",
+                        "result_type": result_type,
+                        "unit": "g/kg",
+                        "basis": "as_fed",
+                        "analytical_form": "digestible",
+                        "digestibility_method": "SID",
+                        "energy_system": None,
+                        "source": SOURCE,
+                    }
+                },
+            }],
+        })
+    return {
+        "profile_id": profile_id,
+        "phase_id": "starter",
+        "phase_observation": {"age_days": 5},
+        "ingredient_catalog": {"schema_version": 1, "ingredients": ingredients},
+        "sample_selection": {"corn": "corn-sample", "soy": "soy-sample"},
+        "requirements": [req],
+    }
+
+
+def test_reports_complete_measured_coverage_for_all_selected_samples():
+    report = build_nutrient_coverage_report(**_request())
+    assert report["status"] == "complete_measured_coverage"
+    assert report["operational_coverage_gate"] == "satisfied"
+    assert report["summary"]["total_required_evidence_slots"] == 2
+    assert report["summary"]["measured_evidence_slots_covered"] == 2
+
+
+def test_predicted_values_do_not_count_as_measured_coverage():
+    report = build_nutrient_coverage_report(**_request("predicted"))
+    assert report["status"] == "incomplete_measured_coverage"
+    assert report["operational_coverage_gate"] == "blocked"
+    assert report["ingredients"][0]["nutrients"][0]["status"] == "not_covered"
+    assert "only measured laboratory results count" in report["ingredients"][0]["nutrients"][0]["reasons"][0]
+
+
+def test_daily_intake_requirement_needs_explicit_feed_intake():
+    request = _request()
+    request["requirements"][0].update({
+        "measurement_basis": "daily_intake_per_bird",
+        "unit": "mg/bird/day",
+        "basis": "per_bird_per_day",
+        "min": 1000,
+    })
+    with pytest.raises(NutrientCoverageError, match="explicit feed_intake"):
+        build_nutrient_coverage_report(**request)
+
+
+def test_daily_intake_requirement_uses_explicit_feed_intake_basis():
+    request = _request()
+    request["requirements"][0].update({
+        "measurement_basis": "daily_intake_per_bird",
+        "unit": "mg/bird/day",
+        "basis": "per_bird_per_day",
+        "min": 1000,
+    })
+    request["feed_intake"] = {"value": 100, "unit": "g/bird/day", "basis": "as_fed"}
+    report = build_nutrient_coverage_report(**request)
+    assert report["requirements"][0]["unit"] == "mg/kg"
+    assert report["requirements"][0]["basis"] == "as_fed"
+
+
+def test_layer_production_requires_age_for_age_banded_minerals():
+    request = _request()
+    request["profile_id"] = "layer_hyline_brown_conventional_2025"
+    request["phase_id"] = "layer_3"
+    request["phase_observation"] = {
+        "hen_day_production_pct": 90,
+        "peak_hen_day_production_pct": 98,
+    }
+    with pytest.raises(NutrientCoverageError, match="also needs age_weeks"):
+        build_nutrient_coverage_report(**request)
+
+
+def test_cli_writes_report_and_refuses_overwrite(tmp_path):
+    request = tmp_path / "request.json"
+    output = tmp_path / "reports" / "coverage.json"
+    request.write_text(json.dumps(_request()), encoding="utf-8")
+    assert main([str(request), "--output", str(output)]) == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["status"] == "complete_measured_coverage"
+    assert main([str(request), "--output", str(output)]) == 1
