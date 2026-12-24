@@ -1,0 +1,30 @@
+{
+  "transcription_id": "TX-2026-0001",
+  "transcribed_by": "[operator identifier]",
+  "transcribed_at": "2026-12-24T10:00:00+03:30",
+  "ingredient_id": "corn",
+  "sample_id": "[exact sample ID]",
+  "report_id": "[exact report ID]",
+  "results": {
+    "dry_matter": {
+      "value": null,
+      "analysis_method": "[exact method shown on report]",
+      "result_type": "measured",
+      "laboratory_report_id": "[exact report ID]",
+      "unit": "g/kg",
+      "basis": "as_fed",
+      "analytical_form": "dry_matter",
+      "digestibility_method": null,
+      "energy_system": null,
+      "source": {
+        "publisher": "[laboratory/report issuer as printed]",
+        "document_title": "[report title]",
+        "edition": "[version or original]",
+        "page_or_table": "[page/table]",
+        "url": "[stable source URL or repository reference]",
+        "retrieved_date": "2026-12-24"
+      }
+    }
+  },
+  "_notice": "Template only. Replace placeholders from an actual report. Do not invent values, IDs, methods, units, or provenance."
+}
