@@ -22,7 +22,7 @@ from src.nutrient_requirements import (
 )
 from src.optimizer import optimize_feed
 from src.quality_control import validate_formulation
-from src.sample_freshness import evaluate_sample_freshness, SampleFreshnessErrortion
+from src.sample_freshness import evaluate_sample_freshness, SampleFreshnessError
 from src.reference_requirements import (
     get_age_based_reference_requirements,
     get_reference_requirements,
