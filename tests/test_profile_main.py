@@ -221,3 +221,67 @@ def test_operational_mode_rejects_stale_supplier_prices():
         }]
     with pytest.raises(FormulationPipelineError, match="stale"):
         run_formulation_pipeline(**request)
+
+
+
+def test_operational_mode_rejects_stale_selected_laboratory_sample():
+    request = config()
+    request.update({
+        "operational_mode": True,
+        "require_lot_intake_reviews": True,
+        "require_lot_dispositions": True,
+        "require_inventory_availability": True,
+        "inventory_ledger": {"schema_version": 1, "events": []},
+        "inventory_as_of_date": "2026-12-24",
+        "price_evaluation_date": "2026-12-24",
+        "price_max_age_days": 30,
+        "sample_evaluation_date": "2026-12-24",
+        "sample_max_age_days": 30,
+        "lot_intake_reviews": [],
+    })
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        ingredient["ingredient_class"] = "cereal_grain" if ingredient["ingredient_id"] == "corn" else "oilseed_meal"
+        ingredient["samples"][0]["quality_indicators"] = [{
+            "metric_id": "aflatoxin_b1",
+            "value": 0.0,
+            "unit": "ug/kg",
+            "analysis_method": "Example validated laboratory method",
+            "result_type": "measured",
+            "tested_at": "2026-11-05",
+            "report_id": ingredient["samples"][0]["analysis_report"]["report_id"],
+        }]
+    with pytest.raises(FormulationPipelineError, match="sample.*stale"):
+        run_formulation_pipeline(**request)
+
+
+def test_operational_mode_rejects_stale_laboratory_report_even_if_sample_is_recent():
+    request = config()
+    request.update({
+        "operational_mode": True,
+        "require_lot_intake_reviews": True,
+        "require_lot_dispositions": True,
+        "require_inventory_availability": True,
+        "inventory_ledger": {"schema_version": 1, "events": []},
+        "inventory_as_of_date": "2026-12-24",
+        "price_evaluation_date": "2026-12-24",
+        "price_max_age_days": 30,
+        "sample_evaluation_date": "2026-12-24",
+        "sample_max_age_days": 30,
+        "lot_intake_reviews": [],
+    })
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        ingredient["ingredient_class"] = "cereal_grain" if ingredient["ingredient_id"] == "corn" else "oilseed_meal"
+        sample = ingredient["samples"][0]
+        sample["sampled_at"] = "2026-12-10"
+        sample["analysis_report"]["analysis_date"] = "2026-10-01"
+        sample["quality_indicators"] = [{
+            "metric_id": "aflatoxin_b1",
+            "value": 0.0,
+            "unit": "ug/kg",
+            "analysis_method": "Example validated laboratory method",
+            "result_type": "measured",
+            "tested_at": "2026-12-11",
+            "report_id": sample["analysis_report"]["report_id"],
+        }]
+    with pytest.raises(FormulationPipelineError, match="report.*stale"):
+        run_formulation_pipeline(**request)
