@@ -49,4 +49,5 @@ The fragment is illustrative, not a complete runnable request. The corresponding
 python -m src.profile_main .\path\to\operational-request.json --output .\reports\operational-formulation.json
 ```
 
+All selected ingredient prices must use one common currency. The optimizer does not perform implicit currency conversion; if supplier quotations use different currencies, convert them beforehand using an explicit, dated, traceable exchange-rate assumption.
 Review `operational_readiness`, `regulatory_compliance`, `quality_control`, `lot_traceability`, and `inventory_control` in the output. The nine manufacturing stages remain software simulations and do not control physical equipment.
