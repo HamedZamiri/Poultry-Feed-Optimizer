@@ -24,6 +24,15 @@ _REQUIRED_SOURCE_FIELDS = (
     "publisher", "document_title", "edition", "page_or_table", "url", "retrieved_date",
 )
 _REQUIRED_TRANSCRIPTION_FIELDS = ("transcription_id", "transcribed_by", "transcribed_at")
+_ALLOWED_TRANSCRIPTION_FIELDS = set(_REQUIRED_TRANSCRIPTION_FIELDS) | {
+    "ingredient_id", "sample_id", "report_id", "results",
+}
+_ALLOWED_RESULT_FIELDS = {
+    "value", "analysis_method", "result_type", "laboratory_report_id",
+    "unit", "basis", "analytical_form", "digestibility_method",
+    "energy_system", "source",
+}
+_ALLOWED_SOURCE_FIELDS = set(_REQUIRED_SOURCE_FIELDS)
 
 
 def _nonempty(value: Any) -> bool:
@@ -47,6 +56,12 @@ def _validate_result(nutrient_id: Any, raw: Any, report_id: str) -> dict[str, An
         raise LaboratoryTranscriptionError(f"Unknown nutrient_id: {nutrient_id!r}.")
     if not isinstance(raw, Mapping):
         raise LaboratoryTranscriptionError(f"{nutrient_id} result must be an object.")
+    unexpected = set(raw) - _ALLOWED_RESULT_FIELDS
+    missing = _ALLOWED_RESULT_FIELDS - set(raw)
+    if unexpected or missing:
+        raise LaboratoryTranscriptionError(
+            f"{nutrient_id} result fields mismatch (missing={sorted(missing)}, unexpected={sorted(unexpected)})."
+        )
     result = deepcopy(dict(raw))
     if result.get("result_type") != "measured":
         raise LaboratoryTranscriptionError(
@@ -64,6 +79,11 @@ def _validate_result(nutrient_id: Any, raw: Any, report_id: str) -> dict[str, An
     source = result.get("source")
     if not isinstance(source, Mapping) or any(not _nonempty(source.get(field)) for field in _REQUIRED_SOURCE_FIELDS):
         raise LaboratoryTranscriptionError(f"{nutrient_id}.source must contain complete source provenance.")
+    unexpected_source_fields = set(source) - _ALLOWED_SOURCE_FIELDS
+    if unexpected_source_fields:
+        raise LaboratoryTranscriptionError(
+            f"{nutrient_id}.source contains unsupported fields: {sorted(unexpected_source_fields)}."
+        )
     for field in ("unit", "basis", "analytical_form"):
         if not _nonempty(result.get(field)):
             raise LaboratoryTranscriptionError(f"{nutrient_id}.{field} is required.")
@@ -119,6 +139,12 @@ def append_laboratory_transcription(
         raise LaboratoryTranscriptionError("catalogue must be an object.")
     if not isinstance(transcription, Mapping):
         raise LaboratoryTranscriptionError("transcription must be an object.")
+    unexpected_fields = set(transcription) - _ALLOWED_TRANSCRIPTION_FIELDS
+    missing_fields = _ALLOWED_TRANSCRIPTION_FIELDS - set(transcription)
+    if unexpected_fields or missing_fields:
+        raise LaboratoryTranscriptionError(
+            f"transcription fields mismatch (missing={sorted(missing_fields)}, unexpected={sorted(unexpected_fields)})."
+        )
     try:
         validate_catalog(catalogue)
     except IngredientCatalogError as exc:
