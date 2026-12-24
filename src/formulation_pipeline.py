@@ -143,6 +143,16 @@ def run_formulation_pipeline(
         matrix, selected_samples = build_selected_ingredient_matrix(
             ingredient_catalog, sample_selection, constraints_with_metadata
         )
+        selected_price_currencies = {
+            sample.get("price_currency")
+            for sample in selected_samples.values()
+        }
+        if len(selected_price_currencies) != 1:
+            raise FormulationPipelineError(
+                "All selected ingredient prices must use the same currency before optimization; "
+                f"found {sorted(str(currency) for currency in selected_price_currencies)}. "
+                "Convert prices using an explicit, dated, traceable exchange-rate assumption before rerunning."
+            )
         if operational_mode:
             catalog_by_id = {
                 item.get("ingredient_id"): item
