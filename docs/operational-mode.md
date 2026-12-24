@@ -51,3 +51,8 @@ python -m src.profile_main .\path\to\operational-request.json --output .\reports
 
 All selected ingredient prices must use one common currency. The optimizer does not perform implicit currency conversion; if supplier quotations use different currencies, convert them beforehand using an explicit, dated, traceable exchange-rate assumption.
 Review `operational_readiness`, `regulatory_compliance`, `quality_control`, `lot_traceability`, and `inventory_control` in the output. The nine manufacturing stages remain software simulations and do not control physical equipment.
+
+ 
+## Supplier price freshness
+
+Operational pilot requests must provide both `price_evaluation_date` (an explicit ISO date) and `price_max_age_days` (a non-negative integer approved for the procurement context). Each selected ingredient quotation is checked against that date. Future-dated quotations and quotations older than the configured window block the calculation. The report records each selected quote date and age. The window is a configurable control, not a claim about a universal market-validity period; the operator/procurement owner must choose it. Historical quotations remain in the catalogue and are not deleted. The normal non-operational research/calculation mode remains backward compatible and does not enforce this gate.
