@@ -699,6 +699,11 @@ def _source_backed_catalog(profile_id, phase_id, *, age_weeks=None, allow_provis
     selection = {}
     for ingredient_id, name, price in (("feed_a", "Synthetic Feed A", 1.0), ("feed_b", "Synthetic Feed B", 1.2)):
         sample_id = f"{ingredient_id}-sample"
+        report_id = f"SYNTHETIC-{ingredient_id}-001"
+        linked_analyses = copy.deepcopy(nutrient_analyses)
+        for analysis_record in linked_analyses.values():
+            if analysis_record.get("result_type") == "measured":
+                analysis_record["laboratory_report_id"] = report_id
         ingredients.append({
             "ingredient_id": ingredient_id,
             "name": name,
@@ -717,14 +722,14 @@ def _source_backed_catalog(profile_id, phase_id, *, age_weeks=None, allow_provis
                 "moisture_fraction": 0.12,
                 "laboratory": "Synthetic test laboratory",
                 "analysis_report": {
-                    "report_id": f"SYNTHETIC-{ingredient_id}-001",
+                    "report_id": report_id,
                     "analysis_date": "2026-11-05",
                     "report_reference": f"Synthetic test report for {ingredient_id}",
                     "report_uri": None,
                 },
                 "supplier": "Synthetic test supplier",
                 "lot_id": f"LOT-{ingredient_id}",
-                "nutrient_analyses": copy.deepcopy(nutrient_analyses),
+                "nutrient_analyses": linked_analyses,
             }],
         })
         selection[ingredient_id] = sample_id
