@@ -37,7 +37,7 @@ def catalogue():
                         "value": 85, "analysis_method": "Kjeldahl", "result_type": "measured",
                         "laboratory_report_id": "report-1", "unit": "g/kg", "basis": "as_fed",
                         "analytical_form": "crude", "digestibility_method": None,
-                        "energy_system": None, "source": SOURCE,
+                        "energy_system": None, "source": deepcopy(SOURCE),
                     }
                 },
             }],
