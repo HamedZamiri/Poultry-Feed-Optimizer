@@ -53,3 +53,19 @@ python -m src.ingredient_catalog_cli .\data\ingredient_catalog.json --output .\r
 ```
 
 The converter removes worksheet-only metadata and runs the same strict catalogue validator used by the application. It does not fill nulls, invent report IDs, create laboratory results, infer ingredient values, or convert nutrient units/bases. The output is written only if the completed worksheet passes validation. A valid catalogue is still not automatically operational: use explicit sample selection and the controlled operational pilot gates described in [operational mode](operational-mode.md).
+
+
+## Supplier quotation history (optional, versioned)
+
+The catalogue retains the existing active-price fields for backward compatibility. To keep multiple supplier quotations for one ingredient, an ingredient may additionally include a non-empty `price_history` array. Each entry must have a unique, operator-assigned `quote_id`, `price_per_kg`, `price_currency`, `price_as_of`, and complete `price_source` provenance (`provider`, `reference`, `retrieved_at`).
+
+When `price_history` is present, `selected_price_id` is mandatory and must identify exactly one entry. The existing active fields (`price_per_kg`, `price_currency`, `price_as_of`, and `price_source`) must exactly match that selected entry. This deliberate duplication keeps older consumers compatible while preventing the optimizer from silently choosing a quote or using a different quote than the one the operator marked active.
+
+To activate a different quotation:
+1. Add the new quote as a new history entry with its original source and date.
+2. Keep previous entries; do not overwrite or delete historical quotes as part of normal updates.
+3. Set `selected_price_id` to the intended quote.
+4. Copy that selected quote's exact amount, currency, date, and source into the existing active-price fields.
+5. Re-run catalogue validation and inspect the resulting quote count and active quote ID.
+
+The software validates the structure and active-entry consistency; it cannot technically prevent a person with file-edit access from deleting or rewriting history. Keep controlled backups/version control and restrict write access for audit-grade retention. The operational freshness gate evaluates only the explicitly selected active quote; it does not automatically pick the newest quote. No currency conversion or toman/rial conversion is performed by this history feature.
