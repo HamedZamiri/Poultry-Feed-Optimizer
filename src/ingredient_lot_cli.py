@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 from typing import Any
 
-from src.ingredient_lot import validate_ingredient_lot_dossier
+from src.ingredient_lot import validate_ingredient_lot_dossier, verify_laboratory_report_file
 
 
 def build_lot_dossier_report(raw: Any) -> dict[str, Any]:
@@ -21,10 +21,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("dossier", type=Path, help="Path to ingredient lot dossier JSON.")
     parser.add_argument("--output", type=Path, help="Optional path for the validated report JSON.")
+    parser.add_argument("--report-file", type=Path, help="Optional local PDF/image/report file to verify against recorded SHA-256 and byte size.")
     args = parser.parse_args(argv)
     try:
         raw = json.loads(args.dossier.read_text(encoding="utf-8"))
-        report = build_lot_dossier_report(raw)
+        report = (
+            verify_laboratory_report_file(raw, args.report_file)
+            if args.report_file is not None
+            else build_lot_dossier_report(raw)
+        )
         rendered = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
         if args.output is None:
             print(rendered)
