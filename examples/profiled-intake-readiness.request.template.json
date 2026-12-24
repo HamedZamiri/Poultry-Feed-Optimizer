@@ -1,0 +1,31 @@
+{
+  "intake_worksheet": {
+    "schema_version_target": 1,
+    "ingredients": [
+      {
+        "ingredient_id": "corn",
+        "name": "Corn",
+        "samples": [
+          {
+            "sample_id": null,
+            "sampled_at": null,
+            "moisture_fraction": null,
+            "laboratory": null,
+            "analysis_report": {
+              "report_id": null,
+              "analysis_date": null,
+              "report_reference": null
+            },
+            "nutrient_analyses": {}
+          }
+        ]
+      }
+    ]
+  },
+  "profile_request": {
+    "profile_id": "broiler_ross_308",
+    "phase_id": "starter",
+    "phase_observation": {},
+    "allow_provisional_reference_basis": true
+  }
+}
