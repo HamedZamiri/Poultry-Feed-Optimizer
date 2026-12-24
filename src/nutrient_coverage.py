@@ -48,6 +48,7 @@ def build_nutrient_coverage_report(
     sample_selection: Mapping[str, str],
     feed_intake: Mapping[str, Any] | None = None,
     requirements: list[Mapping[str, Any]] | None = None,
+    allow_provisional_reference_basis: bool = False,
 ) -> dict[str, Any]:
     """Audit selected samples against the exact nutrient constraints for a profile phase.
 
@@ -63,7 +64,13 @@ def build_nutrient_coverage_report(
         validate_phase_observation(phase, phase_observation)
 
         if requirements is None:
-            resolved = get_reference_requirements(profile_id, phase_id)
+            if not isinstance(allow_provisional_reference_basis, bool):
+                raise NutrientCoverageError("allow_provisional_reference_basis must be a boolean.")
+            resolved = get_reference_requirements(
+                profile_id,
+                phase_id,
+                allow_provisional_basis=allow_provisional_reference_basis,
+            )
             if profile["species"] == "layer" and phase["phase_type"] == "layer_production":
                 age_weeks = phase_observation.get("age_weeks")
                 if age_weeks is None:
