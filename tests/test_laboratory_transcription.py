@@ -52,9 +52,9 @@ def transcription():
         "ingredient_id": "corn", "sample_id": "sample-1", "report_id": "report-1",
         "results": {
             "lysine_total": {
-                "value": 880, "analysis_method": "Oven drying", "result_type": "measured",
+                "value": 2.8, "analysis_method": "Amino acid assay", "result_type": "measured",
                 "laboratory_report_id": "report-1", "unit": "g/kg", "basis": "as_fed",
-                "analytical_form": "lysine_total", "digestibility_method": None,
+                "analytical_form": "total", "digestibility_method": None,
                 "energy_system": None, "source": SOURCE,
             }
         },
@@ -65,7 +65,7 @@ def test_appends_measured_result_and_returns_receipt():
     original = catalogue()
     receipt = append_laboratory_transcription(catalogue=original, transcription=transcription())
     sample = receipt["updated_catalogue"]["ingredients"][0]["samples"][0]
-    assert sample["nutrient_analyses"]["lysine_total"]["value"] == 880
+    assert sample["nutrient_analyses"]["lysine_total"]["value"] == 2.8
     assert receipt["appended_nutrient_ids"] == ["lysine_total"]
     assert "lysine_total" not in original["ingredients"][0]["samples"][0]["nutrient_analyses"]
 
