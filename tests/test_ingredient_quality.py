@@ -85,7 +85,7 @@ def _catalogue_with_quality_result():
             "supplier": "Example supplier", "lot_id": "LOT-001",
             "nutrient_analyses": {"lysine_sid": {
                 "value": value, "analysis_method": "Synthetic test method", "result_type": "measured",
-                "unit": "g/kg", "basis": "as_fed", "analytical_form": "digestible",
+                "laboratory_report_id": "LAB-2026-001", "unit": "g/kg", "basis": "as_fed", "analytical_form": "digestible",
                 "digestibility_method": "SID", "energy_system": None, "source": copy.deepcopy(source),
             }},
         }
