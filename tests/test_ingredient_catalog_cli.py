@@ -56,6 +56,7 @@ def catalogue():
                         "value": 2.1,
                         "analysis_method": "Synthetic test method",
                         "result_type": "measured",
+                        "laboratory_report_id": "LAB-001",
                         "unit": "g/kg",
                         "basis": "as_fed",
                         "analytical_form": "digestible",
