@@ -285,3 +285,43 @@ def test_price_history_rejects_malformed_historical_currency_code():
     ingredient["selected_price_id"] = quote["quote_id"]
     with pytest.raises(IngredientCatalogError, match="3-letter currency code"):
         validate_catalog(data)
+
+
+
+def test_catalog_preserves_validated_optional_lab_report_fingerprint():
+    data = catalog()
+    fingerprint = {
+        "sha256": "A" * 64,
+        "byte_size": 4096,
+        "original_filename": "LAB-2026-001.pdf",
+        "captured_at": "2026-12-24T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    data["ingredients"][0]["samples"][0]["analysis_report"]["document_integrity"] = fingerprint
+    clean = validate_catalog(data)
+    assert clean["ingredients"][0]["samples"][0]["analysis_report"]["document_integrity"] == {
+        **fingerprint,
+        "sha256": "a" * 64,
+        "captured_at": "2026-12-24T10:00:00+03:30",
+    }
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda x: x.update(sha256="invalid"), "64-character hexadecimal"),
+    (lambda x: x.update(byte_size=0), "positive integer"),
+    (lambda x: x.update(captured_at="2026-12-24T10:00:00"), "include a timezone"),
+    (lambda x: x.update(captured_by=" "), "captured_by is required"),
+])
+def test_catalog_rejects_invalid_lab_report_fingerprint(mutate, match):
+    data = catalog()
+    fingerprint = {
+        "sha256": "a" * 64,
+        "byte_size": 4096,
+        "original_filename": "LAB-2026-001.pdf",
+        "captured_at": "2026-12-24T10:00:00+03:30",
+        "captured_by": "QA reviewer",
+    }
+    mutate(fingerprint)
+    data["ingredients"][0]["samples"][0]["analysis_report"]["document_integrity"] = fingerprint
+    with pytest.raises(IngredientCatalogError, match=match):
+        validate_catalog(data)
