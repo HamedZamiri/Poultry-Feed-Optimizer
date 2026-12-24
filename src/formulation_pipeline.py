@@ -372,6 +372,7 @@ def run_formulation_pipeline(
         if lot_gate_enabled:
             intake_reports_by_sample: dict[tuple[str, str], dict[str, Any]] = {}
             dispositions_by_sample: dict[tuple[str, str], dict[str, Any]] = {}
+            dossiers_by_sample: dict[tuple[str, str], Mapping[str, Any]] = {}
             if require_lot_intake_reviews:
                 if not isinstance(lot_intake_reviews, list) or not lot_intake_reviews:
                     raise FormulationPipelineError(
@@ -399,6 +400,7 @@ def run_formulation_pipeline(
                             f"Duplicate lot intake review for sample {key[0]}/{key[1]}."
                         )
                     intake_reports_by_sample[key] = intake_report
+                    dossiers_by_sample[key] = dossier
                     if require_lot_dispositions:
                         raw_disposition = record.get("disposition")
                         if not isinstance(raw_disposition, Mapping):
@@ -477,6 +479,72 @@ def run_formulation_pipeline(
                     if require_lot_dispositions:
                         link["human_disposition"] = dispositions_by_sample[key]
                 selected_links.append(link)
+
+            # When inventory and human disposition gates are both enabled, bind
+            # the inventory's accepted disposition to the same catalogue-linked
+            # dossier and intake review used by the formulation gate. Matching
+            # only ingredient/lot/sample IDs is insufficient: a different lab
+            # report or a different human decision must not authorize the stock.
+            if require_inventory_availability and require_lot_intake_reviews and require_lot_dispositions:
+                inventory_events = inventory_ledger.get("events", [])
+                for ingredient_id, sample_info in selected_samples.items():
+                    key = (ingredient_id, sample_info["sample_id"])
+                    lot_id = sample_info.get("lot_id")
+                    disposition_events = [
+                        event for event in inventory_events
+                        if isinstance(event, Mapping)
+                        and event.get("event_type") == "disposition"
+                        and event.get("ingredient_id") == ingredient_id
+                        and event.get("lot_id") == lot_id
+                    ]
+                    if len(disposition_events) != 1:
+                        raise FormulationPipelineError(
+                            "Inventory/disposition evidence binding requires exactly one disposition event for "
+                            + f"{ingredient_id}/{lot_id}."
+                        )
+                    inventory_event = disposition_events[0]
+                    inventory_dossier = inventory_event.get("dossier")
+                    inventory_intake = inventory_event.get("intake_review")
+                    inventory_disposition = inventory_event.get("disposition")
+                    if not all(isinstance(item, Mapping) for item in (
+                        inventory_dossier, inventory_intake, inventory_disposition
+                    )):
+                        raise FormulationPipelineError(
+                            f"Inventory disposition evidence is incomplete for {ingredient_id}/{lot_id}."
+                        )
+                    try:
+                        inventory_link_report = validate_catalog_lot_links(
+                            ingredient_catalog, [inventory_dossier]
+                        )
+                        inventory_link = inventory_link_report["links"][0]
+                        inventory_intake_report = build_lot_intake_review(
+                            inventory_dossier, inventory_intake
+                        )
+                        inventory_disposition_report = build_lot_disposition(
+                            inventory_dossier, inventory_intake_report, inventory_disposition
+                        )
+                    except (CatalogLotLinkError, IngredientIntakeError, IngredientDispositionError, IndexError) as exc:
+                        raise FormulationPipelineError(
+                            "Inventory disposition evidence could not be rebound to the selected catalogue sample "
+                            + f"{ingredient_id}/{sample_info['sample_id']}: {exc}"
+                        ) from exc
+                    expected_link = linked[key]
+                    if inventory_link != expected_link:
+                        raise FormulationPipelineError(
+                            "Inventory disposition dossier does not match the catalogue-linked laboratory evidence for "
+                            + f"{ingredient_id}/{sample_info['sample_id']}."
+                        )
+                    if inventory_intake_report != intake_reports_by_sample.get(key):
+                        raise FormulationPipelineError(
+                            "Inventory disposition intake review differs from the selected sample's validated intake review for "
+                            + f"{ingredient_id}/{sample_info['sample_id']}."
+                        )
+                    if inventory_disposition_report != dispositions_by_sample.get(key):
+                        raise FormulationPipelineError(
+                            "Inventory human disposition differs from the selected sample's accepted disposition for "
+                            + f"{ingredient_id}/{sample_info['sample_id']}."
+                        )
+
             lot_traceability = {
                 "enabled": True,
                 "status": ("all_selected_samples_linked_intake_complete_and_human_accepted" if require_lot_dispositions else "all_selected_samples_linked_and_intake_complete") if require_lot_intake_reviews else "all_selected_samples_linked",
