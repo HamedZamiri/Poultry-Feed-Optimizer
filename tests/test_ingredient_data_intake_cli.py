@@ -56,6 +56,7 @@ def complete_intake():
                         "value": 8.5,
                         "analysis_method": "Kjeldahl",
                         "result_type": "measured",
+                        "laboratory_report_id": "LAB-001",
                         "unit": "%",
                         "basis": "as_fed",
                         "analytical_form": "total",
