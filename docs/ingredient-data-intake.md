@@ -97,3 +97,38 @@ python -m src.supplier_price_cli .\data\ingredient-catalog.json --output .\data\
 ```
 
 This operation copies the selected historical quote's exact amount, currency, date, and source into the active-price fields. It does not delete, reorder, or edit the quotation history. The new catalogue is validated before it is written.
+
+
+## Laboratory report file integrity (SHA-256)
+
+For a received laboratory report, the dossier can optionally record a cryptographic file fingerprint under `laboratory_report.document_integrity`. This is useful for detecting accidental file replacement or modification after the fingerprint was recorded. It is an integrity control, **not proof that the report was issued by the named laboratory**.
+
+On Windows, calculate the fingerprint and exact file size from the original report file:
+
+```powershell
+$report = "E:\\QA\\Reports\\LAB-001.pdf"
+Get-FileHash -LiteralPath $report -Algorithm SHA256
+(Get-Item -LiteralPath $report).Length
+```
+
+Record the returned 64-character SHA-256 digest and byte size in the dossier, together with the original filename, timezone-aware capture timestamp, and the person who recorded the fingerprint:
+
+```json
+{
+  "document_integrity": {
+    "sha256": "[64-character SHA-256 from Get-FileHash]",
+    "byte_size": 123456,
+    "original_filename": "LAB-001.pdf",
+    "captured_at": "2026-12-24T10:00:00+03:30",
+    "captured_by": "[operator/reviewer identifier]"
+  }
+}
+```
+
+The example values above are placeholders, not evidence. Replace them only with values obtained from the actual file and the responsible operator. Then verify the dossier against the exact local file:
+
+```powershell
+python -m src.ingredient_lot_cli .\\data\\lots\\corn-lot.json --report-file "E:\\QA\\Reports\\LAB-001.pdf" --output .\\reports\\corn-lot-integrity-check.json
+```
+
+The verifier streams the file, checks both SHA-256 and byte size, and fails if either differs. A normal dossier validation without `--report-file` reports a recorded digest as `digest_recorded_not_verified`; it does not pretend the file was checked. The verifier does not parse PDF contents, validate a digital signature, contact the laboratory, or independently verify accreditation. For stronger authenticity, obtain the report directly from the issuing laboratory through a trusted channel and independently verify any digital signature/accreditation with its issuing authority. Never interpret a matching hash as safety, regulatory conformity, or release approval.
