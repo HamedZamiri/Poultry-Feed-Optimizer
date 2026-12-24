@@ -31,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
             )
         raw_catalog: Any = json.loads(args.catalog.read_text(encoding="utf-8"))
         quote: Any = json.loads(args.quote.read_text(encoding="utf-8"))
+        if isinstance(quote, dict):
+            quote = {key: value for key, value in quote.items() if key != "_template_notice"}
         updated = append_supplier_price_quote(
             raw_catalog,
             args.ingredient_id,
