@@ -132,3 +132,18 @@ python -m src.ingredient_lot_cli .\\data\\lots\\corn-lot.json --report-file "E:\
 ```
 
 The verifier streams the file, checks both SHA-256 and byte size, and fails if either differs. A normal dossier validation without `--report-file` reports a recorded digest as `digest_recorded_not_verified`; it does not pretend the file was checked. The verifier does not parse PDF contents, validate a digital signature, contact the laboratory, or independently verify accreditation. For stronger authenticity, obtain the report directly from the issuing laboratory through a trusted channel and independently verify any digital signature/accreditation with its issuing authority. Never interpret a matching hash as safety, regulatory conformity, or release approval.
+
+
+## Cross-checking catalogue and received-lot evidence
+
+The catalogue sample and its lot dossier are separate records and must be linked by the exact ingredient, sample, lot, supplier, laboratory and report identity. When a report fingerprint is recorded in both records, the linker now requires the SHA-256 digest and byte size to match. A fingerprint recorded in only one record is surfaced as one-sided metadata; it is not treated as independently verified.
+
+If a quality indicator (for example, a registered mycotoxin or processing-quality metric) appears in both the catalogue sample and the dossier, all overlapping fields must agree: value, unit, analytical method, result type, test date and report ID. A mismatch blocks the link rather than silently choosing one value. Indicators present in only one record are explicitly listed in the report so that an operator can reconcile incomplete data. This cross-check does not compare the separate nutrient-analysis matrix with the quality-indicator dossier, does not convert units or analytical bases, and does not create missing results.
+
+Run the linker as before:
+
+```powershell
+python -m src.ingredient_catalog_lot_cli .\\data\\ingredient-catalog.json .\\data\\lot-dossiers.json --output .\\reports\\catalog-lot-links.json
+```
+
+Review `quality_indicator_alignment` and `document_fingerprint_cross_record_status` for every link. These fields describe record consistency only. They do not authenticate the issuing laboratory, validate the truth of reported measurements, establish Iranian legal compliance, assess feed safety, or authorize lot release.
