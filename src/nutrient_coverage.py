@@ -7,7 +7,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any, Mapping
 
-from src.ingredient_catalog import validate_catalog
+from src.ingredient_catalog import IngredientCatalogError, validate_catalog
 from src.nutrient_requirements import (
     NutrientRequirementError,
     build_optimizer_constraints,
@@ -221,5 +221,5 @@ def build_nutrient_coverage_report(
                 "or energy-system conversion is inferred."
             ),
         }
-    except (ProfileCatalogError, ReferenceRequirementCatalogError, NutrientRequirementError) as exc:
+    except (ProfileCatalogError, ReferenceRequirementCatalogError, NutrientRequirementError, IngredientCatalogError) as exc:
         raise NutrientCoverageError(str(exc)) from exc
