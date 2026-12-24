@@ -67,6 +67,11 @@ def test_appends_measured_result_and_returns_receipt():
     sample = receipt["updated_catalogue"]["ingredients"][0]["samples"][0]
     assert sample["nutrient_analyses"]["lysine_total"]["value"] == 2.8
     assert receipt["appended_nutrient_ids"] == ["lysine_total"]
+    assert receipt["integrity"]["algorithm"] == "sha256"
+    assert len(receipt["integrity"]["input_catalogue_sha256"]) == 64
+    assert len(receipt["integrity"]["transcription_sha256"]) == 64
+    assert len(receipt["integrity"]["updated_catalogue_sha256"]) == 64
+    assert receipt["integrity"]["input_catalogue_sha256"] != receipt["integrity"]["updated_catalogue_sha256"]
     assert "lysine_total" not in original["ingredients"][0]["samples"][0]["nutrient_analyses"]
 
 
@@ -183,3 +188,20 @@ def test_missing_nullable_semantic_field_is_rejected():
     del raw["results"]["lysine_total"]["energy_system"]
     with pytest.raises(LaboratoryTranscriptionError, match="fields mismatch"):
         append_laboratory_transcription(catalogue=catalogue(), transcription=raw)
+
+
+def test_canonical_input_fingerprints_ignore_json_key_order():
+    import json
+    from src.laboratory_transcription import _canonical_sha256
+    left = {"a": 1, "b": {"x": 2, "y": 3}}
+    right = json.loads(json.dumps(left, sort_keys=True))
+    assert _canonical_sha256(left) == _canonical_sha256(right)
+
+
+def test_receipt_fingerprints_change_when_transcription_value_changes():
+    first = transcription()
+    second = transcription()
+    second["results"]["lysine_total"]["value"] = 2.9
+    first_receipt = append_laboratory_transcription(catalogue=catalogue(), transcription=first)
+    second_receipt = append_laboratory_transcription(catalogue=catalogue(), transcription=second)
+    assert first_receipt["integrity"]["transcription_sha256"] != second_receipt["integrity"]["transcription_sha256"]
