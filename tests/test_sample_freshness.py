@@ -92,3 +92,13 @@ def test_empty_sample_selection_is_rejected():
         evaluate_sample_freshness(
             {}, evaluation_date="2026-12-24", maximum_age_days=30
         )
+
+
+
+def test_laboratory_report_cannot_precede_sample_collection():
+    samples = selected_samples()
+    samples["corn"]["analysis_report"]["analysis_date"] = "2026-11-30"
+    with pytest.raises(SampleFreshnessError, match="cannot precede sample"):
+        evaluate_sample_freshness(
+            samples, evaluation_date="2026-12-24", maximum_age_days=30
+        )
