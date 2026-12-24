@@ -1,0 +1,109 @@
+{
+  "_template_notice": "DATA-COLLECTION TEMPLATE ONLY. Not a validated ingredient catalogue and must not be used as formulation input. Replace nulls only with documented real data.",
+  "schema_version_target": 1,
+  "currency_note": "Use one currency consistently. The validated catalogue requires a 3-letter ISO currency code. If a local quote is in toman, preserve the original quote in price_source.reference and explicitly convert to IRR before entering price_per_kg.",
+  "ingredients": [
+    {
+      "ingredient_id": "corn",
+      "name": "Corn",
+      "ingredient_class": "cereal",
+      "price_per_kg": null,
+      "price_currency": null,
+      "price_as_of": null,
+      "price_source": {
+        "provider": null,
+        "reference": null,
+        "retrieved_at": null
+      },
+      "inclusion_bounds_kg": {
+        "min": null,
+        "max": null
+      },
+      "samples": [
+        {
+          "sample_id": null,
+          "sampled_at": null,
+          "moisture_fraction": null,
+          "laboratory": null,
+          "analysis_report": {
+            "report_id": null,
+            "analysis_date": null,
+            "report_reference": null,
+            "report_uri": null
+          },
+          "supplier": null,
+          "lot_id": null,
+          "nutrient_analyses": {}
+        }
+      ]
+    },
+    {
+      "ingredient_id": "soybean_meal",
+      "name": "Soybean Meal",
+      "ingredient_class": "protein",
+      "price_per_kg": null,
+      "price_currency": null,
+      "price_as_of": null,
+      "price_source": {
+        "provider": null,
+        "reference": null,
+        "retrieved_at": null
+      },
+      "inclusion_bounds_kg": {
+        "min": null,
+        "max": null
+      },
+      "samples": [
+        {
+          "sample_id": null,
+          "sampled_at": null,
+          "moisture_fraction": null,
+          "laboratory": null,
+          "analysis_report": {
+            "report_id": null,
+            "analysis_date": null,
+            "report_reference": null,
+            "report_uri": null
+          },
+          "supplier": null,
+          "lot_id": null,
+          "nutrient_analyses": {}
+        }
+      ]
+    },
+    {
+      "ingredient_id": "wheat",
+      "name": "Wheat",
+      "ingredient_class": "cereal",
+      "price_per_kg": null,
+      "price_currency": null,
+      "price_as_of": null,
+      "price_source": {
+        "provider": null,
+        "reference": null,
+        "retrieved_at": null
+      },
+      "inclusion_bounds_kg": {
+        "min": null,
+        "max": null
+      },
+      "samples": [
+        {
+          "sample_id": null,
+          "sampled_at": null,
+          "moisture_fraction": null,
+          "laboratory": null,
+          "analysis_report": {
+            "report_id": null,
+            "analysis_date": null,
+            "report_reference": null,
+            "report_uri": null
+          },
+          "supplier": null,
+          "lot_id": null,
+          "nutrient_analyses": {}
+        }
+      ]
+    }
+  ]
+}
