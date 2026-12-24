@@ -10,6 +10,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Extensible nutrient minimum and maximum constraints.
 - Independent, source-attributed broiler and layer profile catalogue with species-specific phase selection and validation.
 - Source-backed Ross and Hy-Line nutrient reference catalogue, including SID identity, daily layer intake, age-banded calcium/phosphorus, and explicit safeguards for unspecified analytical basis.
+- Append-only, exact-sample manual transcription of measured laboratory nutrient results, with canonical nutrient semantics, report linkage, and strict JSON duplicate-key/non-finite-token rejection.
 - Profile-aware laboratory nutrient test planning that creates a source-backed request checklist for every ingredient and the exact broiler/layer phase requirements, without inventing results or ingredient acceptance limits.\n- Profile-aware measured nutrient coverage preflight for exact broiler/layer phase requirements and selected ingredient samples; measured results must link to the exact sample laboratory report, while predicted/calculated values and semantic metadata mismatches remain uncovered.
 - Ingredient inclusion bounds and fixed batch mass.
 - Traceable ingredient sample ingestion with laboratory report IDs, analysis dates, nutrient-specific methods, result origin, and a JSON Schema template.
