@@ -132,7 +132,11 @@ def _assess_sample(sample: Any, ingredient_index: int, sample_index: int) -> dic
         missing.append(f"{prefix}.nutrient_analyses (at least one nutrient analysis required)")
     else:
         for nutrient_id, analysis in analyses.items():
-            analysis_missing, result_type = _assess_analysis(analysis, f"{prefix}.nutrient_analyses.{nutrient_id}")
+            analysis_missing, result_type = _assess_analysis(
+                analysis,
+                f"{prefix}.nutrient_analyses.{nutrient_id}",
+                report.get("report_id") if isinstance(report, Mapping) else None,
+            )
             if analysis_missing:
                 missing.extend(analysis_missing)
                 invalid_count += 1
