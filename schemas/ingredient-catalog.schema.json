@@ -276,10 +276,7 @@
           "minLength": 1
         },
         "selected_price_id": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": "string",
           "minLength": 1
         },
         "price_history": {
