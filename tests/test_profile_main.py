@@ -158,6 +158,10 @@ def test_operational_mode_rejects_reference_only_nutrient_samples():
             "tested_at": "2026-11-05",
             "report_id": sample["analysis_report"]["report_id"],
         }]
+    request["requirements"].append({
+        **request["requirements"][0],
+        "nutrient_id": "methionine_sid",
+    })
     request.update({
         "operational_mode": True,
         "require_lot_intake_reviews": True,
