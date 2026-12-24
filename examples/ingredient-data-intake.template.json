@@ -74,7 +74,7 @@
     {
       "ingredient_id": "wheat",
       "name": "Wheat",
-      "ingredient_class": "cereal",
+      "ingredient_class": "cereal_grain",
       "price_per_kg": null,
       "price_currency": null,
       "price_as_of": null,
