@@ -31,8 +31,24 @@ def append_supplier_price_quote(
         raise SupplierPriceHistoryError(f"Existing catalogue is invalid: {exc}") from exc
     if not isinstance(ingredient_id, str) or not ingredient_id.strip():
         raise SupplierPriceHistoryError("ingredient_id must be a non-empty string.")
+    if not isinstance(activate, bool):
+        raise SupplierPriceHistoryError("activate must be a boolean.")
     if not isinstance(quote, Mapping):
         raise SupplierPriceHistoryError("quote must be an object.")
+    required_quote_fields = {
+        "quote_id", "price_per_kg", "price_currency", "price_as_of", "price_source"
+    }
+    if set(quote) != required_quote_fields:
+        raise SupplierPriceHistoryError(
+            "quote must contain exactly quote_id, price_per_kg, price_currency, price_as_of, and price_source."
+        )
+    quote_source = quote.get("price_source")
+    if not isinstance(quote_source, Mapping) or set(quote_source) != {
+        "provider", "reference", "retrieved_at"
+    }:
+        raise SupplierPriceHistoryError(
+            "quote.price_source must contain exactly provider, reference, and retrieved_at."
+        )
     result = deepcopy(catalog)
     ingredient = next(
         (item for item in result["ingredients"] if item["ingredient_id"] == ingredient_id),
