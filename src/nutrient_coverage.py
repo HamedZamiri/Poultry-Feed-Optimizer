@@ -8,6 +8,7 @@ from copy import deepcopy
 from typing import Any, Mapping
 
 from src.ingredient_catalog import IngredientCatalogError, validate_catalog
+from src.ingredient_matrix import IngredientMatrixError, validate_ingredient_matrix
 from src.nutrient_requirements import (
     NutrientRequirementError,
     build_optimizer_constraints,
@@ -111,6 +112,12 @@ def build_nutrient_coverage_report(
             raise NutrientCoverageError("sample_selection must be a non-empty ingredient-to-sample mapping.")
 
         catalog_by_id = {item["ingredient_id"]: item for item in catalog["ingredients"]}
+        if set(sample_selection) != set(catalog_by_id):
+            missing = sorted(set(catalog_by_id) - set(sample_selection))
+            extra = sorted(set(sample_selection) - set(catalog_by_id))
+            raise NutrientCoverageError(
+                f"sample_selection must select exactly one sample per catalogue ingredient (missing={missing}, extra={extra})."
+            )
         selected = []
         for ingredient_id, sample_id in sample_selection.items():
             ingredient = catalog_by_id.get(ingredient_id)
@@ -144,6 +151,19 @@ def build_nutrient_coverage_report(
                                 f"{field} mismatch: expected {constraint.get(field)!r}, found {record.get(field)!r}."
                             )
                     result_type = record.get("result_type")
+                    try:
+                        validate_ingredient_matrix(
+                            [{
+                                "name": ingredient["name"],
+                                "price_per_kg": ingredient["price_per_kg"],
+                                "min_kg": ingredient["min_kg"],
+                                "max_kg": ingredient["max_kg"],
+                                "nutrient_analyses": {nutrient_id: record},
+                            }],
+                            {nutrient_id: constraint},
+                        )
+                    except IngredientMatrixError as exc:
+                        reasons.append(f"Invalid nutrient analysis record: {exc}")
                     if result_type != "measured":
                         reasons.append(
                             f"Evidence is {result_type!r}; only measured laboratory results count for operational nutrient constraints."
