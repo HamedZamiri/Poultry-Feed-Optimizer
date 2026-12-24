@@ -143,6 +143,10 @@ def test_supplier_price_cli_writes_new_catalogue_without_overwriting(tmp_path):
     ]) == 0
     updated = json.loads(output_path.read_text(encoding="utf-8"))
     assert len(updated["ingredients"][0]["price_history"]) == 2
+    assert "inclusion_bounds_kg" in updated["ingredients"][0]
+    assert "min_kg" not in updated["ingredients"][0]
+    from src.ingredient_catalog import validate_catalog
+    assert validate_catalog(updated)["ingredients"][0]["ingredient_id"] == "corn"
 
     assert main([
         str(catalog_path),
