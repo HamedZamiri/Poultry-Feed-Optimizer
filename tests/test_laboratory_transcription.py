@@ -134,3 +134,28 @@ def test_cli_writes_new_receipt_and_refuses_overwrite(tmp_path):
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert saved["updated_catalogue"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_total"]["value"] == 2.8
     assert main([str(cat), str(tx), "--output", str(out)]) == 1
+
+    
+def test_cli_rejects_duplicate_json_object_keys(tmp_path, capsys):
+    from src.laboratory_transcription_cli import main
+    cat = tmp_path / "catalogue.json"
+    tx = tmp_path / "transcription.json"
+    out = tmp_path / "receipt.json"
+    cat.write_text('{"schema_version": 1, "schema_version": 1, "ingredients": []}', encoding="utf-8")
+    tx.write_text(json.dumps(transcription()), encoding="utf-8")
+    assert main([str(cat), str(tx), "--output", str(out)]) == 1
+    assert "Duplicate JSON object key" in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_cli_rejects_nonstandard_json_numeric_constants(tmp_path, capsys):
+    from src.laboratory_transcription_cli import main
+    cat = tmp_path / "catalogue.json"
+    tx = tmp_path / "transcription.json"
+    out = tmp_path / "receipt.json"
+    cat.write_text(json.dumps(catalogue()), encoding="utf-8")
+    raw = json.dumps(transcription()).replace('"value": 2.8', '"value": NaN')
+    tx.write_text(raw, encoding="utf-8")
+    assert main([str(cat), str(tx), "--output", str(out)]) == 1
+    assert "Non-standard JSON numeric constant" in capsys.readouterr().err
+    assert not out.exists()
