@@ -127,3 +127,14 @@ python -m src.profiled_intake_readiness_cli .\\path\\to\\profiled-intake-request
 ```
 
 The report audits every sample against every required nutrient and distinguishes missing results, predicted/calculated values, semantic metadata mismatches, and measured results whose report ID does not match the sample's exact laboratory report. It preserves the worksheet unchanged and performs no implicit unit, analytical-basis, digestibility, or energy-system conversions. It is an evidence-gap report, not laboratory authentication, ingredient acceptance, nutritional adequacy, feed safety, Iranian legal conformity, or authorization to manufacture/feed. See [the workflow guide](docs/profiled-intake-readiness.md).
+
+
+## Append-only laboratory result transcription
+
+Once an actual laboratory report is available, manually transcribe measured results using the [laboratory transcription template](examples/laboratory-transcription.template.json) and validate/append them to a catalogue that already passes the canonical validator:
+
+```powershell
+python -m src.laboratory_transcription_cli .\\data\\ingredient-catalog.json .\\data\\lab-transcription.json --output .\\reports\\lab-transcription-receipt.json
+```
+
+The receipt contains a new `updated_catalogue` and an append summary. It requires exact ingredient, sample and laboratory report identity, validates canonical nutrient semantics and provenance, and refuses to overwrite an existing nutrient result. Both input files remain unchanged and the output path must be new. This is manual transcription only: no OCR, inferred values, unit/basis/digestibility/energy conversion, laboratory authentication, feed safety or release approval. See [the workflow guide](docs/laboratory-transcription.md) and [JSON Schema](schemas/laboratory-transcription.schema.json).
