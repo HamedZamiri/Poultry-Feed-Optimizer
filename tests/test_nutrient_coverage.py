@@ -135,6 +135,7 @@ def test_layer_production_requires_age_for_age_banded_minerals():
     request = _request()
     request["profile_id"] = "layer_hyline_brown_conventional_2025"
     request["phase_id"] = "layer_3"
+    request["requirements"] = None
     request["phase_observation"] = {
         "hen_day_production_pct": 90,
         "peak_hen_day_production_pct": 98,
