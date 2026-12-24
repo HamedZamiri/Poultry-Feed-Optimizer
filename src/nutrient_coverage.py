@@ -156,6 +156,9 @@ def build_nutrient_coverage_report(
                     "nutrient_id": nutrient_id,
                     "status": status,
                     "result_type": result_type,
+                    "value": record.get("value") if isinstance(record, Mapping) else None,
+                    "analysis_method": record.get("analysis_method") if isinstance(record, Mapping) else None,
+                    "source": deepcopy(record.get("source")) if isinstance(record, Mapping) and isinstance(record.get("source"), Mapping) else None,
                     "unit": record.get("unit") if isinstance(record, Mapping) else None,
                     "basis": record.get("basis") if isinstance(record, Mapping) else None,
                     "reasons": reasons,
@@ -165,6 +168,8 @@ def build_nutrient_coverage_report(
                 "ingredient_id": ingredient_id,
                 "ingredient_name": ingredient["name"],
                 "sample_id": sample["sample_id"],
+                "laboratory_report_id": sample.get("analysis_report", {}).get("report_id") if isinstance(sample.get("analysis_report"), Mapping) else None,
+                "laboratory_report_date": sample.get("analysis_report", {}).get("analysis_date") if isinstance(sample.get("analysis_report"), Mapping) else None,
                 "supplier": sample.get("supplier"),
                 "lot_id": sample.get("lot_id"),
                 "required_nutrient_count": len(nutrient_results),
@@ -196,6 +201,9 @@ def build_nutrient_coverage_report(
             "requirements": [
                 {
                     "nutrient_id": nutrient_id,
+                    "measurement_basis": "diet_concentration",
+                    "minimum": constraint.get("min"),
+                    "maximum": constraint.get("max"),
                     "unit": constraint["unit"],
                     "basis": constraint["basis"],
                     "analytical_form": constraint["analytical_form"],
