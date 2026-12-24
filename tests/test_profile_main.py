@@ -100,6 +100,13 @@ def test_cli_writes_json_report(tmp_path):
     assert len(report["manufacturing"]) == 9
 
 
+def test_formulation_rejects_mixed_selected_price_currencies():
+    request = config()
+    request["ingredient_catalog"]["ingredients"][1]["price_currency"] = "IRR"
+    with pytest.raises(FormulationPipelineError, match="same currency"):
+        run_formulation_pipeline(**request)
+
+
 def test_cli_reports_invalid_configuration(tmp_path, capsys):
     request = tmp_path / "invalid.json"
     request.write_text("[]", encoding="utf-8")
