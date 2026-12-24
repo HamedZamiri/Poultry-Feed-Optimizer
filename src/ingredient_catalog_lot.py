@@ -103,6 +103,49 @@ def validate_catalog_lot_links(catalog: Any, dossiers: Any) -> dict[str, Any]:
             if catalog_report["report_uri"] != lot_report["report_uri"]:
                 raise CatalogLotLinkError(f"{ingredient_id}/{sample_id}: report URI does not match dossier.")
 
+        catalog_integrity = catalog_report.get("document_integrity")
+        dossier_integrity = lot_report.get("document_integrity")
+        if catalog_integrity is not None and dossier_integrity is not None:
+            if (
+                catalog_integrity["sha256"] != dossier_integrity["sha256"]
+                or catalog_integrity["byte_size"] != dossier_integrity["byte_size"]
+            ):
+                raise CatalogLotLinkError(
+                    f"{ingredient_id}/{sample_id}: laboratory report file fingerprint does not match dossier."
+                )
+            fingerprint_status = "both_recorded_and_match"
+        elif catalog_integrity is not None:
+            fingerprint_status = "catalogue_only"
+        elif dossier_integrity is not None:
+            fingerprint_status = "dossier_only"
+        else:
+            fingerprint_status = "not_recorded"
+
+        catalog_indicators = {
+            item["metric_id"]: item for item in sample.get("quality_indicators", [])
+        }
+        dossier_indicators = {
+            item["metric_id"]: item for item in dossier["results"]
+        }
+        comparable_fields = (
+            "value", "unit", "analysis_method", "result_type", "tested_at", "report_id"
+        )
+        for metric_id in sorted(catalog_indicators.keys() & dossier_indicators.keys()):
+            catalog_indicator = catalog_indicators[metric_id]
+            dossier_indicator = dossier_indicators[metric_id]
+            mismatched_fields = [
+                field for field in comparable_fields
+                if catalog_indicator.get(field) != dossier_indicator.get(field)
+            ]
+            if mismatched_fields:
+                raise CatalogLotLinkError(
+                    f"{ingredient_id}/{sample_id}: quality indicator '{metric_id}' differs between "
+                    f"catalogue and lot dossier ({', '.join(mismatched_fields)})."
+                )
+        matched_indicator_ids = sorted(catalog_indicators.keys() & dossier_indicators.keys())
+        dossier_only_indicator_ids = sorted(dossier_indicators.keys() - catalog_indicators.keys())
+        catalogue_only_indicator_ids = sorted(catalog_indicators.keys() - dossier_indicators.keys())
+
         sample_key = (ingredient_id, sample_id)
         lot_key = (ingredient_id, dossier["lot_id"])
         if sample_key in linked_samples:
@@ -121,6 +164,13 @@ def validate_catalog_lot_links(catalog: Any, dossiers: Any) -> dict[str, Any]:
             "supplier_name": dossier_supplier["name"],
             "report_id": lot_report["report_id"],
             "report_date": lot_report["report_date"],
+            "document_fingerprint_cross_record_status": fingerprint_status,
+            "quality_indicator_alignment": {
+                "matched_metric_ids": matched_indicator_ids,
+                "dossier_only_metric_ids": dossier_only_indicator_ids,
+                "catalogue_only_metric_ids": catalogue_only_indicator_ids,
+                "overlapping_values_match": True,
+            },
             "link_status": "identity_and_provenance_matched",
             "dossier_review_status": dossier["review_status"],
             "safety_status": "not_assessed",
