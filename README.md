@@ -10,7 +10,7 @@ Least-cost poultry feed formulation and manufacturing workflow simulation using 
 - Extensible nutrient minimum and maximum constraints.
 - Independent, source-attributed broiler and layer profile catalogue with species-specific phase selection and validation.
 - Source-backed Ross and Hy-Line nutrient reference catalogue, including SID identity, daily layer intake, age-banded calcium/phosphorus, and explicit safeguards for unspecified analytical basis.
-- Profile-aware measured nutrient coverage preflight for exact broiler/layer phase requirements and selected ingredient samples; predicted/calculated values and semantic metadata mismatches remain uncovered.
+- Profile-aware laboratory nutrient test planning that creates a source-backed request checklist for every ingredient and the exact broiler/layer phase requirements, without inventing results or ingredient acceptance limits.\n- Profile-aware measured nutrient coverage preflight for exact broiler/layer phase requirements and selected ingredient samples; measured results must link to the exact sample laboratory report, while predicted/calculated values and semantic metadata mismatches remain uncovered.
 - Ingredient inclusion bounds and fixed batch mass.
 - Traceable ingredient sample ingestion with laboratory report IDs, analysis dates, nutrient-specific methods, result origin, and a JSON Schema template.
 - Optional SHA-256 and file-size verification for received laboratory report files, with explicit distinction between byte integrity and issuer authenticity.
@@ -37,6 +37,16 @@ See [formulation analysis](docs/formulation-analysis.md) for nutrient margins an
 ## Ingredient data intake
 
 When laboratory certificates are not yet available, use [the non-runnable ingredient data intake template](examples/ingredient-data-intake.template.json) and follow [the ingredient data intake guide](docs/ingredient-data-intake.md). This worksheet is deliberately not a validated catalogue: do not pass it to the formulation CLI or fill missing laboratory evidence with invented values.
+
+## Laboratory nutrient test planning
+
+When laboratory analyses are not yet available, generate a test request checklist for the exact selected profile/phase and every ingredient:
+
+```powershell
+python -m src.laboratory_test_plan_cli .\\path\\to\\lab-test-plan-request.json --output .\\reports\\lab-test-plan.json
+```
+
+The planner resolves the source-backed nutrient panel, requires explicit layer age/feed-intake assumptions where applicable, and keeps finished-feed constraints separate from ingredient acceptance limits. See [laboratory nutrient test planning](docs/laboratory-test-planning.md). It does not create sample IDs, results, safety limits, or regulatory approvals.
 
 ## Profile-aware nutrient evidence preflight
 
