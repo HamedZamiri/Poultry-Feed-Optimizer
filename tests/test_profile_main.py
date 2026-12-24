@@ -1,6 +1,9 @@
 """Tests for the JSON-configured formulation CLI."""
 import json
 
+import pytest
+
+from src.formulation_pipeline import FormulationPipelineError, run_formulation_pipeline
 from src.profile_main import main
 
 
@@ -102,3 +105,36 @@ def test_cli_reports_invalid_configuration(tmp_path, capsys):
     request.write_text("[]", encoding="utf-8")
     assert main([str(request)]) == 1
     assert "Configuration root must be a JSON object" in capsys.readouterr().err
+
+
+def test_operational_mode_requires_all_traceability_and_stock_gates():
+    with pytest.raises(FormulationPipelineError, match="operational_mode requires"):
+        run_formulation_pipeline(**config(), operational_mode=True)
+
+
+def test_operational_mode_requires_classified_ingredients_and_quality_panel():
+    request = config()
+    request.update({
+        "operational_mode": True,
+        "require_lot_intake_reviews": True,
+        "require_lot_dispositions": True,
+        "require_inventory_availability": True,
+        "inventory_ledger": {"schema_version": 1, "events": []},
+        "inventory_as_of_date": "2026-12-24",
+        "lot_intake_reviews": [],
+    })
+    with pytest.raises(FormulationPipelineError, match="ingredient_class"):
+        run_formulation_pipeline(**request)
+
+
+def test_operational_mode_rejects_provisional_reference_basis():
+    request = config()
+    request.update({
+        "operational_mode": True,
+        "allow_provisional_reference_basis": True,
+        "require_lot_intake_reviews": True,
+        "require_lot_dispositions": True,
+        "require_inventory_availability": True,
+    })
+    with pytest.raises(FormulationPipelineError, match="does not permit provisional"):
+        run_formulation_pipeline(**request)

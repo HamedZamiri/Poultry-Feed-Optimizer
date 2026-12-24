@@ -43,6 +43,7 @@ def run_formulation_pipeline(
     batch_weight_kg: float,
     feed_intake: Mapping[str, Any] | None = None,
     allow_provisional_reference_basis: bool = False,
+    operational_mode: bool = False,
     compliance_evaluation_date: str | None = None,
     lot_dossiers: list[Mapping[str, Any]] | None = None,
     require_lot_dossiers: bool = False,
@@ -60,6 +61,17 @@ def run_formulation_pipeline(
     explicit feed_intake object with value, unit, and analytical basis.
     """
     try:
+        if not isinstance(operational_mode, bool):
+            raise FormulationPipelineError("operational_mode must be a boolean.")
+        if operational_mode:
+            if allow_provisional_reference_basis:
+                raise FormulationPipelineError(
+                    "operational_mode does not permit provisional nutrient-reference basis; use only requirements with a confirmed analytical basis."
+                )
+            if not (require_lot_intake_reviews and require_lot_dispositions and require_inventory_availability):
+                raise FormulationPipelineError(
+                    "operational_mode requires require_lot_intake_reviews=true, require_lot_dispositions=true, and require_inventory_availability=true."
+                )
         if not isinstance(require_lot_dossiers, bool):
             raise FormulationPipelineError("require_lot_dossiers must be a boolean.")
         if not isinstance(require_lot_intake_reviews, bool):
@@ -131,6 +143,47 @@ def run_formulation_pipeline(
         matrix, selected_samples = build_selected_ingredient_matrix(
             ingredient_catalog, sample_selection, constraints_with_metadata
         )
+        if operational_mode:
+            catalog_by_id = {
+                item.get("ingredient_id"): item
+                for item in ingredient_catalog.get("ingredients", [])
+                if isinstance(item, Mapping)
+            }
+            for ingredient_id, sample_id in sample_selection.items():
+                ingredient = catalog_by_id.get(ingredient_id)
+                if ingredient is None:
+                    raise FormulationPipelineError(
+                        f"operational_mode could not resolve catalogue ingredient {ingredient_id}."
+                    )
+                if not isinstance(ingredient.get("ingredient_class"), str) or not ingredient["ingredient_class"].strip():
+                    raise FormulationPipelineError(
+                        f"operational_mode requires a verified ingredient_class for {ingredient_id}."
+                    )
+                sample = next(
+                    (item for item in ingredient.get("samples", []) if isinstance(item, Mapping) and item.get("sample_id") == sample_id),
+                    None,
+                )
+                if sample is None:
+                    raise FormulationPipelineError(
+                        f"operational_mode could not resolve selected sample {ingredient_id}/{sample_id}."
+                    )
+                for field in ("supplier", "lot_id"):
+                    if not isinstance(sample.get(field), str) or not sample[field].strip():
+                        raise FormulationPipelineError(
+                            f"operational_mode requires {field} for selected sample {ingredient_id}/{sample_id}."
+                        )
+                indicators = sample.get("quality_indicators")
+                if not isinstance(indicators, list) or not indicators:
+                    raise FormulationPipelineError(
+                        f"operational_mode requires a non-empty, report-linked quality-indicator panel for {ingredient_id}/{sample_id}; panel completeness still needs QA review."
+                    )
+                analyses = sample.get("nutrient_analyses", {})
+                for nutrient_id in constraints_with_metadata:
+                    analysis = analyses.get(nutrient_id) if isinstance(analyses, Mapping) else None
+                    if not isinstance(analysis, Mapping) or analysis.get("result_type") != "measured":
+                        raise FormulationPipelineError(
+                            f"operational_mode requires measured laboratory results for {ingredient_id}/{sample_id}/{nutrient_id}; predicted/calculated values are not accepted."
+                        )
 
         inventory_control = {
             "enabled": require_inventory_availability,
@@ -368,8 +421,32 @@ def run_formulation_pipeline(
                 evaluation_date=compliance_date,
             )
 
+        operational_readiness = None
+        if operational_mode:
+            regulatory_statuses = {
+                ingredient_id: report["overall_status"]
+                for ingredient_id, report in compliance_reports.items()
+            }
+            if any(status == "nonconforming" for status in regulatory_statuses.values()):
+                regulatory_gate = "blocked_nonconforming"
+            elif any(status != "conforming_to_evaluated_rules" for status in regulatory_statuses.values()):
+                regulatory_gate = "blocked_pending_verified_iranian_rules_or_required_tests"
+            else:
+                regulatory_gate = "conforming_to_evaluated_rules_human_review_still_required"
+            operational_readiness = {
+                "mode": "controlled_operational_pilot",
+                "input_gates": "passed",
+                "regulatory_gate": regulatory_gate,
+                "regulatory_statuses": regulatory_statuses,
+                "feed_release_status": "not_authorized_by_software",
+                "human_review_required": True,
+                "notice": "Passing input gates permits a controlled formulation calculation only. It does not authorize feed manufacture or feeding. Verified Iranian legal rules, QA review, nutritionist approval, and separate finished-feed release remain mandatory human responsibilities.",
+            }
+
         return {
             "status": "success",
+            "operational_mode": operational_mode,
+            "operational_readiness": operational_readiness,
             "profile": {
                 "profile_id": profile["profile_id"],
                 "species": profile["species"],
@@ -414,6 +491,7 @@ def run_formulation_pipeline(
                 "Ingredient cost excludes manufacturing, transport, storage, and other operating costs.",
                 "Ingredient quality indicators are traceability/review evidence only; they are not optimizer inputs or feed-safety certification.",
                 "Iranian regulatory compliance is source-gated; no unverified legal thresholds are activated, and not_assessed is not a pass.",
+                "Operational mode, when enabled, requires measured nutrient analyses, supplier/lot identity, a non-empty quality-indicator panel, completed lot intake review, human lot acceptance, and exact available inventory; it still does not authorize feed release.",
                 "Optional lot traceability verifies sample/lot/report identity only; it does not assess safety or authorize lot release.",
                 "Optional lot intake review requires the configured checklist to be complete before optimization; final acceptance and release remain human decisions.",
                 "Optional inventory control caps ingredient inclusion at book stock for the exact selected lot/sample and blocks quarantine, rejected, held, expired, or insufficient stock; it does not verify physical inventory.",
