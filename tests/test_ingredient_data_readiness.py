@@ -120,8 +120,39 @@ def test_missing_supplier_and_lot_are_visible_as_operational_traceability_gap():
     sample["lot_id"] = None
     report = build_ingredient_data_readiness_report(raw)
     assert report["ingredients"][0]["status"] == "complete_for_catalogue_validation"
-    assert report["ingredients"][0]["operational_traceability_missing"] == ["supplier", "lot_id"]
+    assert report["ingredients"][0]["operational_traceability_missing"] == [
+        {"sample_index": 0, "missing_fields": ["supplier", "lot_id"]}
+    ]
 
+
+
+def test_operational_traceability_checks_every_sample_not_only_the_first():
+    raw = complete_worksheet()
+    second = json.loads(json.dumps(raw["ingredients"][0]["samples"][0]))
+    second["sample_id"] = "S-2"
+    second["lot_id"] = None
+    raw["ingredients"][0]["samples"].append(second)
+    report = build_ingredient_data_readiness_report(raw)
+    assert report["ingredients"][0]["operational_traceability_status"] == "missing_supplier_or_lot_identity"
+    assert report["ingredients"][0]["operational_traceability_missing"] == [
+        {"sample_index": 1, "missing_fields": ["lot_id"]}
+    ]
+
+
+def test_template_uses_registered_quality_indicator_classes():
+    from pathlib import Path
+    from src.ingredient_quality import load_quality_indicator_registry
+
+    template = json.loads(
+        (Path(__file__).resolve().parents[1] / "examples" / "ingredient-data-intake.template.json")
+        .read_text(encoding="utf-8")
+    )
+    supported = {
+        ingredient_class
+        for indicator in load_quality_indicator_registry()["indicators"]
+        for ingredient_class in indicator["applicable_ingredient_classes"]
+    }
+    assert all(item["ingredient_class"] in supported for item in template["ingredients"])
 
 def test_catalogue_semantic_failure_is_reported_separately_from_field_completeness():
     raw = complete_worksheet()
