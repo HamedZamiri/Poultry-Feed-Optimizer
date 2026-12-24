@@ -155,3 +155,21 @@ def test_supplier_price_cli_writes_new_catalogue_without_overwriting(tmp_path):
         "--ingredient-id", "corn",
         "--legacy-quote-id", "corn-q-001",
     ]) == 1
+
+
+def test_append_quote_rejects_unmodeled_fields_and_non_boolean_activation():
+    with pytest.raises(SupplierPriceHistoryError, match="exactly quote_id"):
+        append_supplier_price_quote(
+            make_catalog(),
+            "corn",
+            dict(quote(), unmodeled_note="must not be silently discarded"),
+            legacy_quote_id="corn-q-001",
+        )
+    with pytest.raises(SupplierPriceHistoryError, match="activate must be a boolean"):
+        append_supplier_price_quote(
+            make_catalog(),
+            "corn",
+            quote(),
+            activate="yes",
+            legacy_quote_id="corn-q-001",
+        )
