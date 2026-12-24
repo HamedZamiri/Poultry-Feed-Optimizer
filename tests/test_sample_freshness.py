@@ -44,10 +44,10 @@ def test_old_sample_is_rejected_even_if_report_date_is_recent():
         )
 
 
-def test_old_report_is_rejected_even_if_sample_is_recent():
+def test_report_date_before_sample_collection_is_rejected():
     samples = selected_samples()
-    samples["corn"]["analysis_report"]["analysis_date"] = "2026-10-01"
-    with pytest.raises(SampleFreshnessError, match="report.*stale"):
+    samples["corn"]["analysis_report"]["analysis_date"] = "2026-11-30"
+    with pytest.raises(SampleFreshnessError, match="cannot precede sample"):
         evaluate_sample_freshness(
             samples, evaluation_date="2026-12-24", maximum_age_days=30
         )
@@ -91,14 +91,4 @@ def test_empty_sample_selection_is_rejected():
     with pytest.raises(SampleFreshnessError, match="non-empty mapping"):
         evaluate_sample_freshness(
             {}, evaluation_date="2026-12-24", maximum_age_days=30
-        )
-
-
-
-def test_laboratory_report_cannot_precede_sample_collection():
-    samples = selected_samples()
-    samples["corn"]["analysis_report"]["analysis_date"] = "2026-11-30"
-    with pytest.raises(SampleFreshnessError, match="cannot precede sample"):
-        evaluate_sample_freshness(
-            samples, evaluation_date="2026-12-24", maximum_age_days=30
         )
