@@ -142,6 +142,8 @@ def test_broiler_pipeline_runs_optimizer_qc_and_all_manufacturing_stages():
         batch_weight_kg=100,
     )
     assert report["status"] == "success"
+    assert report["nutrient_coverage"]["status"] == "complete_measured_coverage"
+    assert report["nutrient_coverage"]["summary"]["total_required_evidence_slots"] == 2
     assert report["profile"]["species"] == "broiler"
     assert report["phase"]["phase_id"] == "starter"
     assert report["quality_control"]["passed"] is True
