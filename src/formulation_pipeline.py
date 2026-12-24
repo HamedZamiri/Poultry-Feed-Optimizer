@@ -14,6 +14,7 @@ from src.ingredient_inventory import IngredientInventoryError, evaluate_inventor
 from src.feed_compliance import evaluate_ingredient_compliance
 from src.ingredient_matrix import prepare_optimizer_inputs
 from src.formulation_analysis import analyze_formulation
+from src.nutrient_coverage import build_nutrient_coverage_report, NutrientCoverageError
 from src.formulation_scenarios import compare_formulation_scenarios
 from src.manufacturing import simulate_manufacturing
 from src.nutrient_requirements import (
@@ -177,6 +178,18 @@ def run_formulation_pipeline(
         matrix, selected_samples = build_selected_ingredient_matrix(
             ingredient_catalog, sample_selection, constraints_with_metadata
         )
+        try:
+            nutrient_coverage = build_nutrient_coverage_report(
+                profile_id=profile_id,
+                phase_id=phase_id,
+                phase_observation=phase_observation,
+                ingredient_catalog=ingredient_catalog,
+                sample_selection=sample_selection,
+                feed_intake=feed_intake,
+                requirements=normalized_requirements,
+            )
+        except NutrientCoverageError as exc:
+            raise FormulationPipelineError(f"Nutrient evidence coverage report failed: {exc}") from exc
         selected_price_currencies = {
             sample.get("price_currency")
             for sample in selected_samples.values()
@@ -625,6 +638,7 @@ def run_formulation_pipeline(
                     lot_traceability=lot_traceability,
                     inventory_control=inventory_control,
                     regulatory_statuses=regulatory_statuses,
+                    nutrient_coverage=nutrient_coverage,
                 )
             except OperationalReadinessError as exc:
                 raise FormulationPipelineError(f"Operational readiness report could not be built: {exc}") from exc
@@ -634,6 +648,7 @@ def run_formulation_pipeline(
             "status": "success",
             "operational_mode": operational_mode,
             "operational_readiness": operational_readiness,
+            "nutrient_coverage": deepcopy(nutrient_coverage),
             "price_freshness": deepcopy(price_freshness),
             "sample_freshness": deepcopy(sample_freshness),
             "profile": {
