@@ -21,7 +21,8 @@ from src.nutrient_requirements import (
     convert_daily_intake_to_concentration,
 )
 from src.optimizer import optimize_feed
-from src.quality_control import validate_formulation
+from src.quality_control import validate_formula
+from src.sample_freshness import evaluate_sample_freshness, SampleFreshnessErrortion
 from src.reference_requirements import (
     get_age_based_reference_requirements,
     get_reference_requirements,
@@ -218,35 +219,14 @@ def run_formulation_pipeline(
                     "historical_quote_count": len(sample.get("price_history", [])),
                     "status": "within_configured_validity_window",
                 }
-            sample_freshness = {
-                "evaluation_date": sample_evaluation_date,
-                "maximum_age_days": sample_max_age_days,
-                "selected_ingredients": {},
-            }
-            for ingredient_id, sample in selected_samples.items():
-                try:
-                    sampled_date = date.fromisoformat(sample["sampled_at"])
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise FormulationPipelineError(
-                        f"Operational sample date is missing or invalid for {ingredient_id}."
-                    ) from exc
-                age_days = (sample_date - sampled_date).days
-                if age_days < 0:
-                    raise FormulationPipelineError(
-                        f"Sample date for {ingredient_id} is in the future relative to sample_evaluation_date."
-                    )
-                if age_days > sample_max_age_days:
-                    raise FormulationPipelineError(
-                        f"Selected laboratory sample for {ingredient_id} is stale ({age_days} days old; maximum allowed is {sample_max_age_days} days). Select a newly sampled and analyzed lot or explicitly widen the approved age window."
-                    )
-                sample_freshness["selected_ingredients"][ingredient_id] = {
-                    "sample_id": sample["sample_id"],
-                    "sampled_at": sampled_date.isoformat(),
-                    "age_days": age_days,
-                    "analysis_report_id": sample["analysis_report"]["report_id"],
-                    "analysis_date": sample["analysis_report"]["analysis_date"],
-                    "status": "within_configured_validity_window",
-                }
+            try:
+                sample_freshness = evaluate_sample_freshness(
+                    selected_samples,
+                    evaluation_date=sample_evaluation_date,
+                    maximum_age_days=sample_max_age_days,
+                )
+            except SampleFreshnessError as exc:
+                raise FormulationPipelineError(str(exc)) from exc
         if operational_mode:
             catalog_by_id = {
                 item.get("ingredient_id"): item
