@@ -48,6 +48,8 @@ def run_formulation_pipeline(
     compliance_evaluation_date: str | None = None,
     price_evaluation_date: str | None = None,
     price_max_age_days: int | None = None,
+    sample_evaluation_date: str | None = None,
+    sample_max_age_days: int | None = None,
     lot_dossiers: list[Mapping[str, Any]] | None = None,
     require_lot_dossiers: bool = False,
     lot_intake_reviews: list[Mapping[str, Any]] | None = None,
@@ -88,6 +90,20 @@ def run_formulation_pipeline(
             if not isinstance(price_max_age_days, int) or isinstance(price_max_age_days, bool) or price_max_age_days < 0:
                 raise FormulationPipelineError(
                     "operational_mode requires price_max_age_days as a non-negative integer."
+                )
+            if not isinstance(sample_evaluation_date, str):
+                raise FormulationPipelineError(
+                    "operational_mode requires an explicit sample_evaluation_date (YYYY-MM-DD)."
+                )
+            try:
+                sample_date = date.fromisoformat(sample_evaluation_date)
+            except ValueError as exc:
+                raise FormulationPipelineError(
+                    "sample_evaluation_date must be a valid ISO date (YYYY-MM-DD)."
+                ) from exc
+            if not isinstance(sample_max_age_days, int) or isinstance(sample_max_age_days, bool) or sample_max_age_days < 0:
+                raise FormulationPipelineError(
+                    "operational_mode requires sample_max_age_days as a non-negative integer."
                 )
         if not isinstance(require_lot_dossiers, bool):
             raise FormulationPipelineError("require_lot_dossiers must be a boolean.")
@@ -171,6 +187,7 @@ def run_formulation_pipeline(
                 "Convert prices using an explicit, dated, traceable exchange-rate assumption before rerunning."
             )
         price_freshness = None
+        sample_freshness = None
         if operational_mode:
             price_freshness = {
                 "evaluation_date": price_evaluation_date,
@@ -199,6 +216,35 @@ def run_formulation_pipeline(
                     "age_days": age_days,
                     "price_source": sample.get("price_source"),
                     "historical_quote_count": len(sample.get("price_history", [])),
+                    "status": "within_configured_validity_window",
+                }
+            sample_freshness = {
+                "evaluation_date": sample_evaluation_date,
+                "maximum_age_days": sample_max_age_days,
+                "selected_ingredients": {},
+            }
+            for ingredient_id, sample in selected_samples.items():
+                try:
+                    sampled_date = date.fromisoformat(sample["sampled_at"])
+                except (KeyError, TypeError, ValueError) as exc:
+                    raise FormulationPipelineError(
+                        f"Operational sample date is missing or invalid for {ingredient_id}."
+                    ) from exc
+                age_days = (sample_date - sampled_date).days
+                if age_days < 0:
+                    raise FormulationPipelineError(
+                        f"Sample date for {ingredient_id} is in the future relative to sample_evaluation_date."
+                    )
+                if age_days > sample_max_age_days:
+                    raise FormulationPipelineError(
+                        f"Selected laboratory sample for {ingredient_id} is stale ({age_days} days old; maximum allowed is {sample_max_age_days} days). Select a newly sampled and analyzed lot or explicitly widen the approved age window."
+                    )
+                sample_freshness["selected_ingredients"][ingredient_id] = {
+                    "sample_id": sample["sample_id"],
+                    "sampled_at": sampled_date.isoformat(),
+                    "age_days": age_days,
+                    "analysis_report_id": sample["analysis_report"]["report_id"],
+                    "analysis_date": sample["analysis_report"]["analysis_date"],
                     "status": "within_configured_validity_window",
                 }
         if operational_mode:
@@ -527,6 +573,7 @@ def run_formulation_pipeline(
                 operational_readiness = build_operational_readiness_report(
                     nutrient_result_type_counts=nutrient_result_type_counts,
                     price_freshness=price_freshness,
+                    sample_freshness=sample_freshness,
                     lot_traceability=lot_traceability,
                     inventory_control=inventory_control,
                     regulatory_statuses=regulatory_statuses,
@@ -540,6 +587,7 @@ def run_formulation_pipeline(
             "operational_mode": operational_mode,
             "operational_readiness": operational_readiness,
             "price_freshness": deepcopy(price_freshness),
+            "sample_freshness": deepcopy(sample_freshness),
             "profile": {
                 "profile_id": profile["profile_id"],
                 "species": profile["species"],
