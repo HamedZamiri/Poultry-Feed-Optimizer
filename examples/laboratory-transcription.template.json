@@ -6,14 +6,14 @@
   "sample_id": "[exact sample ID]",
   "report_id": "[exact report ID]",
   "results": {
-    "dry_matter": {
+    "lysine_total": {
       "value": null,
-      "analysis_method": "[exact method shown on report]",
+      "analysis_method": "[exact analytical method shown on report]",
       "result_type": "measured",
       "laboratory_report_id": "[exact report ID]",
       "unit": "g/kg",
       "basis": "as_fed",
-      "analytical_form": "dry_matter",
+      "analytical_form": "total",
       "digestibility_method": null,
       "energy_system": null,
       "source": {
