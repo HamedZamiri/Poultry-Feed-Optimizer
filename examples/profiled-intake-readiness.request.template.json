@@ -23,9 +23,11 @@
     ]
   },
   "profile_request": {
-    "profile_id": "broiler_ross_308",
+    "profile_id": "broiler_ross_as_hatched_2_0_3_5kg",
     "phase_id": "starter",
-    "phase_observation": {},
+    "phase_observation": {
+      "age_days": 5
+    },
     "allow_provisional_reference_basis": true
   }
 }
