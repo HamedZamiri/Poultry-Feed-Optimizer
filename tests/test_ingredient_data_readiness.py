@@ -7,8 +7,8 @@ from src.ingredient_data_intake_cli import main as convert_main
 from src.ingredient_data_readiness import (
     IngredientDataReadinessError,
     build_ingredient_data_readiness_report,
-    main,
 )
+from src.ingredient_data_readiness_cli import main
 
 
 SOURCE = {
