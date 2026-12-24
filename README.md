@@ -116,3 +116,14 @@ This identifies missing ingredient, price, sample, laboratory and nutrient-prove
 
 
 Measured nutrient evidence is now explicitly linked to its enclosing sample laboratory report through `laboratory_report_id`. Profile-aware coverage and the ingredient-data readiness report reject missing or mismatched report links; this is a traceability check, not laboratory authenticity or safety certification.
+
+
+## Profile-aware laboratory intake readiness
+
+To see exactly which laboratory nutrient results are still missing for a selected broiler or layer phase, combine the intake worksheet with a profile request using [the example request template](examples/profiled-intake-readiness.request.template.json). Run:
+
+```powershell
+python -m src.profiled_intake_readiness_cli .\\path\\to\\profiled-intake-request.json --output .\\reports\\profiled-intake-readiness.json
+```
+
+The report audits every sample against every required nutrient and distinguishes missing results, predicted/calculated values, semantic metadata mismatches, and measured results whose report ID does not match the sample's exact laboratory report. It preserves the worksheet unchanged and performs no implicit unit, analytical-basis, digestibility, or energy-system conversions. It is an evidence-gap report, not laboratory authentication, ingredient acceptance, nutritional adequacy, feed safety, Iranian legal conformity, or authorization to manufacture/feed. See [the workflow guide](docs/profiled-intake-readiness.md).
