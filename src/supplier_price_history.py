@@ -33,7 +33,7 @@ def append_supplier_price_quote(
         raise SupplierPriceHistoryError("ingredient_id must be a non-empty string.")
     if not isinstance(quote, Mapping):
         raise SupplierPriceHistoryError("quote must be an object.")
-    result = deepcopy(clean)
+    result = deepcopy(catalog)
     ingredient = next(
         (item for item in result["ingredients"] if item["ingredient_id"] == ingredient_id),
         None,
@@ -79,6 +79,7 @@ def append_supplier_price_quote(
     else:
         ingredient["selected_price_id"] = selected_price_id
     try:
-        return validate_catalog(result)
+        validate_catalog(result)
     except IngredientCatalogError as exc:
         raise SupplierPriceHistoryError(f"New supplier quotation is invalid: {exc}") from exc
+    return result
