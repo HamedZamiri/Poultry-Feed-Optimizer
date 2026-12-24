@@ -13,6 +13,7 @@ Create a JSON request using the same profile/phase identity, phase observation, 
 - `sample_selection`
 - optional `feed_intake` (required when daily-intake requirements are selected)
 - optional `requirements` (otherwise the versioned source-backed profile requirements are resolved automatically)
+- optional `allow_provisional_reference_basis: true` only when explicitly acknowledging a source whose analytical basis is provisional (currently relevant to the Ross reference data)
 
 Then run:
 
@@ -28,6 +29,6 @@ The report evaluates each selected ingredient/sample against each nutrient const
 
 Missing, predicted or calculated records and metadata mismatches remain uncovered. No total-to-digestible, SID, available-phosphorus, ME/AMEn, dry-matter/as-fed, or other conversion is inferred. Layer daily-intake requirements are converted only with an explicit feed-intake value, unit and basis. Layer production age-banded mineral requirements also need explicit `age_weeks`.
 
-When `requirements` is omitted, the report resolves the selected profile/phase from the project's source-backed reference catalogue. For layer production it also resolves the configured age band. The report does not create missing requirements or infer nutrient needs from another profile.
+When `requirements` is omitted, the report resolves the selected profile/phase from the project's source-backed reference catalogue. For layer production it also resolves the configured age band. The report does not create missing requirements or infer nutrient needs from another profile. The Ross reference basis remains blocked by default; set `allow_provisional_reference_basis: true` explicitly only after reviewing and accepting that source-basis limitation.
 
 This is a preflight evidence-coverage report, not a nutritional adequacy calculation, safety assessment, legal-conformity decision, manufacturing approval, or authorization to feed. A fully covered report does not prove that the analyses are accurate, representative, current, or suitable; all existing operational, lot, inventory, regulatory and qualified human-review gates remain in force.
