@@ -50,6 +50,10 @@ def evaluate_sample_freshness(
             ) from exc
         if not isinstance(report_id, str) or not report_id.strip() or not isinstance(sample_id, str) or not sample_id.strip():
             raise SampleFreshnessError(f"Sample ID and laboratory report ID are required for {ingredient_id}.")
+        if analyzed < sampled:
+            raise SampleFreshnessError(
+                f"Laboratory report date for {ingredient_id} cannot precede sample collection."
+            )
         sample_age = (evaluated - sampled).days
         report_age = (evaluated - analyzed).days
         if sample_age < 0:
