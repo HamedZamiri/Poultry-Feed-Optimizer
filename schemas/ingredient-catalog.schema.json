@@ -123,7 +123,26 @@
           "$ref": "#/$defs/source"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result_type": {
+                "const": "measured"
+              }
+            },
+            "required": [
+              "result_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "laboratory_report_id"
+            ]
+          }
+        }
+      ]
     },
     "sample": {
       "type": "object",
