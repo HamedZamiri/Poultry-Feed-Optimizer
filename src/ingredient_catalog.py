@@ -202,7 +202,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                 )
         elif selected_price_id is not None:
             raise IngredientCatalogError(f"{ingredient_id}.selected_price_id requires price_history.")
-        clean.append({
+        clean_ingredient = {
             "ingredient_id": ingredient_id,
             "name": name,
             "ingredient_class": ingredient_class,
@@ -210,12 +210,14 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             "price_currency": currency.upper(),
             "price_as_of": price_as_of,
             "price_source": dict(price_source),
-            "selected_price_id": selected_price_id,
-            "price_history": clean_price_history,
             "min_kg": lower,
             "max_kg": upper,
             "samples": clean_samples,
-        })
+        }
+        if price_history is not None:
+            clean_ingredient["selected_price_id"] = selected_price_id
+            clean_ingredient["price_history"] = clean_price_history
+        clean.append(clean_ingredient)
     return {"schema_version": 1, "ingredients": clean}
 
 
@@ -274,9 +276,10 @@ def build_selected_ingredient_matrix(
             "price_currency": item["price_currency"],
             "price_as_of": item["price_as_of"],
             "price_source": item["price_source"],
-            "selected_price_id": item["selected_price_id"],
-            "price_history": item["price_history"],
         }
+        if item.get("price_history"):
+            sample_metadata[ingredient_id]["selected_price_id"] = item["selected_price_id"]
+            sample_metadata[ingredient_id]["price_history"] = item["price_history"]
     try:
         matrix = validate_ingredient_matrix(selected_rows, requirements)
     except IngredientMatrixError as exc:
