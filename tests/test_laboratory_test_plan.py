@@ -109,6 +109,7 @@ def test_provisional_reference_basis_is_blocked_unless_explicitly_acknowledged()
 
 def test_duplicate_ingredient_ids_are_rejected():
     request = _broiler_request()
+    request["allow_provisional_reference_basis"] = True
     request["ingredients"].append({"ingredient_id": "corn", "name": "Duplicate Corn"})
     with pytest.raises(LaboratoryTestPlanError, match="unique"):
         build_laboratory_test_plan(**request)
