@@ -178,12 +178,19 @@ def run_formulation_pipeline(
                         f"operational_mode requires a non-empty, report-linked quality-indicator panel for {ingredient_id}/{sample_id}; panel completeness still needs QA review."
                     )
                 analyses = sample.get("nutrient_analyses", {})
-                for nutrient_id in constraints_with_metadata:
-                    analysis = analyses.get(nutrient_id) if isinstance(analyses, Mapping) else None
-                    if not isinstance(analysis, Mapping) or analysis.get("result_type") != "measured":
-                        raise FormulationPipelineError(
-                            f"operational_mode requires measured laboratory results for {ingredient_id}/{sample_id}/{nutrient_id}; predicted/calculated values are not accepted."
-                        )
+                analysis_types = [
+                    record.get("result_type")
+                    for record in analyses.values()
+                    if isinstance(record, Mapping)
+                ] if isinstance(analyses, Mapping) else []
+                if "measured" not in analysis_types:
+                    raise FormulationPipelineError(
+                        f"operational_mode requires at least one measured nutrient result for selected sample {ingredient_id}/{sample_id}; reference-only samples are not accepted."
+                    )
+                if any(item.get("result_type") != "measured" for item in indicators if isinstance(item, Mapping)):
+                    raise FormulationPipelineError(
+                        f"operational_mode requires measured, report-linked quality indicators for {ingredient_id}/{sample_id}."
+                    )
 
         inventory_control = {
             "enabled": require_inventory_availability,
@@ -433,9 +440,25 @@ def run_formulation_pipeline(
                 regulatory_gate = "blocked_pending_verified_iranian_rules_or_required_tests"
             else:
                 regulatory_gate = "conforming_to_evaluated_rules_human_review_still_required"
+            nutrient_result_type_counts = {}
+            for ingredient_id, sample_id in sample_selection.items():
+                ingredient = next(
+                    item for item in ingredient_catalog.get("ingredients", [])
+                    if isinstance(item, Mapping) and item.get("ingredient_id") == ingredient_id
+                )
+                sample = next(
+                    item for item in ingredient.get("samples", [])
+                    if isinstance(item, Mapping) and item.get("sample_id") == sample_id
+                )
+                counts = {"measured": 0, "predicted": 0, "calculated": 0}
+                for record in sample.get("nutrient_analyses", {}).values():
+                    if isinstance(record, Mapping) and record.get("result_type") in counts:
+                        counts[record["result_type"]] += 1
+                nutrient_result_type_counts[ingredient_id] = counts
             operational_readiness = {
                 "mode": "controlled_operational_pilot",
                 "input_gates": "passed",
+                "nutrient_result_type_counts": nutrient_result_type_counts,
                 "regulatory_gate": regulatory_gate,
                 "regulatory_statuses": regulatory_statuses,
                 "feed_release_status": "not_authorized_by_software",

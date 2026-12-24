@@ -138,3 +138,31 @@ def test_operational_mode_rejects_provisional_reference_basis():
     })
     with pytest.raises(FormulationPipelineError, match="does not permit provisional"):
         run_formulation_pipeline(**request)
+
+
+def test_operational_mode_rejects_reference_only_nutrient_samples():
+    request = config()
+    for ingredient in request["ingredient_catalog"]["ingredients"]:
+        ingredient["ingredient_class"] = "cereal_grain" if ingredient["ingredient_id"] == "corn" else "oilseed_meal"
+        sample = ingredient["samples"][0]
+        sample["nutrient_analyses"]["lysine_sid"]["result_type"] = "predicted"
+        sample["quality_indicators"] = [{
+            "metric_id": "aflatoxin_b1",
+            "value": 0.0,
+            "unit": "ug/kg",
+            "analysis_method": "Example validated laboratory method",
+            "result_type": "measured",
+            "tested_at": "2026-11-05",
+            "report_id": sample["analysis_report"]["report_id"],
+        }]
+    request.update({
+        "operational_mode": True,
+        "require_lot_intake_reviews": True,
+        "require_lot_dispositions": True,
+        "require_inventory_availability": True,
+        "inventory_ledger": {"schema_version": 1, "events": []},
+        "inventory_as_of_date": "2026-12-24",
+        "lot_intake_reviews": [],
+    })
+    with pytest.raises(FormulationPipelineError, match="at least one measured nutrient result"):
+        run_formulation_pipeline(**request)
