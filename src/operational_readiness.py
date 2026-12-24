@@ -20,6 +20,7 @@ def build_operational_readiness_report(
     lot_traceability: Mapping[str, Any],
     inventory_control: Mapping[str, Any],
     regulatory_statuses: Mapping[str, str],
+    nutrient_coverage: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a deterministic, auditable readiness summary from validated gates."""
     if not isinstance(nutrient_result_type_counts, Mapping) or not nutrient_result_type_counts:
@@ -49,6 +50,23 @@ def build_operational_readiness_report(
         "affected_ingredients": nutrient_missing,
         "detail": "Every optimizer constraint nutrient was separately required to have a measured laboratory result before this report was built.",
     })
+    if nutrient_coverage is not None:
+        if not isinstance(nutrient_coverage, Mapping):
+            raise OperationalReadinessError("nutrient_coverage must be a mapping when supplied.")
+        coverage_ok = (
+            nutrient_coverage.get("status") == "complete_measured_coverage"
+            and nutrient_coverage.get("operational_coverage_gate") == "satisfied"
+        )
+        checks.append({
+            "check_id": "profile_aware_nutrient_coverage",
+            "status": "passed" if coverage_ok else "blocked",
+            "blocking": not coverage_ok,
+            "summary": dict(nutrient_coverage.get("summary", {})) if isinstance(nutrient_coverage.get("summary"), Mapping) else {},
+            "profile": dict(nutrient_coverage.get("profile", {})) if isinstance(nutrient_coverage.get("profile"), Mapping) else {},
+            "phase": dict(nutrient_coverage.get("phase", {})) if isinstance(nutrient_coverage.get("phase"), Mapping) else {},
+            "detail": "Every selected ingredient sample must have a semantically matching measured result for every nutrient constraint in the selected profile and phase.",
+        })
+
     checks.append({
         "check_id": "quality_indicator_evidence",
         "status": "passed",
