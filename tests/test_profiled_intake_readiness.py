@@ -25,8 +25,8 @@ def request():
                 "analysis_report": {"report_id": "R-1"},
                 "nutrient_analyses": {
                     "crude_protein": {
-                        "value": 8.5, "analysis_method": "Kjeldahl", "result_type": "measured",
-                        "laboratory_report_id": "R-1", "unit": "%", "basis": "as_fed",
+                        "value": 85, "analysis_method": "Kjeldahl", "result_type": "measured",
+                        "laboratory_report_id": "R-1", "unit": "g/kg", "basis": "as_fed",
                         "analytical_form": "total", "digestibility_method": None,
                         "energy_system": None, "source": SOURCE,
                     }
@@ -41,7 +41,7 @@ def request():
         "requirements": [{
             "nutrient_id": "crude_protein", "profile_id": "broiler_ross_as_hatched_2_0_3_5kg",
             "phase_id": "starter", "min": 20, "max": None,
-            "unit": "%", "basis": "as_fed", "analytical_form": "total",
+            "unit": "g/kg", "basis": "as_fed", "analytical_form": "crude",
             "digestibility_method": None, "energy_system": None,
             "measurement_basis": "diet_concentration",
             "source": SOURCE,
