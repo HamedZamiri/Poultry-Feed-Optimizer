@@ -6,8 +6,10 @@ certify safety, activate legal limits, or provide data to the formulation LP.
 from __future__ import annotations
 
 from datetime import date, datetime
+import hashlib
 import math
 import numbers
+from pathlib import Path
 from typing import Any, Mapping
 
 from src.ingredient_quality import IngredientQualityError, validate_quality_indicators
@@ -117,6 +119,25 @@ def validate_ingredient_lot_dossier(dossier: Any) -> dict[str, Any]:
             accreditation_clean[key] = _required_text(accreditation, key, "accreditation")
         _iso_date(accreditation.get("verified_on"), "accreditation.verified_on")
         accreditation_clean["verified_on"] = accreditation["verified_on"]
+    integrity = report.get("document_integrity")
+    integrity_clean = None
+    if integrity is not None:
+        if not isinstance(integrity, Mapping):
+            raise IngredientLotError("laboratory_report.document_integrity must be an object.")
+        digest = _required_text(integrity, "sha256", "document_integrity").lower()
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            raise IngredientLotError("document_integrity.sha256 must be a 64-character hexadecimal SHA-256 digest.")
+        byte_size = integrity.get("byte_size")
+        if isinstance(byte_size, bool) or not isinstance(byte_size, int) or byte_size <= 0:
+            raise IngredientLotError("document_integrity.byte_size must be a positive integer.")
+        captured_at = _timestamp(integrity.get("captured_at"), "document_integrity.captured_at")
+        integrity_clean = {
+            "sha256": digest,
+            "byte_size": byte_size,
+            "original_filename": _required_text(integrity, "original_filename", "document_integrity"),
+            "captured_at": captured_at.isoformat(),
+            "captured_by": _required_text(integrity, "captured_by", "document_integrity"),
+        }
     report_clean = {
         "report_id": report_id,
         "lab_name": lab_name,
@@ -125,6 +146,8 @@ def validate_ingredient_lot_dossier(dossier: Any) -> dict[str, Any]:
         "report_uri": report.get("report_uri"),
         "accreditation": accreditation_clean,
     }
+    if integrity_clean is not None:
+        report_clean["document_integrity"] = integrity_clean
     report_uri = report_clean["report_uri"]
     if report_uri is not None and (
         not isinstance(report_uri, str) or not report_uri.startswith("https://")
@@ -213,6 +236,7 @@ def validate_ingredient_lot_dossier(dossier: Any) -> dict[str, Any]:
         "receipt_date": receipt_date.isoformat(),
         "sample": sample_clean,
         "laboratory_report": report_clean,
+        "document_integrity_status": "digest_recorded_not_verified" if integrity_clean else "not_recorded",
         "results": list(seen_metrics.values()),
         "chain_of_custody": custody_clean,
         "review_status": "ready_for_human_review",
@@ -220,3 +244,46 @@ def validate_ingredient_lot_dossier(dossier: Any) -> dict[str, Any]:
         "warnings": warnings,
         "notice": "Structural traceability validation only. This dossier is not a legal compliance decision, safety certification, or lot-release approval; it is never an optimizer nutrient input.",
     }
+
+
+
+def verify_laboratory_report_file(dossier: Any, report_file: str | Path) -> dict[str, Any]:
+    """Verify local report bytes against a previously recorded SHA-256 and size.
+
+    This proves byte-level consistency with the recorded digest only. It does
+    not authenticate the issuing laboratory, signature, accreditation, or
+    truthfulness of the report.
+    """
+    validated = validate_ingredient_lot_dossier(dossier)
+    integrity = validated["laboratory_report"].get("document_integrity")
+    if integrity is None:
+        raise IngredientLotError(
+            "Cannot verify report file: laboratory_report.document_integrity is not recorded."
+        )
+    path = Path(report_file)
+    if not path.is_file():
+        raise IngredientLotError(f"Laboratory report file does not exist: {path}")
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            size += len(chunk)
+            digest.update(chunk)
+    actual_digest = digest.hexdigest()
+    if size != integrity["byte_size"]:
+        raise IngredientLotError(
+            f"Laboratory report byte size mismatch: recorded {integrity['byte_size']}, actual {size}."
+        )
+    if actual_digest != integrity["sha256"]:
+        raise IngredientLotError("Laboratory report SHA-256 mismatch; file differs from recorded evidence.")
+    validated["document_integrity_status"] = "sha256_and_size_match"
+    validated["document_integrity_verification"] = {
+        "verified_file_name": path.name,
+        "byte_size": size,
+        "sha256": actual_digest,
+        "verification_scope": "byte_integrity_only_not_issuer_authentication",
+    }
+    validated["warnings"].append(
+        "The report file matches its recorded SHA-256 and byte size. This does not authenticate the issuing laboratory, signature, accreditation, or report contents."
+    )
+    return validated
