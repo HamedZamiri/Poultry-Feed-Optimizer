@@ -180,6 +180,8 @@ def test_operational_mode_rejects_reference_only_nutrient_samples():
         "require_inventory_availability": True,
         "inventory_ledger": {"schema_version": 1, "events": []},
         "inventory_as_of_date": "2026-12-24",
+        "price_evaluation_date": "2026-12-24",
+        "price_max_age_days": 30,
         "lot_intake_reviews": [],
     })
     with pytest.raises(FormulationPipelineError, match="measured laboratory result for optimizer nutrient"):
