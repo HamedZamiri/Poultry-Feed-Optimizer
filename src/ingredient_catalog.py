@@ -1,7 +1,7 @@
 """Versioned ingredient catalogue with explicit analytical sample selection."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 import math
 import numbers
 from typing import Any, Mapping
@@ -21,6 +21,40 @@ def _finite(value: Any, label: str) -> float:
     if not math.isfinite(result):
         raise IngredientCatalogError(f"{label} must be a finite number.")
     return result
+
+
+def _validate_report_integrity(value: Any, label: str) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if not isinstance(value, Mapping):
+        raise IngredientCatalogError(f"{label}.document_integrity must be an object.")
+    digest = value.get("sha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(
+        char not in "0123456789abcdefABCDEF" for char in digest
+    ):
+        raise IngredientCatalogError(f"{label}.document_integrity.sha256 must be a 64-character hexadecimal SHA-256 digest.")
+    byte_size = value.get("byte_size")
+    if isinstance(byte_size, bool) or not isinstance(byte_size, int) or byte_size <= 0:
+        raise IngredientCatalogError(f"{label}.document_integrity.byte_size must be a positive integer.")
+    captured_at = value.get("captured_at")
+    if not isinstance(captured_at, str):
+        raise IngredientCatalogError(f"{label}.document_integrity.captured_at must be a timezone-aware ISO-8601 timestamp.")
+    try:
+        parsed = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise IngredientCatalogError(f"{label}.document_integrity.captured_at must be a timezone-aware ISO-8601 timestamp.") from exc
+    if parsed.tzinfo is None:
+        raise IngredientCatalogError(f"{label}.document_integrity.captured_at must include a timezone.")
+    for field in ("original_filename", "captured_by"):
+        if not isinstance(value.get(field), str) or not value[field].strip():
+            raise IngredientCatalogError(f"{label}.document_integrity.{field} is required.")
+    return {
+        "sha256": digest.lower(),
+        "byte_size": byte_size,
+        "original_filename": value["original_filename"].strip(),
+        "captured_at": parsed.isoformat(),
+        "captured_by": value["captured_by"].strip(),
+    }
 
 
 def validate_catalog(catalog: Any) -> dict[str, Any]:
@@ -105,6 +139,10 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             report_reference = analysis_report.get("report_reference")
             if not isinstance(report_reference, str) or not report_reference.strip():
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.analysis_report.report_reference is required.")
+            report_integrity = _validate_report_integrity(
+                analysis_report.get("document_integrity"),
+                f"{ingredient_id}.{sample_id}.analysis_report",
+            )
             analyses = sample.get("nutrient_analyses")
             if not isinstance(analyses, Mapping) or not analyses:
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.nutrient_analyses is required.")
@@ -126,6 +164,7 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
                     "analysis_date": report_date,
                     "report_reference": report_reference,
                     "report_uri": analysis_report.get("report_uri"),
+                    **({"document_integrity": report_integrity} if report_integrity is not None else {}),
                 },
                 "supplier": sample.get("supplier"),
                 "lot_id": sample.get("lot_id"),
