@@ -35,6 +35,10 @@ See [formulation analysis](docs/formulation-analysis.md) for nutrient margins an
 
 When laboratory certificates are not yet available, use [the non-runnable ingredient data intake template](examples/ingredient-data-intake.template.json) and follow [the ingredient data intake guide](docs/ingredient-data-intake.md). This worksheet is deliberately not a validated catalogue: do not pass it to the formulation CLI or fill missing laboratory evidence with invented values.
 
+## Isolated research/demo mode
+
+Run the reference-based, two-ingredient crude-protein blending exercise with `python -m src.research_demo --output .\\reports\\research-demo-report.json`. This mode is deliberately separate from operational formulation: it uses Feedipedia aggregate reference means, transparent calculated as-fed values, and fictional XTS test credits. It is not a complete poultry diet and must not be used to manufacture or feed birds. See [research/demo mode](docs/research-demo-mode.md).
+
 ## Requirements
 Python 3.10+ and the dependencies in requirements.txt.
 
