@@ -88,6 +88,15 @@ def test_report_id_must_match_exact_sample_report():
     assert report["summary"]["report_link_mismatch"] == 1
 
 
+
+def test_invalid_numeric_or_provenance_record_does_not_cover_slot():
+    raw = request()
+    analysis = raw["intake_worksheet"]["ingredients"][0]["samples"][0]["nutrient_analyses"]["crude_protein"]
+    analysis["value"] = None
+    report = build_profiled_intake_readiness_report(**raw)
+    assert report["summary"]["invalid_result"] == 1
+    assert report["summary"]["measured_covered"] == 0
+
 def test_duplicate_worksheet_ingredient_ids_rejected():
     raw = request()
     raw["intake_worksheet"]["ingredients"].append(raw["intake_worksheet"]["ingredients"][0])
