@@ -113,3 +113,39 @@ def test_catalogue_cli_returns_nonzero_for_invalid_json(tmp_path, capsys):
     source.write_text("{", encoding="utf-8")
     assert main([str(source)]) == 1
     assert "ERROR:" in capsys.readouterr().err
+
+
+def test_catalogue_report_exposes_selected_and_historical_supplier_quotes():
+    data = catalogue()
+    ingredient = data["ingredients"][0]
+    active = {
+        "quote_id": "corn-current",
+        "price_per_kg": ingredient["price_per_kg"],
+        "price_currency": ingredient["price_currency"],
+        "price_as_of": ingredient["price_as_of"],
+        "price_source": copy.deepcopy(ingredient["price_source"]),
+    }
+    previous = {
+        "quote_id": "corn-previous",
+        "price_per_kg": 0.27,
+        "price_currency": "EUR",
+        "price_as_of": "2026-10-01",
+        "price_source": {
+            "provider": "Previous synthetic supplier",
+            "reference": "Quote-OLD",
+            "retrieved_at": "2026-10-02T10:00:00Z",
+        },
+    }
+    ingredient["price_history"] = [previous, active]
+    ingredient["selected_price_id"] = active["quote_id"]
+
+    report = build_catalogue_report(data)
+    item = report["ingredients"][0]
+    assert item["active_price"]["selected_price_id"] == "corn-current"
+    assert item["active_price"]["price_source"] == ingredient["price_source"]
+    assert item["price_history_count"] == 2
+    assert [quote["quote_id"] for quote in item["price_history"]] == [
+        "corn-previous", "corn-current"
+    ]
+    assert report["summary"]["supplier_price_quote_count"] == 2
+    assert report["summary"]["ingredients_with_versioned_price_history"] == 1
