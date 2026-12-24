@@ -108,3 +108,13 @@ def test_zero_inclusion_ingredients_do_not_count_toward_concentration():
     nutrient_concentration = report["nutrients"]["lysine_sid"]["contribution_concentration"]
     assert nutrient_concentration["active_source_count"] == 1
     assert nutrient_concentration["effective_source_count"] == pytest.approx(1)
+
+
+
+def test_nutrient_contributions_retain_laboratory_report_link_when_available():
+    ingredients, constraints, quantities = sample_inputs()
+    ingredients[0]["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"] = "LAB-CORN-001"
+    report = analyze_formulation(ingredients, constraints, quantities, batch_weight_kg=100)
+    contributions = report["nutrients"]["lysine_sid"]["contributions"]
+    assert contributions[0]["laboratory_report_id"] == "LAB-CORN-001"
+    assert "laboratory_report_id" not in contributions[1]
