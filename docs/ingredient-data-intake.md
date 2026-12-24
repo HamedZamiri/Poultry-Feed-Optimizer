@@ -12,7 +12,7 @@ Use `examples/ingredient-data-intake.template.json` as a **collection worksheet 
 
 ### 1. Identity and inclusion bounds
 - Stable `ingredient_id` and the exact display name used in formulation requests.
-- Ingredient class where known (for example cereal, protein, oil, mineral, premix).
+- Ingredient class where known. For quality-indicator applicability checks, use the registry's exact class identifiers (for example `cereal_grain`, `cereal_byproduct`, `soybean_meal`, `full_fat_soy`, `added_fat_oil`, `oilseed_meal`, `protein_meal`, or `other`); generic labels such as `cereal` or `protein` do not match those registered identifiers. Choose the closest scientifically correct class for the actual ingredient rather than guessing.
 - Minimum and maximum inclusion in kilograms for the selected batch size. These are formulation/operator constraints, not universal nutritional or legal limits. Do not invent them; obtain them from a qualified nutritionist, supplier specification, or a verified applicable source.
 
 ### 2. Price evidence
