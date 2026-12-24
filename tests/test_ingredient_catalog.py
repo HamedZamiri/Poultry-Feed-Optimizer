@@ -326,3 +326,18 @@ def test_catalog_rejects_invalid_lab_report_fingerprint(mutate, match):
     data["ingredients"][0]["samples"][0]["analysis_report"]["document_integrity"] = fingerprint
     with pytest.raises(IngredientCatalogError, match=match):
         validate_catalog(data)
+
+
+
+def test_catalog_rejects_measured_nutrient_linked_to_another_lab_report():
+    data = catalog()
+    data["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"] = "UNRELATED-REPORT"
+    with pytest.raises(IngredientCatalogError, match="must match analysis_report.report_id"):
+        validate_catalog(data)
+
+
+def test_catalog_rejects_measured_nutrient_without_lab_report_link():
+    data = catalog()
+    del data["ingredients"][0]["samples"][0]["nutrient_analyses"]["lysine_sid"]["laboratory_report_id"]
+    with pytest.raises(IngredientCatalogError, match="must match analysis_report.report_id"):
+        validate_catalog(data)
