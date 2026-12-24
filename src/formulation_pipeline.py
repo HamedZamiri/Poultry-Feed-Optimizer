@@ -194,8 +194,11 @@ def run_formulation_pipeline(
                         f"Price for {ingredient_id} is stale ({age_days} days old; maximum allowed is {price_max_age_days} days). Refresh the supplier quotation or explicitly widen the approved age window."
                     )
                 price_freshness["selected_ingredients"][ingredient_id] = {
+                    "selected_price_id": sample.get("selected_price_id"),
                     "price_as_of": quoted_date.isoformat(),
                     "age_days": age_days,
+                    "price_source": sample.get("price_source"),
+                    "historical_quote_count": len(sample.get("price_history", [])),
                     "status": "within_configured_validity_window",
                 }
         if operational_mode:
