@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Maize grain (North Africa and Middle East)",
+    "price_per_kg": 1.0,
+    "nutrients": {"protein": 0.075856},
+    "nutrient_units": {"protein": "fraction"},
+    "nutrient_basis": "as_fed",
+    "min_kg": 0,
+    "max_kg": 100
+  },
+  {
+    "name": "Soybean meal (type 48 reference)",
+    "price_per_kg": 2.0,
+    "nutrients": {"protein": 0.46288},
+    "nutrient_units": {"protein": "fraction"},
+    "nutrient_basis": "as_fed",
+    "min_kg": 0,
+    "max_kg": 100
+  }
+]
