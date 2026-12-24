@@ -146,6 +146,13 @@ def validate_catalog(catalog: Any) -> dict[str, Any]:
             analyses = sample.get("nutrient_analyses")
             if not isinstance(analyses, Mapping) or not analyses:
                 raise IngredientCatalogError(f"{ingredient_id}.{sample_id}.nutrient_analyses is required.")
+            for nutrient_id, analysis in analyses.items():
+                if isinstance(analysis, Mapping) and analysis.get("result_type") == "measured":
+                    if analysis.get("laboratory_report_id") != report_id:
+                        raise IngredientCatalogError(
+                            f"{ingredient_id}.{sample_id}.nutrient_analyses.{nutrient_id}.laboratory_report_id "
+                            f"must match analysis_report.report_id '{report_id}' for measured results."
+                        )
             try:
                 quality = validate_quality_indicators(
                     sample.get("quality_indicators", []),
