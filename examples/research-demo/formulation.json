@@ -1,0 +1,10 @@
+{
+  "batch_weight_kg": 100,
+  "nutrients": {
+    "protein": {
+      "min": 0.18,
+      "unit": "fraction",
+      "basis": "as_fed"
+    }
+  }
+}
