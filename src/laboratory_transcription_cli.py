@@ -7,6 +7,28 @@ from pathlib import Path
 import sys
 from typing import Any
 
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate JSON object keys instead of silently keeping the last value."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON object key: {key!r}.")
+        result[key] = value
+    return result
+
+
+def _reject_nonstandard_constant(value: str) -> None:
+    raise ValueError(f"Non-standard JSON numeric constant is not allowed: {value}.")
+
+
+def _load_strict_json(path: Path) -> Any:
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_constant=_reject_nonstandard_constant,
+    )
+
+
 from src.laboratory_transcription import (
     LaboratoryTranscriptionError,
     append_laboratory_transcription,
@@ -22,8 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True, help="New receipt JSON path containing updated_catalogue.")
     args = parser.parse_args(argv)
     try:
-        catalogue: Any = json.loads(args.catalogue.read_text(encoding="utf-8"))
-        transcription: Any = json.loads(args.transcription.read_text(encoding="utf-8"))
+        catalogue: Any = _load_strict_json(args.catalogue)
+        transcription: Any = _load_strict_json(args.transcription)
         receipt = append_laboratory_transcription(catalogue=catalogue, transcription=transcription)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8", newline="\n") as handle:
