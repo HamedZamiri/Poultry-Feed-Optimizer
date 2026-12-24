@@ -1,0 +1,12 @@
+{
+  "_template_notice": "COLLECTION TEMPLATE ONLY. Replace every null with documented supplier quotation data. Do not use invented quote IDs, prices, dates, currencies, providers, or references.",
+  "quote_id": null,
+  "price_per_kg": null,
+  "price_currency": null,
+  "price_as_of": null,
+  "price_source": {
+    "provider": null,
+    "reference": null,
+    "retrieved_at": null
+  }
+}
