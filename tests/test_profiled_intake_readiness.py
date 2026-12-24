@@ -39,7 +39,7 @@ def request():
         "phase_id": "starter",
         "phase_observation": {"age_days": 5},
         "requirements": [{
-            "nutrient_id": "crude_protein", "min": 20, "max": None,
+            "nutrient_id": "crude_protein", "profile_id": "broiler_ross_as_hatched_2_0_3_5kg",\n            "phase_id": "starter", "min": 20, "max": None,
             "unit": "%", "basis": "as_fed", "analytical_form": "total",
             "digestibility_method": None, "energy_system": None,
             "measurement_basis": "diet_concentration",
